@@ -21,7 +21,8 @@ export function HomeHero({ waPhone }: { waPhone: string }) {
                     role="img"
                     aria-label="Foto contoh rangkaian bunga"
                 />
-                <div className="absolute inset-0 bg-gradient-to-b from-black/65 via-black/45 to-black/70" />
+                <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/65 to-black/80" />
+                <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/30 to-transparent" />
             </div>
 
             <div className="container-page flex min-h-[420px] flex-col justify-center py-10 text-white sm:min-h-[480px] md:min-h-[560px] md:py-16">
@@ -31,13 +32,13 @@ export function HomeHero({ waPhone }: { waPhone: string }) {
                     transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
                     className="max-w-2xl"
                 >
-                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-white/85">
+                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-white/95">
                         Sagulung, Batam
                     </p>
                     <h1 className="mt-3 font-display text-[32px] font-semibold leading-tight text-white text-shadow-hero sm:text-5xl">
                         Bunga untuk setiap momen di Batam
                     </h1>
-                    <p className="mt-3 max-w-xl text-base text-white/90 sm:text-lg">
+                    <p className="mt-3 max-w-xl text-base text-white sm:text-lg">
                         Papan bunga, buket, dan dekorasi bunga dari HWest Florist. Pilih produk, isi form,
                         lalu lanjutkan pemesanan lewat WhatsApp.
                     </p>

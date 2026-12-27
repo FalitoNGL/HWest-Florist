@@ -99,6 +99,10 @@ Selesai (perbaikan review #5 — sesi gugur saat ganti password, 27 Des 2026):
 - `app/actions/auth.ts` & `app/api/admin/change-password/route.ts`: setelah password berhasil diganti memanggil `startAdminSession()` (sesi baru); route memakai `verifyAdminToken`; `app/api/uploadthing/core.ts` memakai `verifyAdminToken`.
 - Tes baru `tests/password-session.test.ts`: ganti password via action → token lama ditolak, cookie sesi baru diset dan valid, `pv` berubah, token tanpa `pv` ditolak; DB dev dikembalikan ke kondisi semula di `afterAll`. `npm test`: 5 file, 23 tes lulus. Login admin di dev (Playwright) masih jalan; README bagian keamanan ditambah.
 
+Selesai (perbaikan review #6 — keterbacaan hero, 27 Des 2026):
+- `components/home/home-hero.tsx`: overlay vertikal diperkuat (`from-black/80 via-black/65 to-black/80`) dan ditambah overlay horizontal (`from-black/55 via-black/30 to-transparent`) agar area teks di kiri cukup gelap; paragraf jadi `text-white`, label lokasi `text-white/95`; `animate-slow-zoom` dan `text-shadow-hero` tetap.
+- Uji terukur (Playwright, foto latar + gradien dikomposit per piksel lalu kontras dihitung terhadap warna teks): min kontras h1 10,04:1 (375) / 11,78:1 (1280); label 8,1 / 10,65; paragraf 11,82 / 15,13 — semua di atas ambang 3:1 (judul besar) dan 4,5:1 (teks). Animasi `slow-zoom` terdeteksi aktif.
+
 ## Verifikasi
 - `npx tsc --noEmit`: lolos (exit 0), 27 Des 2026.
 - `npm run lint`: lolos tanpa error (27 Des 2026, setelah perbaikan `set-state-in-effect` di track-client, unused eslint-disable, dan error `require()` di tailwind.config.ts).
