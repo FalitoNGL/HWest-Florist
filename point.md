@@ -23,11 +23,16 @@ Selesai & terverifikasi lolos `npx tsc --noEmit`, `npm run lint`, `npm run build
 - Halaman status: `app/error.tsx`, `app/loading.tsx`, `app/not-found.tsx`, `app/sitemap.ts` (robots lama dipertahankan, sudah ada).
 - Build produksi Next 16.1.0 (webpack) sukses; 27 rute terdaftar.
 
+Selesai (seed, 27 Des 2026):
+- `prisma/seed.ts` ditulis ulang: 12 produk contoh berbahasa Indonesia memakai `public/sementara/bunga-01..12.jpg`, harga diberi catatan "masih contoh"; 7 pengaturan bawaan (STORE_NAME, STORE_ADDRESS, OPERATING_HOURS, WHATSAPP_NUMBER 6282169512800, INSTAGRAM_URL, TIKTOK_URL, BUSINESS_EMAIL) hanya dibuat bila belum ada; tidak mengisi `ADMIN_PASSWORD_HASH`.
+- Dijalankan ke DB dev (`npm run db:seed`): 12 produk, 7 pengaturan, 0 pesanan. Dijalankan ulang: 12 "Diperbarui", jumlah tetap (idempoten).
+- `public/sementara/SUMBER.md` dirapikan (baris bunga-07 sebelumnya rusak/tautan ganda).
+- `.env` dipastikan `RESEND_API_KEY` dan `N8N_WEBHOOK_URL` kosong (sesuai AGENTS.md).
+
 Belum selesai (langkah berikutnya, berurutan):
-1. Seed ulang `prisma/seed.ts` (bahasa Indonesia, foto `public/sementara`, harga contoh) lalu jalankan ke DB dev.
-2. Honeypot + rate limit persisten pada `createOrderRecord` (dan `/api/order`).
-3. Tes Vitest (validasi, kode pesanan, rate-limit, auth).
-4. Uji alur nyata di browser (pesan → admin → lacak) dan perbarui PLAN.md ([x] hanya yang terverifikasi).
+1. Honeypot + rate limit persisten pada `createOrderRecord` (dan `/api/order`).
+2. Tes Vitest (validasi, kode pesanan, rate-limit, auth).
+3. Uji alur nyata di browser (pesan → admin → lacak) dan perbarui PLAN.md ([x] hanya yang terverifikasi).
 
 ## Verifikasi
 - `npx tsc --noEmit`: lolos (exit 0), 27 Des 2026.
