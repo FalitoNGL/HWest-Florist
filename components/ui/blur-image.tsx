@@ -9,11 +9,16 @@ interface BlurImageProps extends Omit<ImageProps, "onLoad"> {
 }
 
 /** Animasi blur loading: gambar pecah/blur lalu tajam saat selesai dimuat. */
-export function BlurImage({ className, containerClassName, alt, ...props }: BlurImageProps) {
+export function BlurImage({ className, containerClassName, alt, fill, ...props }: BlurImageProps) {
     const [isLoading, setIsLoading] = useState(true);
 
     return (
-        <div className={cn("relative overflow-hidden bg-surface", containerClassName)}>
+        <div
+            className={cn(
+                fill ? "absolute inset-0 overflow-hidden bg-surface" : "relative overflow-hidden bg-surface",
+                containerClassName
+            )}
+        >
             <Image
                 className={cn(
                     "duration-700 ease-out",
@@ -21,6 +26,7 @@ export function BlurImage({ className, containerClassName, alt, ...props }: Blur
                     className
                 )}
                 alt={alt}
+                fill={fill}
                 onLoad={() => setIsLoading(false)}
                 {...props}
             />

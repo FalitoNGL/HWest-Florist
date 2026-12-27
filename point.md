@@ -69,6 +69,11 @@ Bug/temuan dari review (belum diperbaiki, dicatat untuk REVIEW.pdf):
 3. Teks 12px (`text-xs`) dipakai di badge/label (19 elemen di beranda) padahal DESIGN.md menyebut ukuran 14, 16, 20, 24, 32, 48 dan isi minimal 16px.
 4. `error.tsx` belum terpicu; `loading.tsx` dan blur loading belum teramati langsung; ganti password sungguhan, notifikasi email/webhook, dan upload file belum diuji.
 
+Selesai (perbaikan review #1 — foto produk lokal, 27 Des 2026):
+- `components/ui/blur-image.tsx`: pembungkus kini `absolute inset-0` saat `fill` (selain itu `relative`), `fill` diteruskan ke `next/image`; animasi blur/grayscale tetap. Penyebab foto tidak tampil: pembungkus `relative` tanpa tinggi membuat anak `absolute` berukuran 0.
+- Uji `next dev --webpack -p 3101` + Playwright: semua gambar produk di beranda (8), `/shop` (12), `/galeri` (12), detail (1) berukuran > 0 dan `complete` di 375 & 1280. Gambar dekoratif marquee di beranda masih ada yang belum selesai dimuat saat diukur (bukan gambar produk; lazy + animasi).
+- `npx tsc --noEmit` exit 0, `npm run lint` bersih.
+
 ## Verifikasi
 - `npx tsc --noEmit`: lolos (exit 0), 27 Des 2026.
 - `npm run lint`: lolos tanpa error (27 Des 2026, setelah perbaikan `set-state-in-effect` di track-client, unused eslint-disable, dan error `require()` di tailwind.config.ts).
