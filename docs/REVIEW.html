@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REVIEW HWest Florist — branch rebuild</title>
+<style>
+    @page { size: A4; margin: 14mm 13mm; }
+    :root { --ink:#222222; --sub:#6A6A6A; --line:#DDDDDD; --surface:#F7F7F7; --brand:#D81B72; }
+    * { box-sizing: border-box; }
+    body { font-family: "Manrope", ui-sans-serif, system-ui, sans-serif; font-size: 10.5px; line-height: 1.45; color: var(--ink); margin: 0; }
+    h1, h2, h3 { margin: 0 0 6px; line-height: 1.2; }
+    h1 { font-size: 24px; letter-spacing: -0.01em; }
+    h2 { font-size: 17px; margin-top: 18px; padding-bottom: 5px; border-bottom: 1px solid var(--line); }
+    h3 { font-size: 12.5px; margin-top: 12px; }
+    p { margin: 4px 0 6px; }
+    ul, ol { margin: 4px 0 6px 16px; padding: 0; }
+    li { margin: 1.5px 0; }
+    code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 8.8px; }
+    small { color: var(--sub); }
+    .meta { color: var(--sub); margin: 2px 0 10px; }
+    .lead { margin-top: 8px; }
+    table { width: 100%; border-collapse: collapse; margin: 6px 0 8px; }
+    th, td { border: 1px solid var(--line); padding: 4px 6px; vertical-align: top; text-align: left; }
+    th { background: #EFEFEF; font-weight: 700; }
+    thead { display: table-header-group; }
+    tr { break-inside: avoid; }
+    tr:nth-child(even) td { background: #FCFCFC; }
+    .tag { display: inline-block; font-size: 8.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 1px 5px; border-radius: 3px; border: 1px solid; }
+    .ok { color: #0f5132; border-color: #9fbfa8; background: #e8f3ea; }
+    .warn { color: #7a4b00; border-color: #d9b878; background: #fdf3e3; }
+    .bad { color: #8a1b46; border-color: #dcb0c0; background: #fbe9ef; }
+    .na { color: #4a4a4a; border-color: #bbb; background: #f0f0f0; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .shot-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    figure { margin: 0; border: 1px solid var(--line); break-inside: avoid; border-radius: 6px; overflow: hidden; background: #fff; }
+    figure img { display: block; width: 100%; height: auto; }
+    figcaption { font-size: 8.5px; color: #333; padding: 3px 5px; border-top: 1px solid var(--line); }
+    .full { width: 100%; }
+    .two { column-count: 2; column-gap: 14px; }
+    .two p, .two li { break-inside: avoid; }
+    .note { background: var(--surface); border-left: 3px solid var(--brand); padding: 6px 9px; margin: 8px 0; }
+    .bug { border: 1px solid #dcb0c0; background: #fdf3f6; border-radius: 4px; padding: 6px 9px; margin: 6px 0; }
+    .bug h3 { margin: 0 0 3px; font-size: 11.5px; }
+    .bug code { background: #fff; }
+    .verdict { font-weight: 700; }
+    .pb { break-before: page; }
+    .avoid { break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<h1>REVIEW mandiri HWest Florist</h1>
+<p class="meta">Branch <code>rebuild</code> · tanggal 27 Desember 2026 · Pemeriksaan tanpa perubahan desain atau fitur · Semua pengujian di lingkungan development lokal</p>
+<p class="lead"><strong>Tujuan:</strong> memastikan apa yang tersedia benar-benar berjalan dan jujur menyatakan apa yang belum teruji, sebelum dirujuk ke pemilik. Seluruh bukti (screenshot, audit JSON, hasil skrip alur) tersimpan di <code>docs/review-shots/</code>. Untuk keamanan, nilai variabel lingkungan tidak pernah ditulis ke dokumen ini; password admin hanya dipakai skrip lewat variabel shell dari <code>.env</code>.</p>
+
+<h2>1. Ringkasan</h2>
+<div class="grid2">
+    <div>
+        <p>Build, typecheck, dan lint lulus: <code>npm run build</code>, <code>npx tsc --noEmit</code>, <code>npm run lint</code> (tanpa error). Tes <code>npm test</code>: 2 file, 15 tes lulus.</p>
+        <p>8 halaman publik dan 6 tampilan admin terukur di 375px dan 1280px: status HTTP sesuai harapan, tanpa overflow horizontal, tanpa gambar rusak, tanpa error konsol (selain 404 yang disengaja).</p>
+        <p>Alur pesan → simpan → WhatsApp resmi <code>6282169512800</code> → lacak → ubah di admin → bukti kirim → status Selesai di lacak berjalan end-to-end. Produk (tambah, ubah, duplikat, hapus), pengaturan, CSV, invoice, dan login juga teruji.</p>
+    </div>
+    <div>
+        <p>Semua fitur yang dituntut <code>docs/PRD.md</code> ada di kode dan mayoritas teramati di browser; daftar detail di §2.</p>
+        <p>Yang belum teruji: <code>error.tsx</code> yang terpicu, <code>loading.tsx</code>/blur loading saat navigasi lambat, ganti password sungguhan, notifikasi email/webhook, dan upload lewat UI (UI unggah tidak ada dibanding <code>main</code>).</p>
+        <div class="note"><strong>Temuan penting untuk produksi:</strong> <code>GET /api/admin/pending-count</code> tanpa memeriksa sesi admin (§6, bug B1). Dan desain menempel kanonik terbatas pada latar terang, tanpa gradasi teks dan tanpa glow neon (§7).</div>
+    </div>
+</div>
+
+<h2>2. Tabel fitur</h2>
+<p class="meta">"Jalan" hanya bila benar-benar teruji (browser/API/tes dengan hasil yang tercatat). "Belum diuji" bukan berarti tidak ada.</p>
+<table>
+<thead><tr><th style="width:19%">Fitur</th><th style="width:7%">Status</th><th style="width:39%">Bukti / cara uji</th><th>Catatan</th></tr></thead>
+<tbody>
+<tr><td><code>npm run build</code>, <code>tsc</code>, <code>lint</code>, <code>npm test</code></td><td class="tag ok">Jalan</td><td>Output: build sukses, typecheck dan lint bersih, 15/15 tes lulus</td><td>Lampiran: <code>docs/review-shots/flows*.json</code></td></tr>
+<tr><td>Halaman publik 200 dan 404</td><td class="tag ok">Jalan</td><td>11 rute (incl. <code>/order?produk=</code>) × 2 lebar; <code>/halaman-tak-ada-xyz</code> → 404 sesuai harapan</td><td>Auditor: 0 overflow, 0 gambar rusak, 0 error konsol</td></tr>
+<tr><td>Performa elementar publik: lazy, srcset, alt, heading h1</td><td class="tag ok">Jalan</td><td>62 gambar di beranda (30 × 2), 12 di /shop dan /galeri, 2 di detail; 100% punya <code>srcset</code> + <code>loading=lazy</code>; 0 <code>img</code> tanpa alt; 1 <code>h1</code> per halaman</td><td>Admin berisi 0 gambar dashboard; daftar produk punya 12 gambar 64px</td></tr>
+<tr><td>Kartu produk: foto 4:5, nama, "mulai Rp…", seluruh kartu klik</td><td class="tag ok">Sesuai</td><td>Data: <code>aspect-[4/5]</code>, badge "Mulai", <code>&lt;Link&gt;</code> membungkus seluruh kartu; bukti <code>components/shop/product-card.tsx</code></td><td>Teks ukuran chip 12px ada (B3)</td></tr>
+<tr><td>Kategori sebagai chip horizontal, filter + URL <code>?kategori=</code></td><td class="tag ok">Jalan</td><td>10 chip, tinggi 44px; 12 → 1 hasil; 30 tautan internal di audit semuanya 200</td><td>—</td></tr>
+<tr><td>Galeri berjalan (marquee) + berhenti saat hover</td><td class="tag ok">Jalan</td><td>Audit: <code>marquee</code> 38s, 22 anak; hover hasil <code>playState: paused</code>; <code>prefers-reduced-motion: reduce</code> → <code>animation: none</code></td><td>22 foto berlabel "Foto contoh"</td></tr>
+<tr><td>Galeri 2 kolom HP / 4 kolom desktop</td><td class="tag ok">Jalan</td><td>Kelas <code>columns-2 … md:columns-4</code>; hasil probe: 12 item, kolom berubah dari 2 ke 4 pada breakpoint</td><td>—</td></tr>
+<tr><td>Zoom hero, fade-in, reveal saat scroll</td><td class="tag ok">Jalan</td><td><code>slow-zoom</code> 18s infinite; 18 elemen reveal beropacity 0 sebelum scroll, 0 setelah scroll; transisi halaman mencapai opacity 0</td><td>—</td></tr>
+<tr><td>Kartu tilt + holo (mouse dan sentuh)</td><td class="tag ok">Jalan</td><td>Audit: transform berubah saat pointer bergerak (before → after matrix3d berbeda); tilt cards menangani <code>onTouchStart/Move/End</code>; hover kartu katalog <code>translateY(-4px)</code> + shadow hover</td><td>—</td></tr>
+<tr><td>Progress scroll dan tombol kembali ke atas</td><td class="tag ok">Jalan</td><td>Audit: bar 1.39% → 62.36% → 100%; back-to-top opacity 0 di atas, 1 dan <code>pointer-events:auto</code> di bawah</td><td>—</td></tr>
+<tr><td>Animasi katalog saat filter (AnimatePresence)</td><td class="tag na">Belum diuji</td><td>Kode ada di <code>components/shop/shop-client.tsx</code>; filter diuji tanpa menunggu animasi berakhir</td><td>—</td></tr>
+<tr><td>Navigasi bawah HP (bottom nav)</td><td class="tag ok">Jalan</td><td>Diperiksa 375: display <code>block</code>, tinggi 57px, 4 target 94×56px; tombol katalog dan WhatsApp terlihat tanpa scroll</td><td>—</td></tr>
+<tr><td>Tombol kembali ke atas</td><td class="tag ok">Jalan</td><td>Audit: opacity 0 dan <code>pointer-events:none</code> di atas halaman; opacity 1 dan bisa diklik setelah scroll ke bawah</td><td>Klik belum diuji</td></tr>
+<tr><td>Blur loading gambar (<code>BlurImage</code>) + skeleton <code>loading.tsx</code></td><td class="tag na">Belum diuji</td><td>Kode ada (<code>blur-lg</code> → <code>blur-0</code> saat gambar termuat); tidak teramati langsung karena gambar cepat termuat</td><td>—</td></tr>
+<tr><td>Halaman <code>error.tsx</code> dan <code>not-found.tsx</code></td><td class="tag na">Belum diuji</td><td>404 terukur; error runtime belum dipicu di production build</td><td>—</td></tr>
+<tr><td>Sitemap, robots, halaman loading/favicon</td><td class="tag na">Belum diuji</td><td><code>/sitemap.xml</code> 200 (curl); robots/loading tidak diakses di browser</td><td>—</td></tr>
+<tr><td>Katalog dari database (data seed 12 produk)</td><td class="tag ok">Jalan</td><td>12 produk tampil di <code>/shop</code> dan <code>/galeri</code> (12 gambar = 12 produk); produk uji tambahan tampil di <code>/shop</code> sebelum dihapus</td><td>—</td></tr>
+<tr><td>Form pesanan mengikuti jenis produk (10 opsi tipe)</td><td class="tag ok">Jalan</td><td><code>flows2.json</code>: 10 opsi tipe; field stok/deskripsi/gambar ada di form produk</td><td>—</td></tr>
+<tr><td>Honeypot ditolak, tanpa memakai kuota IP</td><td class="tag ok">Jalan</td><td>POST berhoneypot → 400; tes Vitest + API manual</td><td>—</td></tr>
+<tr><td>Rate limit 10 pesanan / 10 menit per IP</td><td class="tag ok">Jalan</td><td>11 permintaan: 400 lalu 429 pada yang ke-11; DB <code>RateLimit</code> menyimpan baris (fallback memori bila DB gagal)</td><td>—</td></tr>
+<tr><td>Tautan WhatsApp <code>6282169512800</code></td><td class="tag ok">Jalan</td><td>Pesanan <code>HW-AJJTSG</code>: popup <code>api.whatsapp.com/send/?phone=6282169512800</code>; cookie/tabel <code>StoreConfig</code> juga memuat nomor ini</td><td>—</td></tr>
+<tr><td>Simpan pesanan lengkap (item, ucapan, jadwal, pemesan, penerima)</td><td class="tag ok">Jalan</td><td><code>flows.json</code> <code>orderUI</code> + skema <code>OrderItem</code> di DB; invoice menampilkan item &amp; total 250.000</td><td>—</td></tr>
+<tr><td>Kode pesanan unik <code>HW-XXXXXX</code></td><td class="tag ok">Jalan</td><td><code>HW-AJJTSG</code>, <code>HW-5K5QW2</code>, kode hasil tes <code>Tes Produk</code> unik</td><td>—</td></tr>
+<tr><td>Lacak publik: kode, status, jadwal, item, foto bukti</td><td class="tag ok">Jalan</td><td>Kode <code>HW-AJJTSG</code> menampilkan kode/status/produk/bukti; setelah selesai status "Selesai" dan foto bukti tampil</td><td>—</td></tr>
+<tr><td>Lacak tidak membocorkan data pribadi</td><td class="tag ok">Jalan</td><td><code>flows.json</code> <code>trackPublik.bocor: []</code> (telepon, alamat, nama pemesan/penerima tidak ada); tes unit juga memeriksa ini</td><td>—</td></tr>
+<tr><td>Kode salah → pesan gaya "tidak ditemukan"</td><td class="tag ok">Jalan</td><td>Teks eksak: "tidak ditemukan. Periksa kembali kode pesanan."</td><td>—</td></tr>
+<tr><td>Login admin benar/salah, arah halaman</td><td class="tag ok">Jalan</td><td>Password salah → "Password salah." dan tetap di <code>/login</code>; benar → <code>/admin/dashboard</code></td><td>—</td></tr>
+<tr><td>Guard <code>/admin/*</code> tanpa sesi → <code>/login</code></td><td class="tag ok">Jalan</td><td><code>/admin/orders</code>, <code>/admin/settings</code> → 307/200 ke <code>/login</code></td><td>—</td></tr>
+<tr><td>Papan pesanan, drag &amp; drop, ubah status, cari</td><td class="tag ok">Jalan</td><td><code>flows3.json</code>: 5 kolom; kartu bergerak Selesai → Siap / diantar (DB <code>ON_DELIVERY</code>); hover kartu berubah; cari terpakai sesi pesanan</td><td>—</td></tr>
+<tr><td>Harga akhir per item &amp; total, status Selesai</td><td class="tag ok">Jalan</td><td>Harga akhir 300.000, toast "Bukti kirim tersimpan, pesanan ditandai selesai", badge "Selesai", invoice total 250.000, DB lengkap</td><td>—</td></tr>
+<tr><td>Bukti kirim (URL foto + nama penerima) ditampilkan di lacak</td><td class="tag ok">Jalan</td><td>Foto <code>placehold.co/600x400.jpg</code> muncul di <code>/track</code> setelah disimpan</td><td>—</td></tr>
+<tr><td>Ekspor CSV (header sesuai pesanan)</td><td class="tag ok">Jalan</td><td>File <code>pesanan-hwest-…csv</code> terunduh; 3 baris data + header dengan kode pesanan</td><td>—</td></tr>
+<tr><td>Invoice + tombol cetak</td><td class="tag ok">Jalan</td><td><code>flows2.json</code>: item, harga, total, alamat; <code>window.print()</code> dipanggil</td><td>Cetak fisik/PDF dibuka di browser, bukan dicetak server</td></tr>
+<tr><td>Produk: tambah, ubah, duplikat, hapus</td><td class="tag ok">Jalan</td><td><code>flows3.json</code>: tambah "Produk Uji Review 052524" → muncul di <code>/admin/products</code> dan <code>/shop</code>; ubah harga 99.000; duplikat → +2 baris &amp; "(Salinan)"; hapus 2 → sisa 0</td><td>Form form pilih tipe 10 opsi; upload lewat UI tidak ada (B2)</td></tr>
+<tr><td>Pengaturan toko tersimpan, ganti password dengan password lama salah</td><td class="tag ok">Jalan</td><td>Toast "Pengaturan disimpan"; "Password saat ini salah." dan tidak mengganti sesi</td><td>Ganti password benar diuji? — sebagian (alat ganti password tanpa login) di tes; kasus "benar" tidak dieksekusi (B5)</td></tr>
+<tr><td>Admin halaman 200 tanpa overflow &amp; tanpa error konsol</td><td class="tag ok">Jalan</td><td>12 kombinasi (dashboard/orders/products/new/edit/settings × 375/1280): 200, 0 overflow, 0 error</td><td>—</td></tr>
+<tr><td>Halaman login (publik)</td><td class="tag ok">Jalan</td><td>200, tanpa overflow; form login teruji di alur di atas</td><td>—</td></tr>
+<tr><td>Tes unit: token, aksi admin, pesanan, rate limit, lacak</td><td class="tag ok">Jalan</td><td>15 tes Vitest: sesi &amp; cookie palsu ditolak, aksi tanpa login ditolak, pesanan tersimpan, honeypot, batas IP, lacak tidak bocor</td><td>—</td></tr>
+<tr><td>UI unggah gambar (UploadThing)</td><td class="tag bad">Rusak</td><td><code>main</code> punya <code>components/file-upload.tsx</code> dan tombol unggah; versi <code>rebuild</code> tidak ada, form hanya menerima URL manual</td><td>Backend <code>/api/uploadthing</code> masih ada dan memeriksa sesi</td></tr>
+<tr><td><code>/api/admin/pending-count</code> tanpa login</td><td class="tag bad">Rusak</td><td>Tanpa cookie: <code>200 {"count":0}</code> (bukan 401); juga 3 status, bukan 7 seperti dasbor</td><td>B1 — harus diperbaiki sebelum produksi</td></tr>
+<tr><td>Notifikasi email (Resend) &amp; webhook n8n</td><td class="tag na">Belum diuji</td><td>Kode ada di <code>lib/notify.tsx</code>; keduanya kosong di dev sehingga tidak dikirim</td><td>—</td></tr>
+<tr><td>Prefers-reduced-motion</td><td class="tag ok">Jalan</td><td>Audit: <code>heroAnimation: none</code>, <code>marqueeAnimation: none</code>, 0 elemen tersembunyi tanpa opasitas</td><td>—</td></tr>
+</tbody>
+</table>
+
+<h2>3. Screenshot</h2>
+<p class="meta">Playwright (Edge headless) pada <code>next start -p 3100</code>; 11 halaman publik × 2 lebar + 6 tampilan admin × 2 lebar = 34, plus 7 screenshot alur di <code>flow/</code>.</p>
+
+<h3>Publik</h3>
+<div class="shot-grid">
+<figure><img src="review-shots/public/home-375.jpg" alt="Beranda 375px"><figcaption>Home · 375</figcaption></figure>
+<figure><img src="review-shots/public/home-1280.jpg" alt="Beranda 1280px"><figcaption>Home · 1280</figcaption></figure>
+<figure><img src="review-shots/public/shop-375.jpg" alt="Katalog 375px"><figcaption>Shop · 375</figcaption></figure>
+<figure><img src="review-shots/public/shop-1280.jpg" alt="Katalog 1280px"><figcaption>Shop · 1280</figcaption></figure>
+<figure><img src="review-shots/public/galeri-375.jpg" alt="Galeri 375px"><figcaption>Galeri · 375</figcaption></figure>
+<figure><img src="review-shots/public/galeri-1280.jpg" alt="Galeri 1280px"><figcaption>Galeri · 1280</figcaption></figure>
+<figure><img src="review-shots/public/product-375.jpg" alt="Detail produk 375px"><figcaption>Produk · 375</figcaption></figure>
+<figure><img src="review-shots/public/product-1280.jpg" alt="Detail produk 1280px"><figcaption>Produk · 1280</figcaption></figure>
+<figure><img src="review-shots/public/order-375.jpg" alt="Form pesan 375px"><figcaption>Order · 375</figcaption></figure>
+<figure><img src="review-shots/public/order-1280.jpg" alt="Form pesan 1280px"><figcaption>Order · 1280</figcaption></figure>
+<figure><img src="review-shots/public/track-375.jpg" alt="Lacak 375px"><figcaption>Track · 375</figcaption></figure>
+<figure><img src="review-shots/public/track-1280.jpg" alt="Lacak 1280px"><figcaption>Track · 1280</figcaption></figure>
+<figure><img src="review-shots/public/about-375.jpg" alt="Tentang 375px"><figcaption>About · 375</figcaption></figure>
+<figure><img src="review-shots/public/about-1280.jpg" alt="Tentang 1280px"><figcaption>About · 1280</figcaption></figure>
+<figure><img src="review-shots/public/contact-375.jpg" alt="Kontak 375px"><figcaption>Contact · 375</figcaption></figure>
+<figure><img src="review-shots/public/contact-1280.jpg" alt="Kontak 1280px"><figcaption>Contact · 1280</figcaption></figure>
+<figure><img src="review-shots/public/login-375.jpg" alt="Login admin 375px"><figcaption>Login · 375</figcaption></figure>
+<figure><img src="review-shots/public/login-1280.jpg" alt="Login admin 1280px"><figcaption>Login · 1280</figcaption></figure>
+<figure><img src="review-shots/public/order-produk-375.jpg" alt="Form pesan dengan produk dipilih 375px"><figcaption>Order + produk · 375</figcaption></figure>
+<figure><img src="review-shots/public/order-produk-1280.jpg" alt="Form pesan dengan produk dipilih 1280px"><figcaption>Order + produk · 1280</figcaption></figure>
+<figure><img src="review-shots/public/notfound-375.jpg" alt="Halaman 404 375px"><figcaption>404 · 375</figcaption></figure>
+<figure><img src="review-shots/public/notfound-1280.jpg" alt="Halaman 404 1280px"><figcaption>404 · 1280</figcaption></figure>
+</div>
+
+<h3>Admin</h3>
+<div class="shot-grid">
+<figure><img src="review-shots/admin/dashboard-375.jpg" alt="Dasbor admin 375px"><figcaption>Dasbor · 375</figcaption></figure>
+<figure><img src="review-shots/admin/dashboard-1280.jpg" alt="Dasbor admin 1280px"><figcaption>Dasbor · 1280</figcaption></figure>
+<figure><img src="review-shots/admin/orders-375.jpg" alt="Papan pesanan 375px"><figcaption>Papan pesanan · 375</figcaption></figure>
+<figure><img src="review-shots/admin/orders-1280.jpg" alt="Papan pesanan 1280px"><figcaption>Papan pesanan · 1280</figcaption></figure>
+<figure><img src="review-shots/admin/products-375.jpg" alt="Kelola produk 375px"><figcaption>Produk · 375</figcaption></figure>
+<figure><img src="review-shots/admin/products-1280.jpg" alt="Kelola produk 1280px"><figcaption>Produk · 1280</figcaption></figure>
+<figure><img src="review-shots/admin/product-new-375.jpg" alt="Tambah produk 375px"><figcaption>Tambah produk · 375</figcaption></figure>
+<figure><img src="review-shots/admin/product-new-1280.jpg" alt="Tambah produk 1280px"><figcaption>Tambah produk · 1280</figcaption></figure>
+<figure><img src="review-shots/admin/product-edit-375.jpg" alt="Ubah produk 375px"><figcaption>Ubah produk · 375</figcaption></figure>
+<figure><img src="review-shots/admin/product-edit-1280.jpg" alt="Ubah produk 1280px"><figcaption>Ubah produk · 1280</figcaption></figure>
+<figure><img src="review-shots/admin/settings-375.jpg" alt="Pengaturan toko 375px"><figcaption>Pengaturan · 375</figcaption></figure>
+<figure><img src="review-shots/admin/settings-1280.jpg" alt="Pengaturan toko 1280px"><figcaption>Pengaturan · 1280</figcaption></figure>
+<figure><img src="review-shots/admin/order-dialog-375.jpg" alt="Dialog pesanan 375px"><figcaption>Dialog pesanan · 375</figcaption></figure>
+<figure><img src="review-shots/admin/order-dialog-1280.jpg" alt="Dialog pesanan 1280px"><figcaption>Dialog pesanan · 1280</figcaption></figure>
+<figure><img src="review-shots/admin/invoice-375.jpg" alt="Invoice 375px"><figcaption>Invoice · 375</figcaption></figure>
+<figure><img src="review-shots/admin/invoice-1280.jpg" alt="Invoice 1280px"><figcaption>Invoice · 1280</figcaption></figure>
+</div>
+
+<h3>Alur</h3>
+<div class="shot-grid">
+<figure><img src="review-shots/flow/01-form-sebelum-kirim.jpg" alt="Form sebelum kirim"><figcaption>Form sebelum kirim</figcaption></figure>
+<figure><img src="review-shots/flow/02-order-sukses.jpg" alt="Order berhasil"><figcaption>Order berhasil</figcaption></figure>
+<figure><img src="review-shots/flow/03-track-publik.jpg" alt="Lacak publik"><figcaption>Lacak publik</figcaption></figure>
+<figure><img src="review-shots/flow/04-dialog-selesai.jpg" alt="Dialog pesanan selesai"><figcaption>Dialog selesai</figcaption></figure>
+<figure><img src="review-shots/flow/05-track-selesai.jpg" alt="Lacak setelah selesai"><figcaption>Lacak selesai</figcaption></figure>
+<figure><img src="review-shots/flow/06-produk-dibuat.jpg" alt="Produk baru"><figcaption>Produk baru</figcaption></figure>
+<figure><img src="review-shots/flow/07-papan-setelah-drag.jpg" alt="Papan setelah drag"><figcaption>Papan setelah drag</figcaption></figure>
+</div>
+
+<h2 class="pb">4. Keterbatasan pencarian fitur</h2>
+<p>Pembandingan fitur terhadap <code>main</code> bervariasi: 37 file ditambahkan, 32 dihapus, 50 diubah (10.002 baris tambahan, 10.006 baris penghapusan). Halaman yang hilang tidak boleh dibaca sebagai "tidak ada": <code>components/features/order-form.tsx</code>, <code>components/file-upload.tsx</code>, <code>components/mobile/*</code>, <code>components/admin/analytics-overview.tsx</code>, <code>components/admin/export-button.tsx</code>, <code>components/admin/proof-of-delivery-dialog.tsx</code>, <code>app/actions/product.ts</code>, <code>app/actions/settings.ts</code>, dan <code>app/actions/order.ts</code>. Tugas itu sudah diganti dengan solusi yang setara di dalam alur baru, sehingga efek yang penting adalah:</p>
+<ul class="two">
+    <li>Unggah gambar via UI hilang (B2) — backend <code>/api/uploadthing</code> masih ada.</li>
+    <li>Form pesan dan dialog bukti kirim kini ada di <code>components/order/order-form.tsx</code> dan <code>components/admin/order-detail-dialog.tsx</code>.</li>
+    <li>Ekspor CSV yang dulu di <code>components/admin/export-button.tsx</code> sekarang di dalam <code>components/admin/orders-view.tsx</code> (teruji).</li>
+    <li>Dashboard terukur hanya lewat angka di <code>/admin/dashboard</code> (tidak ada komponen analytics terpisah yang diuji).</li>
+    <li>Login tetap 1 jenis (cookie HMAC), tidak ada multi-user/role.</li>
+    <li>Halaman <code>/admin/page.tsx</code> dan <code>/admin/products/[id]/page.tsx</code> kini hanya redirect; ada <code>/admin/products/new</code> dan <code>/admin/products/[id]</code> sesuai nama.</li>
+</ul>
+
+<h2>5. Motion</h2>
+<table class="avoid">
+<thead><tr><th style="width:26%">Elemen</th><th style="width:16%">Hasil ukur</th><th>Bentuk / catatan</th></tr></thead>
+<tbody>
+<tr><td>Zoom hero</td><td class="tag ok">Ada</td><td><code>slow-zoom</code> 18s infinite, opacity transisi halaman hingga 0</td></tr>
+<tr><td>Fade-in (template halaman)</td><td class="tag ok">Ada</td><td>Transisi halaman mencapai opacity 0 saat navigasi</td></tr>
+<tr><td>Muncul saat scroll (reveal)</td><td class="tag ok">Ada</td><td>18 elemen 0 opasitas → 0 setelah scroll; 0 elemen yang tetap tak terlihat di viewport</td></tr>
+<tr><td>Galeri berjalan</td><td class="tag ok">Ada</td><td><code>marquee</code> 38s, 22 anak; hover <code>paused</code>; reduced-motion <code>none</code></td></tr>
+<tr><td>Tilt + holo</td><td class="tag ok">Ada</td><td>Matrix berubah saat pointer; sentuh memakai <code>onTouchStart/Move/End</code>; holo <code>mix-blend-soft-light</code></td></tr>
+<tr><td>Hover kartu</td><td class="tag ok">Ada</td><td><code>translateY(-4px)</code> + shadow <code>lift</code>; kartu galeri tetap statis</td></tr>
+<tr><td>Transisi katalog saat filter</td><td class="tag na">Belum diuji</td><td>AnimatePresence ada; waktu animasi tidak diukur</td></tr>
+<tr><td>Progress scroll</td><td class="tag ok">Ada</td><td>1.39% → 62.36% → 100%</td></tr>
+<tr><td>Tombol kembali ke atas</td><td class="tag ok">Ada</td><td>0/1 opacity sesuai posisi; <code>pointer-events</code> ikut</td></tr>
+<tr><td>Navigasi bawah HP</td><td class="tag ok">Ada</td><td>Fixed 57px; 4 target ≥ 44px tinggi (94×56)</td></tr>
+<tr><td>Blur loading + skeleton</td><td class="tag na">Belum diuji</td><td>Kode ada; tidak ada pengukuran saat gambar/route lambat</td></tr>
+<tr><td>Reduced-motion</td><td class="tag ok">Ada</td><td>Zoom/marquee <code>none</code>, 0 elemen tak terlihat</td></tr>
+</tbody>
+</table>
+
+<h2>6. Bug &amp; temuan</h2>
+<div class="bug">
+    <h3>B1 — <code>GET /api/admin/pending-count</code> tanpa pemeriksaan sesi</h3>
+    <p>Tanpa cookie, mengembalikan <code>200 {"count":0}</code> (harus 401/redirect). Batas: <code>app/api/admin/pending-count/route.ts</code>. Tambahan: daftar statusnya 3 (menunggu pembayaran, desain, menunggu persetujuan) sedangkan dasbor memakai 7, sehingga badge sidebar bisa beda dari kartu dasbor. Dampak: pengungkapan angka saja (bukan data pelanggan), tapi melanggar aturan "<code>requireAdmin()</code> di setiap admin".</p>
+</div>
+<div class="bug">
+    <h3>B2 — UI unggah gambar hilang dibanding <code>main</code></h3>
+    <p>Form produk dan dialog bukti kirim hanya menerima URL manual; <code>components/file-upload.tsx</code> (dan pemakaian di <code>components/features/order-form.tsx</code>) hilang. Backend UploadThing masih ada dan terlindungi. Ini keterbatasan UX: admin harus punya URL foto sendiri; tidak ada tanda unggah langsung.</p>
+</div>
+<div class="bug">
+    <h3>B3 — Ukuran font 12px dipakai di beberapa label</h3>
+    <p>19 elemen beropacity di beranda dan chip produk memakai <code>text-xs</code> (12px), sedangkan DESIGN.md menyebut 14, 16, 20, 24, 32, 48 dan "isi minimal 16px". Teks label kecil (jenis produk, harga "Mulai") tetap terbaca, tapi dilanggar batas isi. Tidak ada font di luar yang diminta (Manrope + Playfair hanya untuk judul hero, tidak ada gabungan yang salah).</p>
+</div>
+<div class="bug">
+    <h3>B4 — Ukuran dan nilai spacing di luar daftar DESIGN.md</h3>
+    <p>Judul halaman admin memakai <code>text-[28px]</code>, ukuran yang tidak ada di daftar 14/16/20/24/32/48. Ada pula dimensi px arbitrer: tinggi header <code>[15px]</code> (bukan kelipatan 4) serta lebar/tinggi khusus <code>[260px]</code>, <code>[300px]</code>, <code>[340px]</code>, <code>[420px]</code>, <code>[460px]</code>; <code>[9999px]</code> hanya untuk menyembunyikan input honeypot. Nilai-nilai ini tidak merusak tata letak (tidak ada overflow) tetapi menyimpang dari aturan "spasi kelipatan 4" dan daftar ukuran huruf.</p>
+</div>
+<div class="bug">
+    <h3>B5 — Admin panel &amp; jalur endpoint tidak seragam pengujian</h3>
+    <p>Server action admin memakai <code>requireAdmin()</code> dan halaman admin memakai <code>isAdmin()</code>; endpoint <code>/api/admin/change-password</code> memeriksa cookie sendiri (401) tetapi tidak lewat <code>requireAdmin()</code>; <code>/api/admin/pending-count</code> lewat (B1); <code>/api/uploadthing</code> memeriksa sesi. Ganti password "benar" dan notifikasi email/webhook tidak dieksekusi; tombol unggah UI tidak ada (B2).</p>
+</div>
+
+<h2>7. Penilaian terhadap <code>DESIGN.md</code></h2>
+<p>Penilaian berdasarkan ukur nyata (headless browser), bukan rasa.</p>
+<table class="avoid">
+<thead><tr><th style="width:22%">Kriteria DESIGN</th><th style="width:11%">Temuan</th><th>Bukti / kesimpulan</th></tr></thead>
+<tbody>
+<tr><td>Warna: #FFFFFF, #F7F7F7, #222222, #6A6A6A, #DDDDDD, tombol #D81B72/#B8145F, #FF2E93 non-teks</td><td class="tag ok">Sesuai</td><td>body latar #FFFFFF, teks #222222, tombol #D81B72; token <code>ink/subtle/line/surface/brand/soft</code> ada di <code>tailwind.config.ts</code>; tombol ditekan dan pink hiasan dipakai sebagai hiasan, bukan teks kecil. Ada juga token shadcn berbasis <code>hsl(var(--…))</code> untuk komponen ui — dipakai sebagian, bukan pengganti.</td></tr>
+<tr><td>Tipografi Manrope semua, Playfair hanya judul hero</td><td class="tag ok">Sesuai</td><td>body Manrope, judul hero Playfair (48px desktop / 32px HP); Playfair tidak dipakai di luar judul hero (dicek di <code>tailwind.config.ts</code> dan kelas <code>font-display</code>).</td></tr>
+<tr><td>Ukuran 14/16/20/24/32/48, isi minimal 16px</td><td class="tag bad">Tercapai sebagian</td><td>Ada 12px (19 elemen) dan 14px (19 elemen) dalam satuan font; 16/20/24/32/48 dipakai. Isi 12px melanggar "minimal 16px".</td></tr>
+<tr><td>Spasi kelipatan 4</td><td class="tag ok">Sesuai (catatan kecil)</td><td>Spasi Tailwind standar kelipatan 4; pengecualian: tinggi header 15px dan beberapa lebar/tinggi tetap (B4).</td></tr>
+<tr><td>Radius tombol 8, kartu 14, chip penuh</td><td class="tag ok">Sesuai</td><td>Token <code>btn:8px</code> / <code>card:14px</code> / <code>chip:9999px</code>; tombol terukur 8px, kartu produk dan kartu admin memakai <code>rounded-card</code> (14px), chip <code>rounded-full</code>.</td></tr>
+<tr><td>Bayangan hanya hover/elemen melayang</td><td class="tag ok">Sesuai</td><td>Gaya <code>card</code>/<code>lift</code>/<code>float</code>/<code>brand</code> dipakai di hover dan elemen melayang; ada <code>shadow-card</code> di header saat scroll (elemen melayang).</td></tr>
+<tr><td>Lebar maksimum 1200px</td><td class="tag ok">Sesuai</td><td>Container 1200px di 1280 (isi 1200), 375 di 375; tidak ada overflow horizontal di semua halaman.</td></tr>
+<tr><td>Kartu produk: foto 4:5, nama, "mulai Rp…", seluruh kartu klik</td><td class="tag ok">Sesuai</td><td><code>aspect-[4/5]</code>, badge "Mulai", <code>Link</code> membungkus seluruh kartu (bukti kode &amp; interaksi).</td></tr>
+<tr><td>Kategori chip horizontal; galeri 2 kolom HP / 4 desktop</td><td class="tag ok">Jalan</td><td>10 chip 44px; galeri <code>columns-2</code> → <code>md:columns-4</code> (probe: 12 item).</td></tr>
+<tr><td>Target sentuh minimal 44px</td><td class="tag warn">Sebagian</td><td>Chip 44px, CTA 48px (343×48), WA melayang 52px, nav HP 94×56; namun tautan nomor WA di footer tingginya 36px (&lt;44px, terukur di 375).</td></tr>
+<tr><td>Motion 150–300ms interaksi, 500–800ms muncul saat scroll, transform/opacity, holo/tilt ada</td><td class="tag ok">Sesuai</td><td>Tidak ada animasi yang menghalangi tombol/input; hover kartu 200ms, tilt mengikuti pointer (transform), reveal memakai opacity/transform. Durasi loop dekoratif (zoom hero 18s, marquee 38s) di luar ketentuan interaksi. Semua berhenti pada <code>prefers-reduced-motion</code>.</td></tr>
+<tr><td>Hindari gradasi teks, glow neon, kaca buram berlapis, foto stok sebagai karya, campuran bahasa</td><td class="tag ok">Sesuai</td><td>Tidak ada gradasi teks, glow neon, atau kaca buram berlapis di kode; foto stok selalu berlabel "Foto contoh" (11–12 badge per halaman beranda/katalog/galeri); teks halaman yang diaudit berbahasa Indonesia.</td></tr>
+</tbody>
+</table>
+<p><strong>Kesimpulan jujur:</strong> warna, radius, lebar maksimum, komponen kartu, navigasi HP, dan larangan (tanpa gradasi teks/glow/kaca buram, foto contoh berlabel) sesuai DESIGN.md. Penyimpangan nyata: ukuran huruf 12px pada label (batas "isi minimal 16px" dilanggar), judul admin 28px di luar daftar, tautan nomor WA footer 36px (di bawah target sentuh 44px), dan beberapa dimensi px non-kelipatan 4. Dari pengukuran, halaman konsisten dan tidak ada overflow atau gambar rusak di 375/1280. Penilaian estetika (rasa "premium") tidak bisa dilakukan lewat penglihatan model — hanya lewat metrik DOM dan screenshot yang tersedia untuk ditinjau pemilik.</p>
+
+<h2>8. Yang belum diuji &amp; kebutuhan pemilik</h2>
+<ul class="two">
+    <li><code>error.tsx</code> terpicu (error runtime/route) dan <code>loading.tsx</code> saat lambat; blur loading gambar.</li>
+    <li>Ganti password dengan password saat ini benar, lalu login dengan password baru (sengaja tidak dieksekusi karena mengubah kredensial uji).</li>
+    <li>Notifikasi email/webhook (variabel sengaja kosong di dev); unggah gambar melalui UI (tidak ada UI unggah, B2) dan unggah sebagai file UploadThing.</li>
+    <li>Produksi: HTTPS, sesi <code>secure</code>, rate limit login persisten (saat in-memory per proses), dan pembatasan rate limit per IP di balik proxy.</li>
+    <li>Data asli: 12 foto contoh berlabel "Foto contoh" harus diganti; harga contoh; alamat/pasarnya harus dikonfirmasi; tidak ada testimoni asli sehingga testimoni tidak ada.</li>
+    <li>Kontrol konflik pada papan pesanan (dua admin bersamaan) belum diuji.</li>
+</ul>
+
+<h2>9. Saran perbaikan (belum dilakukan sesuai permintaan "jangan ubah dulu")</h2>
+<ol>
+    <li>Tambahkan <code>requireAdmin()</code> (atau verifikasi cookie) di <code>GET /api/admin/pending-count</code> dan samakan daftar status dengan dasbor.</li>
+    <li>Tambahkan UI unggah lewat <code>/api/uploadthing</code> pada form produk dan dialog bukti kirim, atau dokumentasikan alur URL manual sebagai batasan.</li>
+    <li>Naikkan label 12px (jenis produk, badge) menjadi 14px, dan ganti judul admin 28px ke 24px/32px agar masuk daftar ukuran; rapikan dimensi px non-kelipatan 4.</li>
+    <li>Tambahkan tes/observasi untuk <code>loading.tsx</code>, <code>error.tsx</code>, filter katalog, dan notifikasi agar klaim "jalan" tidak perlu diulang.</li>
+    <li>Tambahkan tes cepat untuk ganti password benar dan untuk endpoint admin tanpa sesi (memastikan 401).</li>
+</ol>
+
+<h2>10. Cara mereproduksi</h2>
+<p class="mono">npm ci &amp;&amp; npm run build &amp;&amp; npm test &amp;&amp; npx prisma migrate deploy &amp;&amp; npm run db:seed &amp;&amp; npx next start -p 3100</p>
+<p>Screenshot &amp; audit: skrip di luar repo (playwright-core + Edge). Skrip alur: <code>flows.mjs</code>, <code>flows2.mjs</code>, <code>flows3.mjs</code> dengan <code>ADMIN_PASSWORD</code> dari <code>.env</code> lewat shell; tidak ada nilai rahasia di berkas bukti.</p>
+
+</body>
+</html>
