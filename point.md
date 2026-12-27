@@ -80,6 +80,12 @@ Selesai (perbaikan review #2 — pending-count, 27 Des 2026):
 - Tes baru `tests/admin-routes.test.ts`: tanpa cookie 401, cookie palsu 401, dengan sesi menghitung semua kecuali COMPLETED/CANCELLED (bandingkan dengan hitungan manual Prisma). `npm test`: 3 file, 18 tes lulus.
 - Uji dev: `curl /api/admin/pending-count` tanpa cookie → 401.
 
+Selesai sebagian (perbaikan review #3 — unggah UploadThing, 27 Des 2026) — **unggahan BELUM DIUJI**:
+- Komponen baru `components/upload/file-upload.tsx`: `UploadDropzone` endpoint `imageUploader` + pratinjau/hapus foto; bila `uploadEnabled` false menampilkan kotak pesan "Unggah foto belum aktif…" (`data-upload-status="disabled"`).
+- `components/admin/product-form.tsx` (setelah nama/harga, sebelum kolom URL) dan `components/admin/order-detail-dialog.tsx` bagian "Bukti kirim" memakai komponen itu; input URL manual tetap ada. `uploadEnabled` dihitung di server (`app/admin/products/new/page.tsx`, `app/admin/products/[id]/page.tsx`, `app/admin/orders/page.tsx`) dari `process.env.UPLOADTHING_TOKEN`, diteruskan lewat `OrdersView`.
+- Uji dev (Playwright, login admin): `/admin/products/new` menampilkan status `disabled` + kolom `image` ada; dialog detail pesanan berstatus `disabled`. `tsc` 0, lint bersih, `npm test` 18 lulus.
+- Belum diuji: unggahan nyata ke UploadThing (token kosong di `.env` dev per aturan). Pratinjau ganda di dialog bukti dihapus (thumbnail FileUpload menggantikan SmartImage).
+
 ## Verifikasi
 - `npx tsc --noEmit`: lolos (exit 0), 27 Des 2026.
 - `npm run lint`: lolos tanpa error (27 Des 2026, setelah perbaikan `set-state-in-effect` di track-client, unused eslint-disable, dan error `require()` di tailwind.config.ts).

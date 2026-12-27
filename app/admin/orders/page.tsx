@@ -5,6 +5,7 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminOrdersPage() {
     const orders = await getAdminOrders();
+    const uploadEnabled = Boolean(process.env.UPLOADTHING_TOKEN?.trim());
 
     return (
         <div>
@@ -16,7 +17,7 @@ export default async function AdminOrdersPage() {
                 </p>
             </header>
             <div className="mt-6">
-                <OrdersView orders={orders} />
+                <OrdersView orders={orders} uploadEnabled={uploadEnabled} />
             </div>
         </div>
     );

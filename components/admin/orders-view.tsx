@@ -102,7 +102,7 @@ function OrderCard({
     );
 }
 
-export function OrdersView({ orders }: { orders: SerializedOrder[] }) {
+export function OrdersView({ orders, uploadEnabled = false }: { orders: SerializedOrder[]; uploadEnabled?: boolean }) {
     const router = useRouter();
     const [query, setQuery] = useState("");
     const [activeId, setActiveId] = useState<string | null>(null);
@@ -306,6 +306,7 @@ export function OrdersView({ orders }: { orders: SerializedOrder[] }) {
             {activeOrder && (
                 <OrderDetailDialog
                     order={activeOrder}
+                    uploadEnabled={uploadEnabled}
                     open={Boolean(activeId)}
                     onOpenChange={(open) => {
                         if (!open) setActiveId(null);

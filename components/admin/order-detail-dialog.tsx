@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { SmartImage } from "@/components/ui/smart-image";
+import { FileUpload } from "@/components/upload/file-upload";
 import { cn } from "@/lib/utils";
 import { formatDateTime, formatRupiah, formatShortDateTime, whatsappLink } from "@/lib/format";
 import { ORDER_STATUSES, ORDER_STATUS_LABELS, ORDER_STATUS_STYLES, PRODUCT_TYPE_LABELS, type OrderStatusValue } from "@/lib/constants";
@@ -22,10 +22,12 @@ function textOrDash(value: string | null | undefined): string {
 
 export function OrderDetailDialog({
     order,
+    uploadEnabled = false,
     open,
     onOpenChange,
 }: {
     order: SerializedOrder;
+    uploadEnabled?: boolean;
     open: boolean;
     onOpenChange: (open: boolean) => void;
 }) {
@@ -116,7 +118,6 @@ export function OrderDetailDialog({
           )
         : null;
 
-    const proof = order.delivery?.proofPhotoUrl || proofUrl.trim();
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
@@ -264,9 +265,15 @@ export function OrderDetailDialog({
                 <section className="rounded-card border border-line p-3.5">
                     <h3 className="text-base font-bold">Bukti kirim</h3>
                     <p className="mt-1 text-sm text-subtle">
-                        Isi URL foto (mis. hasil upload) dan nama penerima. Menyimpan bukti akan menandai pesanan
-                        sebagai selesai.
+                        Unggah foto bukti atau tempel URL-nya, lalu isi nama penerima. Menyimpan bukti akan menandai
+                        pesanan sebagai selesai.
                     </p>
+                    <div className="mt-3">
+                        <Label>Unggah foto bukti</Label>
+                        <div className="mt-1.5">
+                            <FileUpload value={proofUrl} onChange={(url) => setProofUrl(url ?? "")} uploadEnabled={uploadEnabled} />
+                        </div>
+                    </div>
                     <div className="mt-3 grid gap-3 sm:grid-cols-2">
                         <div>
                             <Label htmlFor="proof-url">URL foto bukti (http/https)</Label>
@@ -287,11 +294,6 @@ export function OrderDetailDialog({
                             />
                         </div>
                     </div>
-                    {proof && (
-                        <div className="relative mt-3 aspect-[4/3] w-full overflow-hidden rounded-card border border-line bg-surface">
-                            <SmartImage src={proof} alt="Pratinjau foto bukti kirim" sizes="(max-width: 768px) 100vw, 600px" className="object-cover" />
-                        </div>
-                    )}
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                         <a
                             href={`/admin/invoice/${order.id}`}

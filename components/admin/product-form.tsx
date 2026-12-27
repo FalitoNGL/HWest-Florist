@@ -9,11 +9,18 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { FileUpload } from "@/components/upload/file-upload";
 import { formatRupiah } from "@/lib/format";
 import { PRODUCT_TYPES, PRODUCT_TYPE_LABELS } from "@/lib/constants";
 import type { PublicProduct } from "@/lib/types";
 
-export function ProductForm({ initial }: { initial?: PublicProduct | null }) {
+export function ProductForm({
+    initial,
+    uploadEnabled = false,
+}: {
+    initial?: PublicProduct | null;
+    uploadEnabled?: boolean;
+}) {
     const router = useRouter();
     const [state, formAction, pending] = useActionState<AdminActionResult | null, FormData>(saveProduct, null);
 
@@ -110,6 +117,12 @@ export function ProductForm({ initial }: { initial?: PublicProduct | null }) {
                                 min={0}
                                 defaultValue={initial ? String(initial.stock) : "0"}
                             />
+                        </div>
+                        <div>
+                            <Label>Unggah foto produk</Label>
+                            <div className="mt-1.5">
+                                <FileUpload value={image} onChange={(url) => setImage(url ?? "")} uploadEnabled={uploadEnabled} />
+                            </div>
                         </div>
                         <div>
                             <Label htmlFor="image">URL gambar</Label>

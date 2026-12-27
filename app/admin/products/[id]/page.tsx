@@ -10,6 +10,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
     const { id } = await params;
     const product = await getProductById(id);
     if (!product) notFound();
+    const uploadEnabled = Boolean(process.env.UPLOADTHING_TOKEN?.trim());
 
     return (
         <div>
@@ -25,7 +26,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
                 <p className="mt-1 text-base text-subtle">{product.name}</p>
             </header>
             <div className="mt-6">
-                <ProductForm initial={product} />
+                <ProductForm initial={product} uploadEnabled={uploadEnabled} />
             </div>
         </div>
     );

@@ -3,6 +3,8 @@ import { ArrowLeft } from "lucide-react";
 import { ProductForm } from "@/components/admin/product-form";
 
 export default function NewProductPage() {
+    const uploadEnabled = Boolean(process.env.UPLOADTHING_TOKEN?.trim());
+
     return (
         <div>
             <Link
@@ -16,7 +18,7 @@ export default function NewProductPage() {
                 <h1 className="mt-1 text-[28px] font-bold md:text-3xl">Tambah produk</h1>
             </header>
             <div className="mt-6">
-                <ProductForm />
+                <ProductForm uploadEnabled={uploadEnabled} />
             </div>
         </div>
     );
