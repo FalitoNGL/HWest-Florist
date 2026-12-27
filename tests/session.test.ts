@@ -42,7 +42,7 @@ describe("token sesi admin", () => {
         await expect(verifySessionToken(`${forgedPayload}.${signature}`)).resolves.toBe(false);
 
         // Tanda tangan dari payload lain
-        const other = await createSessionToken();
+        const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 5000); const other = await createSessionToken(); clock.mockRestore();
         await expect(verifySessionToken(`${payload}.${other.split(".")[1]}`)).resolves.toBe(false);
     });
 });
