@@ -16,7 +16,8 @@
     p { margin: 4px 0 6px; }
     ul, ol { margin: 4px 0 6px 16px; padding: 0; }
     li { margin: 1.5px 0; }
-    code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
+    code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+    pre.mono { margin: 4px 0 8px; padding: 5px 7px; background: var(--surface); border: 1px solid var(--line); border-radius: 4px; white-space: pre-wrap; word-break: break-word; }
     small { color: var(--sub); font-size: 11px; }
     .meta { color: var(--sub); margin: 2px 0 10px; }
     .lead { margin-top: 8px; }
@@ -271,7 +272,7 @@
 </ol>
 
 <h2>10. Cara mereproduksi</h2>
-<p class="mono">npm ci &amp;&amp; npm run build &amp;&amp; npm test &amp;&amp; npx prisma migrate deploy &amp;&amp; npm run db:seed &amp;&amp; npx next start -p 3100</p>
+<pre class="mono">npm ci &amp;&amp; npm run build &amp;&amp; npm test &amp;&amp; npx prisma migrate deploy &amp;&amp; npm run db:seed &amp;&amp; npx next start -p 3100</pre>
 <p>Screenshot &amp; audit: skrip di luar repo (playwright-core + Edge). Skrip alur: <code>flows.mjs</code>, <code>flows2.mjs</code>, <code>flows3.mjs</code> dengan <code>ADMIN_PASSWORD</code> dari <code>.env</code> lewat shell; tidak ada nilai rahasia di berkas bukti.</p>
 
 </body>
