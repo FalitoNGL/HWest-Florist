@@ -41,7 +41,7 @@ Belum selesai:
 - (tidak ada; seluruh permintaan review mandiri dan dokumentasi sudah dikerjakan)
 
 Selesai (docs/REVIEW.pdf, 27 Des 2026):
-- `docs/REVIEW.pdf` (28 halaman, ±4 MB) dibuat dari sumber `docs/REVIEW.html` via Playwright (Edge headless) `page.pdf`, A4, 45 gambar termuat (22 publik + 16 admin + 7 alur), 0 gambar rusak.
+- `docs/REVIEW.pdf` (30 halaman, ±4 MB) dibuat dari sumber `docs/REVIEW.html` via Playwright (Edge headless) `page.pdf`, A4, 45 gambar termuat (22 publik + 16 admin + 7 alur), 0 gambar rusak.
 - Isi: ringkasan & metode; tabel fitur 42 baris dengan status Jalan / Rusak / Belum diuji + bukti; semua screenshot publik, admin, dan alur; perbandingan dengan `main` (37 A / 32 D / 50 M); tabel motion terukur; 4 temuan (B1 pending-count tanpa sesi, B2 UI unggah UploadThing hilang vs main, B3 label 12px di luar daftar ukuran, B4 judul admin 28px & dimensi px non-kelipatan 4) plus catatan B5 keseragaman auth/uji; penilaian jujur DESIGN.md (warna, radius, lebar, komponen, larangan sesuai; tipografi 12px & target sentuh footer 36px menyimpang); daftar belum diuji & kebutuhan pemilik; saran perbaikan; cara mereproduksi.
 - Koreksi saat menulis REVIEW: kartu produk ternyata memakai `rounded-card` (14px) sesuai DESIGN; kartu "kontrol" di probe salah memilih elemen `<a>` sehingga radius 0px di `design-probe.json` tidak dipakai sebagai temuan.
 - Tidak ada nilai rahasia di HTML/PDF.
