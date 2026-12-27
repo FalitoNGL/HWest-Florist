@@ -19,7 +19,7 @@ async function clientKey(): Promise<string> {
 
 export async function loginAdmin(_prevState: LoginState, formData: FormData): Promise<LoginState> {
     const key = await clientKey();
-    const limit = checkLoginLimit(key);
+    const limit = await checkLoginLimit(key);
     if (limit.blocked) {
         const minutes = Math.max(1, Math.ceil(limit.retryAfterSeconds / 60));
         return { error: `Terlalu banyak percobaan login. Coba lagi dalam ${minutes} menit.` };
@@ -32,14 +32,14 @@ export async function loginAdmin(_prevState: LoginState, formData: FormData): Pr
 
     const valid = await verifyAdminPassword(parsed.data.password);
     if (!valid) {
-        const result = recordLoginFailure(key);
+        const result = await recordLoginFailure(key);
         if (result.blocked) {
             return { error: "Terlalu banyak percobaan login. Login dikunci sementara selama 15 menit." };
         }
         return { error: "Password salah." };
     }
 
-    clearLoginFailures(key);
+    await clearLoginFailures(key);
     await startAdminSession();
     redirect("/admin/dashboard");
 }

@@ -86,6 +86,12 @@ Selesai sebagian (perbaikan review #3 — unggah UploadThing, 27 Des 2026) — *
 - Uji dev (Playwright, login admin): `/admin/products/new` menampilkan status `disabled` + kolom `image` ada; dialog detail pesanan berstatus `disabled`. `tsc` 0, lint bersih, `npm test` 18 lulus.
 - Belum diuji: unggahan nyata ke UploadThing (token kosong di `.env` dev per aturan). Pratinjau ganda di dialog bukti dihapus (thumbnail FileUpload menggantikan SmartImage).
 
+Selesai (perbaikan review #4 — batas percobaan login di database, 27 Des 2026):
+- `lib/rate-limit.ts`: `checkLoginLimit`, `recordLoginFailure`, `clearLoginFailures` kini async dan memakai tabel `RateLimit` (kunci `login:<ip>`, 5 gagal / 15 menit, kunci 15 menit); bila database error jatuh ke peta memori. Ini juga memperbaiki label "login (memori)" di README.
+- `app/actions/auth.ts`: ketiga pemanggilan di-await.
+- Tes baru `tests/login-limit.test.ts` (4 tes): kunci di kegagalan ke-5 + baris DB count 5; tetap terkunci setelah peta memori dikosongkan; `clearLoginFailures` menghapus baris; jendela kedaluwarsa tidak memblokir. `npm test`: 4 file, 22 tes lulus.
+- README diperbarui (anti-spam & batas login di tabel RateLimit).
+
 ## Verifikasi
 - `npx tsc --noEmit`: lolos (exit 0), 27 Des 2026.
 - `npm run lint`: lolos tanpa error (27 Des 2026, setelah perbaikan `set-state-in-effect` di track-client, unused eslint-disable, dan error `require()` di tailwind.config.ts).

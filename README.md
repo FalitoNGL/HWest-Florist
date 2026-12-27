@@ -111,7 +111,7 @@ API: `POST /api/order` (jalur publik yang sama dengan server action), `GET /api/
 ## Fitur
 
 - **Satu jalur pesanan**: form `/order` dan `POST /api/order` memakai `createOrderRecord()` dengan skema Zod yang sama. Pesanan tersimpan lengkap (item, ucapan, pengirim, jadwal, data pemesan & penerima), mendapat kode unik `HW-XXXXXX`, lalu membuka WhatsApp resmi `6282169512800` dengan ringkasan pesanan.
-- **Anti-spam form publik**: field honeypot `website` (ditolak tanpa disimpan) dan pembatas frekuensi 10 pesanan / 10 menit per IP yang disimpan di tabel `RateLimit` (fallback ke memori bila database bermasalah).
+- **Anti-spam & pembatas login**: field honeypot `website` (ditolak tanpa disimpan); pembatas 10 pesanan / 10 menit per IP dan pembatas login (5 kali gagal per 15 menit per IP, kunci 15 menit) disimpan di tabel `RateLimit` (fallback ke memori bila database bermasalah).
 - **Lacak pesanan**: hanya menampilkan kode, status, jadwal, item, dan foto bukti; tidak pernah mengembalikan telepon, alamat, atau nama pemesan/penerima.
 - **Panel admin**: papan pesanan Kanban (drag & drop di desktop, pilihan status di kartu), detail pesanan, input harga akhir per item, simpan bukti kirim (URL foto + nama penerima, menandai pesanan selesai), invoice cetak, ekspor CSV, CRUD & duplikat produk, pengaturan toko, ganti password.
 - **Notifikasi opsional**: email (Resend) dan webhook n8n dari `lib/notify.tsx`; bila variabel kosong tidak ada yang dikirim dan kegagalannya tidak menggagalkan pesanan.
@@ -138,7 +138,7 @@ components/
   emails/           template email notifikasi
 lib/
   orders.ts         validasi + penyimpanan pesanan + kode + lacak + serialisasi
-  rate-limit.ts     pembatas login (memori) & persisten (tabel RateLimit)
+  rate-limit.ts     pembatas login & persisten, disimpan di tabel RateLimit
   request-ip.ts     ambil IP klien dari header
   session.ts / session-token.ts   sesi admin (cookie HMAC-SHA256, Web Crypto)
   auth.ts           verifikasi & ganti password admin (bcrypt)
