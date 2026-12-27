@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { MessageCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/** Tombol WhatsApp melayang; area sentuh 44px. */
+/** Tombol WhatsApp melayang; di HP diperkecil dan dinaikkan agar tidak menutupi tombol kembali ke atas. */
 export function FloatingWhatsapp({ phone }: { phone: string }) {
     const pathname = usePathname();
     if (pathname.startsWith("/admin") || pathname === "/login") return null;
@@ -17,7 +17,7 @@ export function FloatingWhatsapp({ phone }: { phone: string }) {
             rel="noopener noreferrer"
             aria-label="Chat WhatsApp HWest Florist"
             className={cn(
-                "fixed right-4 z-40 inline-flex h-13 w-13 items-center justify-center rounded-full bg-[#1FA855] text-white shadow-lift transition-transform duration-200 hover:scale-105 active:scale-95 bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] md:bottom-6 md:right-6"
+                "pointer-events-auto inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#1FA855] text-white shadow-lift transition-transform duration-200 hover:scale-105 active:scale-95"
             )}
         >
             <MessageCircle className="size-6" />

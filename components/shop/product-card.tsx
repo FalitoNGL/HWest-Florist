@@ -62,16 +62,18 @@ export function ProductCard({ product, index = 0 }: { product: PublicProduct; in
                 </div>
 
                 <div className="flex flex-1 flex-col gap-1 p-3.5">
-                    <p className="text-sm font-semibold uppercase tracking-wide text-subtle">
-                        {PRODUCT_TYPE_LABELS[product.type] ?? product.type}
-                    </p>
+                    {PRODUCT_TYPE_LABELS[product.type] && PRODUCT_TYPE_LABELS[product.type].toLowerCase() !== product.name.trim().toLowerCase() && (
+                        <p className="text-sm font-semibold uppercase tracking-wide text-subtle">
+                            {PRODUCT_TYPE_LABELS[product.type]}
+                        </p>
+                    )}
                     <h3 className="line-clamp-2 text-base font-semibold leading-snug text-ink">{product.name}</h3>
                     <p className="mt-auto flex items-center justify-between pt-2 text-base font-bold text-ink">
-                        <span>
+                        <span className="truncate">
                             <span className="text-sm font-medium text-subtle">Mulai </span>
                             {formatRupiah(product.price)}
                         </span>
-                        <ArrowUpRight className="size-4 text-brand transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                        <ArrowUpRight className="size-4 shrink-0 text-brand transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </p>
                 </div>
             </Link>

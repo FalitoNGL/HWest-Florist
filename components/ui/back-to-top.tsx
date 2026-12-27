@@ -4,7 +4,8 @@ import { ArrowUp } from "lucide-react";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 
-/** Tombol kembali ke atas, muncul setelah halaman digulir 500px. */
+/** Tombol kembali ke atas, muncul setelah halaman digulir 500px.
+ * Di HP diperkecil dan dinaikkan, dengan ruang bawah agar tidak menutupi tombol WhatsApp. */
 export function BackToTop() {
     const [visible, setVisible] = useState(false);
 
@@ -21,7 +22,7 @@ export function BackToTop() {
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
             aria-label="Kembali ke atas"
             className={cn(
-                "fixed left-4 z-40 inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-ink shadow-lift transition-all duration-300 hover:border-ink bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] md:bottom-6 md:left-6",
+                "pointer-events-auto fixed left-4 z-40 inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-ink shadow-lift transition-all duration-300 hover:border-ink",
                 visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"
             )}
         >

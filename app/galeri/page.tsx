@@ -44,28 +44,30 @@ export default async function GaleriPage() {
                                 >
                                     <Link
                                         href={`/product/${product.id}`}
-                                        className="group relative block h-full w-full overflow-hidden rounded-card border border-line bg-surface"
-                                        aria-label={`Pesan yang seperti ini: ${product.name}`}
+                                        className="group relative block overflow-hidden rounded-card border border-line bg-surface"
+                                        aria-label={product.name}
                                     >
-                                        {local ? (
-                                            <BlurImage
-                                                src={src}
-                                                alt={product.name}
-                                                fill
-                                                sizes="(max-width: 768px) 50vw, 25vw"
-                                                className="object-cover transition-transform duration-500 group-hover:scale-[1.05]"
-                                            />
-                                        ) : (
-                                            <SmartImage
-                                                src={src}
-                                                alt={product.name}
-                                                sizes="(max-width: 768px) 50vw, 25vw"
-                                                className="object-cover transition-transform duration-500 group-hover:scale-[1.05]"
-                                            />
-                                        )}
-                                        {product.isSamplePhoto && (
-                                            <span className="sample-badge absolute left-2 top-2">Foto contoh</span>
-                                        )}
+                                        <div className="relative">
+                                            {local ? (
+                                                <BlurImage
+                                                    src={src}
+                                                    alt={product.name}
+                                                    fill
+                                                    sizes="(max-width: 768px) 50vw, 25vw"
+                                                    className="object-cover transition-transform duration-500 group-hover:scale-[1.05]"
+                                                />
+                                            ) : (
+                                                <SmartImage
+                                                    src={src}
+                                                    alt={product.name}
+                                                    sizes="(max-width: 768px) 50vw, 25vw"
+                                                    className="object-cover transition-transform duration-500 group-hover:scale-[1.05]"
+                                                />
+                                            )}
+                                            {product.isSamplePhoto && (
+                                                <span className="sample-badge absolute left-2 top-2">Foto contoh</span>
+                                            )}
+                                        </div>
                                         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-3 pt-10 opacity-100 transition-opacity duration-200 md:opacity-0 md:group-hover:opacity-100">
                                             <p className="text-sm font-semibold leading-snug text-white">
                                                 {product.name}
@@ -75,6 +77,15 @@ export default async function GaleriPage() {
                                             </p>
                                             <span className="mt-2 inline-flex items-center gap-1 rounded-chip bg-white px-3 py-1.5 text-sm font-bold text-ink">
                                                 Pesan yang seperti ini <ArrowRight className="size-3.5" />
+                                            </span>
+                                        </div>
+                                        <div className="p-3 md:hidden">
+                                            <p className="line-clamp-2 text-sm font-semibold leading-snug text-ink">
+                                                {product.name}
+                                            </p>
+                                            {/* HP: foto bersih, nama di bawah foto, tombol diganti tautan kecil */}
+                                            <span className="mt-2 inline-flex text-sm font-semibold text-brand underline underline-offset-2">
+                                                Pesan seperti ini
                                             </span>
                                         </div>
                                     </Link>

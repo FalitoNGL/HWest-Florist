@@ -123,7 +123,7 @@ export function SiteFooter({ settings }: { settings: StoreSettings }) {
             </div>
 
             <div className="border-t border-line">
-                <div className="container-page flex flex-col gap-2 py-5 text-sm text-subtle sm:flex-row sm:items-center sm:justify-between">
+                <div className="container-page flex flex-col gap-2 py-5 pr-20 text-sm text-subtle sm:flex-row sm:items-center sm:justify-between sm:pr-0">
                     <p>
                         © {year} {settings.STORE_NAME}. {settings.STORE_ADDRESS}
                     </p>

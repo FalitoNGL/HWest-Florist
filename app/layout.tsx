@@ -85,9 +85,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <SiteHeader />
                 <main className="min-h-[60vh]">{children}</main>
                 <SiteFooter settings={settings} />
-                <FloatingWhatsapp phone={settings.WHATSAPP_NUMBER} />
-                <BottomNav />
-                <BackToTop />
+                <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-end px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] md:px-6 md:pb-6">
+                    <FloatingWhatsapp phone={settings.WHATSAPP_NUMBER} />
+                    <BackToTop />
+                </div>
                 <Toaster />
                 <script
                     type="application/ld+json"
