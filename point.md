@@ -74,6 +74,12 @@ Selesai (perbaikan review #1 — foto produk lokal, 27 Des 2026):
 - Uji `next dev --webpack -p 3101` + Playwright: semua gambar produk di beranda (8), `/shop` (12), `/galeri` (12), detail (1) berukuran > 0 dan `complete` di 375 & 1280. Gambar dekoratif marquee di beranda masih ada yang belum selesai dimuat saat diukur (bukan gambar produk; lazy + animasi).
 - `npx tsc --noEmit` exit 0, `npm run lint` bersih.
 
+Selesai (perbaikan review #2 — pending-count, 27 Des 2026):
+- `app/api/admin/pending-count/route.ts`: memeriksa `isAdmin()`, tanpa sesi → 401 `{"error":"Tidak terautentikasi"}`; menghitung `status: { notIn: ["COMPLETED","CANCELLED"] }`; error DB → 500 (bukan 200 count 0).
+- `lib/admin-data.ts`: hitungan "perlu ditangani" dasbor disamakan memakai filter `notIn` yang sama, jadi badge sidebar dan kartu dasbor cocok.
+- Tes baru `tests/admin-routes.test.ts`: tanpa cookie 401, cookie palsu 401, dengan sesi menghitung semua kecuali COMPLETED/CANCELLED (bandingkan dengan hitungan manual Prisma). `npm test`: 3 file, 18 tes lulus.
+- Uji dev: `curl /api/admin/pending-count` tanpa cookie → 401.
+
 ## Verifikasi
 - `npx tsc --noEmit`: lolos (exit 0), 27 Des 2026.
 - `npm run lint`: lolos tanpa error (27 Des 2026, setelah perbaikan `set-state-in-effect` di track-client, unused eslint-disable, dan error `require()` di tailwind.config.ts).

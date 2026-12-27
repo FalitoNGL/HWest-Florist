@@ -34,11 +34,7 @@ export async function getDashboardAnalytics(): Promise<DashboardAnalytics> {
             include: { product: { select: { name: true } } },
         }),
         prisma.order.count({
-            where: {
-                status: {
-                    in: ["PENDING_PAYMENT", "PAID", "DESIGN_DRAFT", "WAITING_APPROVAL", "IN_PRODUCTION", "READY_TO_SHIP", "ON_DELIVERY"],
-                },
-            },
+            where: { status: { notIn: ["COMPLETED", "CANCELLED"] } },
         }),
         prisma.order.count(),
     ]);
