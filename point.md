@@ -29,10 +29,17 @@ Selesai (seed, 27 Des 2026):
 - `public/sementara/SUMBER.md` dirapikan (baris bunga-07 sebelumnya rusak/tautan ganda).
 - `.env` dipastikan `RESEND_API_KEY` dan `N8N_WEBHOOK_URL` kosong (sesuai AGENTS.md).
 
+Selesai (anti-spam publik, 27 Des 2026):
+- Model `RateLimit` + migrasi `20261227010000_rate_limit` (terpasang di DB dev).
+- `lib/rate-limit.ts`: `checkPersistentRateLimit()` memakai tabel RateLimit (count + resetAt, upsert/update); bila DB gagal jatuh ke pembatas memori.
+- `lib/orders.ts` `createOrderRecord(input, { ip })`: cek honeypot field `website` (ditolak tanpa disimpan) lalu batas 10 pesanan / 10 menit per IP; dipakai bersama oleh server action `/order` (IP dari `headers()`) dan `POST /api/order`.
+- `components/order/order-form.tsx`: input honeypot `website` tersembunyi (aria-hidden, tabIndex -1).
+- Uji manual DB dev: max=3 → hasil true,true,true,false; baris DB `count: 3`, lalu baris uji dihapus.
+- tsc & lint lolos setelah perubahan.
+
 Belum selesai (langkah berikutnya, berurutan):
-1. Honeypot + rate limit persisten pada `createOrderRecord` (dan `/api/order`).
-2. Tes Vitest (validasi, kode pesanan, rate-limit, auth).
-3. Uji alur nyata di browser (pesan → admin → lacak) dan perbarui PLAN.md ([x] hanya yang terverifikasi).
+1. Tes Vitest (validasi, kode pesanan, rate-limit, honeypot, auth).
+2. Uji alur nyata di browser (pesan → admin → lacak) dan perbarui PLAN.md ([x] hanya yang terverifikasi).
 
 ## Verifikasi
 - `npx tsc --noEmit`: lolos (exit 0), 27 Des 2026.

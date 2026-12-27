@@ -73,3 +73,42 @@ export function checkRateLimit(
     entry.count += 1;
     return { allowed: true, retryAfterSeconds: 0 };
 }
+
+/**
+ * Pembatas frekuensi persisten di database (tabel RateLimit), agar tetap berlaku
+ * di lingkungan serverless tanpa memori bersama. Bila database gagal, jatuh ke
+ * pembatas memori daripada memblokir pesanan yang sah.
+ */
+export async function checkPersistentRateLimit(
+    bucket: string,
+    key: string,
+    max: number,
+    windowMs: number
+): Promise<{ allowed: boolean; retryAfterSeconds: number }> {
+    const id = `${bucket}:${key}`;
+    const now = new Date();
+    try {
+        const { prisma } = await import("./prisma");
+        const row = await prisma.rateLimit.findUnique({ where: { key: id } });
+        if (!row || row.resetAt <= now) {
+            const resetAt = new Date(now.getTime() + windowMs);
+            await prisma.rateLimit.upsert({
+                where: { key: id },
+                update: { count: 1, resetAt },
+                create: { key: id, count: 1, resetAt },
+            });
+            return { allowed: true, retryAfterSeconds: 0 };
+        }
+        if (row.count >= max) {
+            return {
+                allowed: false,
+                retryAfterSeconds: Math.max(1, Math.ceil((row.resetAt.getTime() - now.getTime()) / 1000)),
+            };
+        }
+        await prisma.rateLimit.update({ where: { key: id }, data: { count: { increment: 1 } } });
+        return { allowed: true, retryAfterSeconds: 0 };
+    } catch (error) {
+        console.error("Pembatas frekuensi database gagal, memakai memori:", error);
+        return checkRateLimit(bucket, key, max, windowMs);
+    }
+}

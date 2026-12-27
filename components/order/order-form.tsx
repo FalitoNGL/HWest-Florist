@@ -112,6 +112,11 @@ export function OrderForm({
 
     return (
         <form action={formAction} className="grid gap-8 lg:grid-cols-[1fr_340px] lg:items-start" noValidate>
+            {/* Honeypot anti-spam: tersembunyi dari pengguna, hanya terisi oleh bot */}
+            <div aria-hidden="true" className="pointer-events-none absolute -left-[9999px] top-auto h-px w-px overflow-hidden">
+                <label htmlFor="website">Website</label>
+                <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
+            </div>
             <div className="space-y-8">
                 {state && !state.success && (
                     <div role="alert" className="rounded-card border border-red-200 bg-red-50 px-4 py-3 text-base text-red-900">

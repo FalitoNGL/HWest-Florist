@@ -5,6 +5,7 @@ import { formatDateTime, formatRupiah, whatsappLink } from "./format";
 import { getSettings } from "./settings";
 import { fieldErrorsFrom, orderInputSchema } from "./validation";
 import { notifyNewOrder } from "./notify";
+import { checkPersistentRateLimit } from "./rate-limit";
 import type { SerializedOrder, TrackOrderView } from "./types";
 
 export const orderInclude = {
@@ -130,7 +131,30 @@ export type CreateOrderResult =
  * Validasi server dengan Zod; totalAmount & harga item diisi dari harga produk
  * (0 untuk permintaan custom yang harganya dikonfirmasi admin).
  */
-export async function createOrderRecord(input: Record<string, unknown>): Promise<CreateOrderResult> {
+/** Batas pesanan publik per IP (dipakai bersama oleh form /order dan /api/order). */
+export const ORDER_RATE_LIMIT_MAX = 10;
+export const ORDER_RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
+
+export async function createOrderRecord(
+    input: Record<string, unknown>,
+    options: { ip?: string } = {}
+): Promise<CreateOrderResult> {
+    // Honeypot: field "website" tersembunyi di form; bot yang mengisinya ditolak tanpa disimpan.
+    const honeypot = typeof input.website === "string" ? input.website.trim() : "";
+    if (honeypot) {
+        return { success: false, error: "Pesanan tidak dapat diproses." };
+    }
+
+    // Batasi frekuensi per IP dengan penyimpanan database (bertahan di serverless).
+    const ip = options.ip?.trim() || "lokal";
+    const limit = await checkPersistentRateLimit("order", ip, ORDER_RATE_LIMIT_MAX, ORDER_RATE_LIMIT_WINDOW_MS);
+    if (!limit.allowed) {
+        return {
+            success: false,
+            error: "Terlalu banyak pesanan dari jaringan ini. Coba lagi beberapa menit lagi.",
+        };
+    }
+
     const parsed = orderInputSchema.safeParse(input);
     if (!parsed.success) {
         return {

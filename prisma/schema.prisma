@@ -146,3 +146,11 @@ model StoreConfig {
   value     String
   updatedAt DateTime @updatedAt
 }
+
+/// Pembatas frekuensi publik (form pesanan) yang bertahan di serverless.
+model RateLimit {
+  key       String   @id
+  count     Int      @default(0)
+  resetAt   DateTime
+  updatedAt DateTime @updatedAt
+}

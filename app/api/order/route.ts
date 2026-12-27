@@ -1,18 +1,12 @@
 import { NextResponse } from "next/server";
 import { createOrderRecord } from "@/lib/orders";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { getClientIp } from "@/lib/request-ip";
 
-/** POST /api/order — daftar/API pesanan (JSON). Validasi Zod, simpan, notifikasi. */
+/**
+ * POST /api/order — daftar/API pesanan (JSON).
+ * Melewati layanan yang sama dengan form /order: honeypot, batas per IP persisten, Zod, Prisma, notifikasi.
+ */
 export async function POST(request: Request) {
-    const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "lokal";
-    const limit = checkRateLimit("order-api", ip, 10, 10 * 60 * 1000);
-    if (!limit.allowed) {
-        return NextResponse.json(
-            { success: false, error: "Terlalu banyak pesanan. Coba lagi beberapa menit lagi." },
-            { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } }
-        );
-    }
-
     let body: unknown;
     try {
         body = await request.json();
@@ -42,11 +36,17 @@ export async function POST(request: Request) {
         senderName: data.senderName ?? "",
         cardMessage: data.cardMessage ?? data.message ?? "",
         notes: data.notes ?? "",
+        website: data.website ?? data.honeypot ?? "",
     };
 
-    const result = await createOrderRecord(input);
+    const ip = getClientIp(request.headers);
+    const result = await createOrderRecord(input, { ip });
     if (!result.success) {
-        return NextResponse.json({ success: false, error: result.error, fieldErrors: result.fieldErrors }, { status: 400 });
+        const limited = result.error.startsWith("Terlalu banyak pesanan");
+        return NextResponse.json(
+            { success: false, error: result.error, fieldErrors: result.fieldErrors },
+            { status: limited ? 429 : 400 }
+        );
     }
     return NextResponse.json(
         { success: true, orderId: result.orderId, orderCode: result.orderCode, waUrl: result.waUrl },
