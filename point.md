@@ -38,8 +38,11 @@ Selesai (anti-spam publik, 27 Des 2026):
 - tsc & lint lolos setelah perubahan.
 
 Belum selesai (langkah berikutnya, berurutan):
-1. `README.md` ditulis ulang (cara menjalankan + DB lokal, env tanpa nilai, halaman, fitur, struktur, keamanan, tes).
-2. `docs/REVIEW.pdf` (screenshot, tabel fitur, daftar bug, penilaian DESIGN.md). Sumber datanya sudah ada di `docs/review-shots/`.
+1. `docs/REVIEW.pdf` (screenshot, tabel fitur, daftar bug, penilaian DESIGN.md). Sumber datanya sudah ada di `docs/review-shots/`.
+
+Selesai (README.md ditulis ulang, 27 Des 2026):
+- `README.md` diganti total (bahasa Indonesia, tanpa nilai rahasia): teknologi, prasyarat, cara menjalankan dengan PostgreSQL lokal via Docker (port 55432), migrasi + seed, build/start, tabel nama env, tabel halaman publik & admin, fitur, struktur folder, keamanan, tes, dokumen terkait.
+- Fakta dicek ulang terhadap kode: cookie sesi `httpOnly`/`sameSite=lax`/`secure` di produksi; `POST /api/admin/change-password` memeriksa cookie sesi sendiri (401) walau tidak lewat `requireAdmin()`; `/api/uploadthing` memverifikasi sesi admin; `RESEND_FROM` dipakai kode tetapi belum ada di `.env.example` (dicatat di README); folder `components/features` dan `components/mobile` kosong (tidak dilacak git); `components/emails/order-email.tsx` dipakai `lib/notify.tsx`.
 
 Selesai (tes Vitest, 27 Des 2026):
 - `vitest.config.ts` + `tests/session.test.ts` + `tests/orders.test.ts`; script `npm test`; devDependency `vitest@^4.1.12`, `@types/node@^22`.
