@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Manrope, Playfair_Display } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -11,17 +11,19 @@ import { Toaster } from "@/components/ui/sonner";
 import { getSettings } from "@/lib/settings";
 import { SITE_URL } from "@/lib/constants";
 
-const manrope = Manrope({
-    subsets: ["latin"],
+// Font di-host lokal (public domain / SIL OFL) agar build tidak bergantung jaringan Google Fonts.
+const manrope = localFont({
+    src: "./fonts/manrope-latin-var.woff2",
+    weight: "400 800",
     variable: "--font-manrope",
     display: "swap",
 });
 
-const playfair = Playfair_Display({
-    subsets: ["latin"],
+const playfair = localFont({
+    src: "./fonts/playfair-latin-var.woff2",
+    weight: "500 700",
     variable: "--font-playfair",
     display: "swap",
-    weight: ["500", "600", "700"],
 });
 
 export const metadata: Metadata = {

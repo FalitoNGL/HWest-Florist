@@ -2,33 +2,15 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "./prisma";
 import { requireAdmin } from "./session";
 import { DEFAULT_WA_NUMBER, STORE_ADDRESS, STORE_HOURS, STORE_NAME } from "./constants";
+import { SETTING_KEYS, SETTING_LABELS, isSettingKey, type SettingKey, type StoreSettings } from "./settings-keys";
 
-/** Hanya key ini yang boleh dibaca/ditulis lewat pengaturan. Key sensitif seperti ADMIN_PASSWORD_HASH dilarang. */
-export const SETTING_KEYS = [
-    "STORE_NAME",
-    "STORE_ADDRESS",
-    "OPERATING_HOURS",
-    "BUSINESS_EMAIL",
-    "WHATSAPP_NUMBER",
-    "INSTAGRAM_URL",
-    "TIKTOK_URL",
-    "FACEBOOK_URL",
-] as const;
+export { SETTING_KEYS, SETTING_LABELS, isSettingKey };
+export type { SettingKey, StoreSettings };
 
-export type SettingKey = (typeof SETTING_KEYS)[number];
-export type StoreSettings = Record<SettingKey, string>;
-
-export const SETTING_LABELS: Record<SettingKey, string> = {
-    STORE_NAME: "Nama toko",
-    STORE_ADDRESS: "Alamat toko",
-    OPERATING_HOURS: "Jam buka",
-    BUSINESS_EMAIL: "Email bisnis",
-    WHATSAPP_NUMBER: "Nomor WhatsApp",
-    INSTAGRAM_URL: "Tautan Instagram",
-    TIKTOK_URL: "Tautan TikTok",
-    FACEBOOK_URL: "Tautan Facebook",
-};
-
+/**
+ * Server-only: baca pengaturan publik (hanya key yang diizinkan).
+ * Key sensitif seperti ADMIN_PASSWORD_HASH tidak pernah ikut dibaca.
+ */
 export const DEFAULT_SETTINGS: StoreSettings = {
     STORE_NAME,
     STORE_ADDRESS,
@@ -39,10 +21,6 @@ export const DEFAULT_SETTINGS: StoreSettings = {
     TIKTOK_URL: "https://www.tiktok.com/@hwest_florist",
     FACEBOOK_URL: "",
 };
-
-export function isSettingKey(key: string): key is SettingKey {
-    return (SETTING_KEYS as readonly string[]).includes(key);
-}
 
 /** Nomor WA menjadi digit saja, awalan 0 diubah ke 62. */
 export function normalizeWhatsapp(value: string): string {

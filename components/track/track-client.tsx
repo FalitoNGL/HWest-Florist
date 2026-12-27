@@ -38,11 +38,10 @@ export function TrackClient({ initialCode = "" }: { initialCode?: string }) {
     };
 
     useEffect(() => {
-        if (initialCode && !didAutoSearch.current) {
-            didAutoSearch.current = true;
-            search(initialCode);
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        if (!initialCode || didAutoSearch.current) return;
+        didAutoSearch.current = true;
+        const timer = setTimeout(() => search(initialCode), 0);
+        return () => clearTimeout(timer);
     }, [initialCode]);
 
     const currentStepIndex = result

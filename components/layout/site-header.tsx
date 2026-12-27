@@ -28,10 +28,6 @@ export function SiteHeader() {
         return () => window.removeEventListener("scroll", onScroll);
     }, []);
 
-    useEffect(() => {
-        setOpen(false);
-    }, [pathname]);
-
     if (pathname.startsWith("/admin") || pathname === "/login") return null;
 
     const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
@@ -98,6 +94,7 @@ export function SiteHeader() {
                                 <Link
                                     key={item.href}
                                     href={item.href}
+                                    onClick={() => setOpen(false)}
                                     className={cn(
                                         "flex min-h-[48px] items-center rounded-btn px-3 text-base font-medium",
                                         isActive(item.href) ? "bg-surface text-ink" : "text-ink hover:bg-surface"
@@ -107,7 +104,9 @@ export function SiteHeader() {
                                 </Link>
                             ))}
                             <Button asChild className="mt-2 w-full">
-                                <Link href="/order">Pesan Sekarang</Link>
+                                <Link href="/order" onClick={() => setOpen(false)}>
+                                    Pesan Sekarang
+                                </Link>
                             </Button>
                         </nav>
                     </motion.div>
