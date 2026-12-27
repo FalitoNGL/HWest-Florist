@@ -109,6 +109,14 @@ Selesai (perbaikan review #7 — nomor bagian, label 12px, footer 44px, 27 Des 2
 - Footer: 5 tautan sosial/cabang & tautan "Punya kode pesanan? Lacak…" dari `min-h-[36px]` → `min-h-[44px]`; diukur 44px pada 375 & 1280 (hanya konten non-tautan berukuran 20px).
 - Uji: `/order` kondisi awal tanpa produk terpilih (tanpa bagian ucapan) → 1, 2, 3 Data pemesan; produk meja/buket (dengan bagian ucapan) → 1, 2, 3, 4; `/shop` label 14px; `tsc`/`lint` bersih. Produk uji sementara di DB dev sudah dihapus lagi.
 
+Selesai (verifikasi akhir perbaikan review, 27 Des 2026):
+- `npx tsc --noEmit` exit 0; `npm run lint` bersih; `npm test` 5 file / 23 tes lulus; `npm run build` sukses; `npx next start -p 3100` melayani 200.
+- Playwright `imgcheck.mjs` (produksi, scroll sampai bawah): gambar produk berukuran > 0 dan `complete` semua — beranda 8, `/shop` 12, `/galeri` 12, detail 1, di 375 dan 1280 (`IMG_CHECK_OK`). Catatan: gambar dekoratif marquee di beranda (bukan gambar produk) sebagian belum selesai dimuat saat diukur (lazy + animasi).
+- Screenshot baru 8 file di `docs/review-shots/sesudah/` (home, shop, galeri, product × 375 & 1280).
+- Server produksi dimatikan setelah uji (dicek port 3100 kosong).
+- Checkbox `docs/PERBAIKAN.md`: 7/7 tercentang (tugas 3 unggah UploadThing belum diuji karena token kosong).
+- README diperbarui: bagian tes (5 file, 23 tes), fitur unggah UploadThing, sesi admin.
+
 ## Verifikasi
 - `npx tsc --noEmit`: lolos (exit 0), 27 Des 2026.
 - `npm run lint`: lolos tanpa error (27 Des 2026, setelah perbaikan `set-state-in-effect` di track-client, unused eslint-disable, dan error `require()` di tailwind.config.ts).

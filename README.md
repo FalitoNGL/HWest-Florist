@@ -114,7 +114,7 @@ API: `POST /api/order` (jalur publik yang sama dengan server action), `GET /api/
 - **Anti-spam & pembatas login**: field honeypot `website` (ditolak tanpa disimpan); pembatas 10 pesanan / 10 menit per IP dan pembatas login (5 kali gagal per 15 menit per IP, kunci 15 menit) disimpan di tabel `RateLimit` (fallback ke memori bila database bermasalah).
 - **Sesi admin**: cookie `admin_session` (HMAC-SHA256, httpOnly, 12 jam) mengikat sidik versi password. Mengganti password membuat semua sesi lama tidak berlaku; admin yang mengganti langsung mendapat sesi baru. Proxy (edge) hanya memeriksa tanda tangan & masa berlaku tanpa database; pemeriksaan versi password dilakukan di server.
 - **Lacak pesanan**: hanya menampilkan kode, status, jadwal, item, dan foto bukti; tidak pernah mengembalikan telepon, alamat, atau nama pemesan/penerima.
-- **Panel admin**: papan pesanan Kanban (drag & drop di desktop, pilihan status di kartu), detail pesanan, input harga akhir per item, simpan bukti kirim (URL foto + nama penerima, menandai pesanan selesai), invoice cetak, ekspor CSV, CRUD & duplikat produk, pengaturan toko, ganti password.
+- **Panel admin**: papan pesanan Kanban (drag & drop di desktop, pilihan status di kartu), detail pesanan, input harga akhir per item, simpan bukti kirim (unggah foto via UploadThing bila `UPLOADTHING_TOKEN` diisi, atau tempel URL + nama penerima; menandai pesanan selesai), invoice cetak, ekspor CSV, CRUD & duplikat produk (foto produk bisa diunggah via UploadThing atau URL manual), pengaturan toko, ganti password.
 - **Notifikasi opsional**: email (Resend) dan webhook n8n dari `lib/notify.tsx`; bila variabel kosong tidak ada yang dikirim dan kegagalannya tidak menggagalkan pesanan.
 - **Foto & harga contoh**: semua foto produk masih foto contoh Unsplash berlabel "Foto contoh" (`public/sementara/SUMBER.md`), harga ditandai masih contoh. Wajib diganti data asli sebelum produksi.
 - **Motion** (sesuai `docs/PRD.md`): zoom hero, fade-in, muncul saat scroll, galeri berjalan (berhenti saat hover), kartu miring + holo (mouse & sentuh), hover kartu, transisi halaman, progress scroll, tombol kembali ke atas, animasi katalog saat filter, blur loading gambar (`BlurImage`), skeleton loading, navigasi bawah di HP. Semua menghormati `prefers-reduced-motion`.
@@ -147,7 +147,7 @@ lib/
   products.ts admin-data.ts notify.tsx validation.ts constants.ts format.ts types.ts prisma.ts
 proxy.ts            penjaga rute /admin dan /login (lapisan tambahan)
 prisma/             schema, 3 migrasi (init, order code + custom fields, rate limit), seed.ts
-tests/              Vitest: session.test.ts, orders.test.ts
+tests/              Vitest: session, orders, admin-routes, login-limit, password-session
 docs/               PRD, TSD, TAMBAHAN, OVERVIEW, review-shots/ (bukti review)
 public/sementara/   12 foto contoh + SUMBER.md
 ```
@@ -168,7 +168,7 @@ public/sementara/   12 foto contoh + SUMBER.md
 npm test
 ```
 
-Menjalankan Vitest (2 file, 15 tes, 27 Des 2026 lulus). Tes `tests/orders.test.ts` memakai database dari `DATABASE_URL` di `.env` (siapkan DB dev + migrasi dulu); tes membuat produk, pesanan, dan baris `RateLimit` sendiri lalu menghapusnya.
+Menjalankan Vitest (5 file, 23 tes, 27 Des 2026 lulus): `session.test.ts` (token & guard), `orders.test.ts` (pembuatan pesanan, kode, lacak, pembatas), `admin-routes.test.ts` (pending-count 401/200), `login-limit.test.ts` (batas login di tabel `RateLimit`), `password-session.test.ts` (ganti password menggugurkan sesi lama). Tes memakai database dari `DATABASE_URL` di `.env` (siapkan DB dev + migrasi dulu), membuat data ujinya sendiri lalu menghapusnya; `password-session` mengembalikan hash password admin ke kondisi semula.
 
 Cakupan:
 
