@@ -41,9 +41,9 @@ describe("token sesi admin", () => {
         );
         await expect(verifySessionToken(`${forgedPayload}.${signature}`)).resolves.toBe(false);
 
-        // Tanda tangan dari payload lain
-        const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 5000); const other = await createSessionToken(); clock.mockRestore();
-        await expect(verifySessionToken(`${payload}.${other.split(".")[1]}`)).resolves.toBe(false);
+        // Tanda tangan palsu dengan panjang sama
+        const fakeSignature = `${signature.slice(0, -1)}${signature.endsWith("A") ? "B" : "A"}`;
+        await expect(verifySessionToken(`${payload}.${fakeSignature}`)).resolves.toBe(false);
     });
 });
 
