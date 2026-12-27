@@ -1,0 +1,91 @@
+"use client";
+
+import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
+import { BlurImage } from "@/components/ui/blur-image";
+import { SmartImage } from "@/components/ui/smart-image";
+import { formatRupiah } from "@/lib/format";
+import { PRODUCT_TYPE_LABELS, type ProductTypeValue } from "@/lib/constants";
+import type { PublicProduct } from "@/lib/types";
+
+export const SAMPLE_FALLBACK_IMAGE = "/sementara/bunga-01.jpg";
+
+export function statusLabel(type: ProductTypeValue): string {
+    return PRODUCT_TYPE_LABELS[type] ?? type;
+}
+
+/** Kartu produk: foto 4:5, nama, "mulai Rp…", seluruh kartu bisa diklik. */
+export function ProductCard({ product, index = 0 }: { product: PublicProduct; index?: number }) {
+    const reduce = useReducedMotion();
+    const imageSrc = product.image || SAMPLE_FALLBACK_IMAGE;
+    const local = imageSrc.startsWith("/");
+
+    return (
+        <motion.div
+            layout
+            initial={reduce ? false : { opacity: 0, y: 18 }}
+            whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 0.45, delay: Math.min(index, 8) * 0.04, ease: [0.22, 1, 0.36, 1] }}
+            className="group h-full"
+        >
+            <Link
+                href={`/product/${product.id}`}
+                className="flex h-full flex-col overflow-hidden rounded-card border border-line bg-white transition-all duration-200 hover:-translate-y-1 hover:shadow-lift"
+            >
+                <div className="relative aspect-[4/5] w-full overflow-hidden bg-surface">
+                    {local ? (
+                        <BlurImage
+                            src={imageSrc}
+                            alt={product.name}
+                            fill
+                            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px"
+                            className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                        />
+                    ) : (
+                        <SmartImage
+                            src={imageSrc}
+                            alt={product.name}
+                            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px"
+                            className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                        />
+                    )}
+                    {product.isSamplePhoto && (
+                        <span className="sample-badge absolute left-2.5 top-2.5">Foto contoh</span>
+                    )}
+                    {!product.isAvailable && (
+                        <span className="absolute inset-x-0 bottom-0 bg-black/70 px-3 py-1.5 text-center text-xs font-semibold text-white">
+                            Sedang tidak tersedia
+                        </span>
+                    )}
+                </div>
+
+                <div className="flex flex-1 flex-col gap-1 p-3.5">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-subtle">
+                        {PRODUCT_TYPE_LABELS[product.type] ?? product.type}
+                    </p>
+                    <h3 className="line-clamp-2 text-base font-semibold leading-snug text-ink">{product.name}</h3>
+                    <p className="mt-auto flex items-center justify-between pt-2 text-base font-bold text-ink">
+                        <span>
+                            <span className="text-sm font-medium text-subtle">Mulai </span>
+                            {formatRupiah(product.price)}
+                        </span>
+                        <ArrowUpRight className="size-4 text-brand transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </p>
+                </div>
+            </Link>
+        </motion.div>
+    );
+}
+
+/** Grid kartu produk yang responsif. */
+export function ProductGrid({ products }: { products: PublicProduct[] }) {
+    return (
+        <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4">
+            {products.map((product, index) => (
+                <ProductCard key={product.id} product={product} index={index} />
+            ))}
+        </div>
+    );
+}

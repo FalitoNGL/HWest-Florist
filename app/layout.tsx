@@ -1,106 +1,97 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono, Playfair_Display, Manrope } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Manrope, Playfair_Display } from "next/font/google";
 import "./globals.css";
-import { WhatsAppButton } from "@/components/ui/whatsapp-button";
+import { SiteHeader } from "@/components/layout/site-header";
+import { SiteFooter } from "@/components/layout/site-footer";
+import { BottomNav } from "@/components/layout/bottom-nav";
+import { FloatingWhatsapp } from "@/components/layout/floating-whatsapp";
 import { ScrollProgress } from "@/components/ui/scroll-progress";
 import { BackToTop } from "@/components/ui/back-to-top";
-import { Toaster } from "@/components/ui/toaster";
+import { Toaster } from "@/components/ui/sonner";
+import { getSettings } from "@/lib/settings";
+import { SITE_URL } from "@/lib/constants";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const manrope = Manrope({
+    subsets: ["latin"],
+    variable: "--font-manrope",
+    display: "swap",
 });
 
 const playfair = Playfair_Display({
-  variable: "--font-playfair",
-  subsets: ["latin"],
-});
-
-const manrope = Manrope({
-  variable: "--font-manrope",
-  subsets: ["latin"],
+    subsets: ["latin"],
+    variable: "--font-playfair",
+    display: "swap",
+    weight: ["500", "600", "700"],
 });
 
 export const metadata: Metadata = {
-  title: "HWest Florist Batam | Papan Bunga & Buket Premium",
-  description: "Florist terbaik di Batam. Pesan papan bunga dan buket premium untuk pernikahan, grand opening, dan momen spesial. Pengiriman cepat.",
-  keywords: ["florist batam", "papan bunga batam", "buket batam", "toko bunga batam", "hwest florist"],
-  openGraph: {
-    title: "HWest Florist Batam - Papan Bunga & Buket Premium",
-    description: "Florist terbaik di Batam. Pesan papan bunga dan buket premium untuk pernikahan, grand opening, dan momen spesial.",
-    siteName: "HWest Florist Batam",
-    locale: "id_ID",
-    type: "website",
-  },
+    metadataBase: new URL(SITE_URL),
+    title: {
+        default: "HWest Florist | Papan Bunga & Buket Bunga Sagulung, Batam",
+        template: "%s | HWest Florist",
+    },
+    description:
+        "HWest Florist: papan bunga, buket, dan dekorasi bunga di Sagulung, Batam. Pilih produk, isi form, lalu lanjutkan pemesanan lewat WhatsApp.",
+    keywords: ["toko bunga batam", "papan bunga batam", "buket bunga sagulung", "HWest Florist"],
+    openGraph: {
+        type: "website",
+        locale: "id_ID",
+        url: SITE_URL,
+        siteName: "HWest Florist",
+        title: "HWest Florist | Papan Bunga & Buket Bunga Sagulung, Batam",
+        description:
+            "Papan bunga, buket, dan dekorasi bunga di Sagulung, Batam. Pesan lewat website, konfirmasi lewat WhatsApp.",
+    },
+    manifest: "/manifest.json",
+    icons: {
+        icon: "/icon-192.png",
+        apple: "/apple-icon.jpg",
+    },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  return (
-    <html lang="id">
-      <head>
-        <link rel="manifest" href="/manifest.json" />
-        <meta name="theme-color" content="#2A121F" />
-        <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="apple-mobile-web-app-title" content="HWest Florist" />
-        <link rel="apple-touch-icon" href="/icon-192.png" />
-        <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
-      </head>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} ${manrope.variable} antialiased bg-[#2A121F] text-white font-display`}
-      >
-        {/* Scroll Progress Bar */}
-        <ScrollProgress />
+export const viewport: Viewport = {
+    themeColor: "#FFFFFF",
+    width: "device-width",
+    initialScale: 1,
+};
 
-        {/* Main Content */}
-        {children}
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+    const settings = await getSettings();
 
-        {/* Global UI Elements */}
-        <WhatsAppButton />
-        <BackToTop />
-        <Toaster />
+    const jsonLd = {
+        "@context": "https://schema.org",
+        "@type": "Florist",
+        name: settings.STORE_NAME,
+        url: SITE_URL,
+        telephone: `+${settings.WHATSAPP_NUMBER}`,
+        address: {
+            "@type": "PostalAddress",
+            streetAddress: settings.STORE_ADDRESS,
+            addressLocality: "Batam",
+            addressRegion: "Kepulauan Riau",
+            addressCountry: "ID",
+        },
+        geo: { "@type": "GeoCoordinates", latitude: 1.0368035989532196, longitude: 103.96205267482874 },
+        openingHours: "Mo-Su 08:00-22:00",
+        sameAs: [settings.INSTAGRAM_URL, settings.TIKTOK_URL, settings.FACEBOOK_URL].filter(Boolean),
+    };
 
-        {/* Structured Data for SEO */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "Florist",
-              "name": "HWest Florist",
-              "image": "https://hwestflorist.shop/og-image.jpg",
-              "description": "Premium florist in Batam providing flower boards and bouquets.",
-              "address": {
-                "@type": "PostalAddress",
-                "streetAddress": "Batam Centre",
-                "addressLocality": "Batam",
-                "addressRegion": "Kepulauan Riau",
-                "postalCode": "29400",
-                "addressCountry": "ID"
-              },
-              "geo": {
-                "@type": "GeoCoordinates",
-                "latitude": 1.1301,
-                "longitude": 104.0529
-              },
-              "url": "https://hwestflorist.shop",
-              "telephone": "+6281270121705",
-              "priceRange": "$$"
-            })
-          }}
-        />
-      </body>
-    </html>
-  );
+    return (
+        <html lang="id">
+            <body className={`${manrope.variable} ${playfair.variable} font-sans`}>
+                <ScrollProgress />
+                <SiteHeader />
+                <main className="min-h-[60vh]">{children}</main>
+                <SiteFooter settings={settings} />
+                <FloatingWhatsapp phone={settings.WHATSAPP_NUMBER} />
+                <BottomNav />
+                <BackToTop />
+                <Toaster />
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                />
+            </body>
+        </html>
+    );
 }
-
-

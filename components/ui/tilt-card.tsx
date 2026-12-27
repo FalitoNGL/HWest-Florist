@@ -1,47 +1,43 @@
 "use client";
 
 import React, { useRef } from "react";
-import { motion, useMotionTemplate, useMotionValue, useSpring } from "framer-motion";
+import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 
-const ROTATION_RANGE = 32.5;
-const HALF_ROTATION_RANGE = 32.5 / 2;
+const ROTATION_RANGE = 14;
 
+/**
+ * Kartu miring 3D + lapisan holo. Bekerja dengan mouse (desktop) dan
+ * sentuhan (HP): saat jari digeser di atas kartu, kartu ikut miring.
+ * Disesuaikan untuk latar terang (bayangan lembut, holo tipis).
+ */
 export const TiltCard = ({
     children,
-    className
+    className,
+    holo = true,
 }: {
     children: React.ReactNode;
     className?: string;
+    holo?: boolean;
 }) => {
     const ref = useRef<HTMLDivElement>(null);
+    const reduce = useReducedMotion();
 
     const x = useMotionValue(0);
     const y = useMotionValue(0);
+    const xSpring = useSpring(x, { stiffness: 220, damping: 22 });
+    const ySpring = useSpring(y, { stiffness: 220, damping: 22 });
+    const transform = useMotionTemplate`perspective(900px) rotateX(${xSpring}deg) rotateY(${ySpring}deg)`;
 
-    const xSpring = useSpring(x);
-    const ySpring = useSpring(y);
-
-    const transform = useMotionTemplate`rotateX(${xSpring}deg) rotateY(${ySpring}deg)`;
-
-    const handleMouseMove = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
-        if (!ref.current) return;
-
+    const handleMove = (clientX: number, clientY: number) => {
+        if (!ref.current || reduce) return;
         const rect = ref.current.getBoundingClientRect();
-
-        const width = rect.width;
-        const height = rect.height;
-
-        const mouseX = (e.clientX - rect.left) * ROTATION_RANGE;
-        const mouseY = (e.clientY - rect.top) * ROTATION_RANGE;
-
-        const rX = (mouseY / height - HALF_ROTATION_RANGE) * -1;
-        const rY = mouseX / width - HALF_ROTATION_RANGE;
-
-        x.set(rX);
-        y.set(rY);
+        const px = (clientX - rect.left) / rect.width;
+        const py = (clientY - rect.top) / rect.height;
+        x.set((0.5 - py) * ROTATION_RANGE * 2);
+        y.set((px - 0.5) * ROTATION_RANGE * 2);
     };
 
-    const handleMouseLeave = () => {
+    const reset = () => {
         x.set(0);
         y.set(0);
     };
@@ -49,31 +45,25 @@ export const TiltCard = ({
     return (
         <motion.div
             ref={ref}
-            onMouseMove={handleMouseMove}
-            onMouseLeave={handleMouseLeave}
-            style={{
-                transformStyle: "preserve-3d",
-                transform,
-            }}
+            onMouseMove={(e) => handleMove(e.clientX, e.clientY)}
+            onMouseLeave={reset}
+            onTouchStart={(e) => handleMove(e.touches[0].clientX, e.touches[0].clientY)}
+            onTouchMove={(e) => handleMove(e.touches[0].clientX, e.touches[0].clientY)}
+            onTouchEnd={reset}
+            style={{ transformStyle: "preserve-3d", transform }}
             className={className}
         >
-            <div
-                style={{
-                    transform: "translateZ(75px)",
-                    transformStyle: "preserve-3d",
-                }}
-                className="absolute inset-4 grid place-content-center rounded-xl bg-white shadow-lg"
-            >
-                {/* Shadow Element */}
-            </div>
             {children}
+            {holo && (
+                <div
+                    aria-hidden
+                    className="pointer-events-none absolute inset-0 z-10 rounded-card opacity-0 mix-blend-soft-light transition-opacity duration-300 group-hover:opacity-100"
+                    style={{
+                        background:
+                            "linear-gradient(115deg, rgba(255,255,255,0.55) 0%, rgba(255,46,147,0.28) 38%, rgba(255,255,255,0.4) 55%, rgba(216,27,114,0.22) 80%, rgba(255,255,255,0.2) 100%)",
+                    }}
+                />
+            )}
         </motion.div>
-    );
-};
-
-// Holographic overlay for the premium feel
-export const HoloOverlay = () => {
-    return (
-        <div className="absolute inset-0 z-10 bg-gradient-to-br from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-xl pointer-events-none mix-blend-overlay" />
     );
 };

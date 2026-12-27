@@ -1,0 +1,309 @@
+import { Prisma } from "@prisma/client";
+import { prisma } from "./prisma";
+import { PRODUCT_TYPE_LABELS, PRODUCT_TYPES, type OrderStatusValue, type ProductTypeValue } from "./constants";
+import { formatDateTime, formatRupiah, whatsappLink } from "./format";
+import { getSettings } from "./settings";
+import { fieldErrorsFrom, orderInputSchema } from "./validation";
+import { notifyNewOrder } from "./notify";
+import type { SerializedOrder, TrackOrderView } from "./types";
+
+export const orderInclude = {
+    items: { include: { product: { select: { name: true, image: true } } } },
+    delivery: true,
+} satisfies Prisma.OrderInclude;
+
+export type OrderWithRelations = Prisma.OrderGetPayload<{ include: typeof orderInclude }>;
+
+export function serializeOrder(order: OrderWithRelations): SerializedOrder {
+    return {
+        id: order.id,
+        orderCode: order.orderCode,
+        totalAmount: Number(order.totalAmount),
+        status: order.status as OrderStatusValue,
+        customerName: order.customerName,
+        customerPhone: order.customerPhone,
+        recipientName: order.recipientName,
+        recipientPhone: order.recipientPhone,
+        deliveryAddress: order.deliveryAddress,
+        deliveryTime: order.deliveryTime.toISOString(),
+        category: (order.category as ProductTypeValue | null) ?? null,
+        budget: order.budget,
+        theme: order.theme,
+        notes: order.notes,
+        designDraftUrl: order.designDraftUrl,
+        createdAt: order.createdAt.toISOString(),
+        updatedAt: order.updatedAt.toISOString(),
+        items: order.items.map((item) => ({
+            id: item.id,
+            productId: item.productId,
+            itemName: item.itemName ?? item.product?.name ?? "Produk",
+            productImage: item.product?.image ?? null,
+            quantity: item.quantity,
+            price: Number(item.price),
+            greetingType: item.greetingType,
+            targetName: item.targetName,
+            senderName: item.senderName,
+            cardMessage: item.cardMessage,
+            notes: item.notes,
+        })),
+        delivery: order.delivery
+            ? {
+                  proofPhotoUrl: order.delivery.proofPhotoUrl,
+                  receiverName: order.delivery.receiverName,
+                  arrivedTime: order.delivery.arrivedTime ? order.delivery.arrivedTime.toISOString() : null,
+                  pickupTime: order.delivery.pickupTime ? order.delivery.pickupTime.toISOString() : null,
+              }
+            : null,
+    };
+}
+
+const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+export function generateOrderCode(): string {
+    const bytes = crypto.getRandomValues(new Uint8Array(6));
+    let out = "";
+    for (let i = 0; i < bytes.length; i++) out += CODE_ALPHABET[bytes[i] % CODE_ALPHABET.length];
+    return `HW-${out}`;
+}
+
+export function normalizeOrderCode(value: string): string {
+    return value.trim().toUpperCase();
+}
+
+function startOfTodayJakarta(): Date {
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
+    return new Date(`${today}T00:00:00+07:00`);
+}
+
+/** Pesan WhatsApp berisi semua isian penting + kode pesanan. */
+export function buildOrderMessage(order: SerializedOrder): string {
+    const lines: string[] = ["Halo HWest Florist, saya mau pesan lewat website.", ""];
+    if (order.orderCode) lines.push(`Kode pesanan: ${order.orderCode}`);
+
+    for (const item of order.items) {
+        lines.push(`Produk: ${item.itemName}${item.quantity > 1 ? ` x${item.quantity}` : ""}`);
+    }
+    if (order.category) lines.push(`Kategori: ${PRODUCT_TYPE_LABELS[order.category]}`);
+
+    if (order.totalAmount > 0) {
+        lines.push(`Estimasi harga: ${formatRupiah(order.totalAmount)}`);
+    } else {
+        lines.push("Harga: mohon informasi harga");
+    }
+
+    lines.push(`Jadwal kirim: ${formatDateTime(order.deliveryTime)}`);
+    const first = order.items[0];
+    if (first?.greetingType) lines.push(`Tulisan/ucapan: ${first.greetingType}`);
+    if (first?.targetName) lines.push(`Teks utama: ${first.targetName}`);
+    if (first?.senderName) lines.push(`Pengirim: ${first.senderName}`);
+    if (first?.cardMessage) lines.push(`Isi kartu ucapan: ${first.cardMessage}`);
+    if (order.theme) lines.push(`Tema: ${order.theme}`);
+    if (order.budget) lines.push(`Budget: ${order.budget}`);
+    if (order.notes) lines.push(`Catatan: ${order.notes}`);
+
+    lines.push(
+        "",
+        "Data penerima:",
+        `Nama: ${order.recipientName}`,
+        `WhatsApp: ${order.recipientPhone}`,
+        `Alamat: ${order.deliveryAddress}`
+    );
+
+    if (order.customerName) {
+        lines.push("", `Pemesan: ${order.customerName}${order.customerPhone ? ` (${order.customerPhone})` : ""}`);
+    }
+    return lines.join("\n");
+}
+
+export type CreateOrderResult =
+    | {
+          success: true;
+          orderId: string;
+          orderCode: string;
+          waUrl: string;
+          order: SerializedOrder;
+      }
+    | { success: false; error: string; fieldErrors?: Record<string, string> };
+
+/**
+ * Membuat pesanan dari input mentah (FormData objek atau JSON).
+ * Validasi server dengan Zod; totalAmount & harga item diisi dari harga produk
+ * (0 untuk permintaan custom yang harganya dikonfirmasi admin).
+ */
+export async function createOrderRecord(input: Record<string, unknown>): Promise<CreateOrderResult> {
+    const parsed = orderInputSchema.safeParse(input);
+    if (!parsed.success) {
+        return {
+            success: false,
+            error: "Periksa kembali isian formulir.",
+            fieldErrors: fieldErrorsFrom(parsed.error),
+        };
+    }
+    const data = parsed.data;
+
+    // 1. Produk / kategori
+    let product: { id: string; name: string; price: Prisma.Decimal; type: string; isAvailable: boolean } | null = null;
+    if (data.productId) {
+        product = await prisma.product.findUnique({
+            where: { id: data.productId },
+            select: { id: true, name: true, price: true, type: true, isAvailable: true },
+        });
+        if (!product) {
+            return {
+                success: false,
+                error: "Produk tidak ditemukan.",
+                fieldErrors: { productId: "Produk tidak ditemukan" },
+            };
+        }
+        if (!product.isAvailable) {
+            return {
+                success: false,
+                error: "Produk sedang tidak tersedia.",
+                fieldErrors: { productId: "Produk sedang tidak tersedia" },
+            };
+        }
+    }
+
+    let category: ProductTypeValue | null = product ? (product.type as ProductTypeValue) : null;
+    if (!category && data.category) {
+        if ((PRODUCT_TYPES as readonly string[]).includes(data.category)) {
+            category = data.category as ProductTypeValue;
+        } else {
+            return {
+                success: false,
+                error: "Kategori tidak valid.",
+                fieldErrors: { category: "Kategori tidak valid" },
+            };
+        }
+    }
+    if (!category) {
+        return {
+            success: false,
+            error: "Pilih produk atau kategori permintaan.",
+            fieldErrors: { productId: "Pilih produk atau kategori permintaan" },
+        };
+    }
+
+    // 2. Jadwal kirim (WIB, UTC+7)
+    const deliveryTime = new Date(`${data.deliveryDate}T${data.deliveryTime}:00+07:00`);
+    if (Number.isNaN(deliveryTime.getTime())) {
+        return {
+            success: false,
+            error: "Jadwal kirim tidak valid.",
+            fieldErrors: { deliveryDate: "Tanggal/jam tidak valid" },
+        };
+    }
+    if (deliveryTime < startOfTodayJakarta()) {
+        return {
+            success: false,
+            error: "Jadwal kirim sudah lewat.",
+            fieldErrors: { deliveryDate: "Tanggal kirim sudah lewat" },
+        };
+    }
+
+    const quantity = data.quantity;
+    const unitPrice = product ? Number(product.price) : 0;
+    const totalAmount = unitPrice * quantity;
+    const itemName = product ? product.name : `Permintaan ${PRODUCT_TYPE_LABELS[category]}`;
+
+    // 3. Simpan (retry bila kode bentrok)
+    let created: OrderWithRelations | null = null;
+    let lastError: unknown = null;
+    for (let attempt = 0; attempt < 5 && !created; attempt++) {
+        const orderCode = generateOrderCode();
+        try {
+            created = await prisma.order.create({
+                data: {
+                    orderCode,
+                    status: "PENDING_PAYMENT",
+                    totalAmount,
+                    customerName: data.customerName,
+                    customerPhone: data.customerPhone,
+                    category,
+                    budget: data.budget || null,
+                    theme: data.theme || null,
+                    notes: data.notes || null,
+                    recipientName: data.recipientName,
+                    recipientPhone: data.recipientPhone,
+                    deliveryAddress: data.deliveryAddress,
+                    deliveryTime,
+                    items: {
+                        create: {
+                            productId: product?.id ?? null,
+                            itemName,
+                            quantity,
+                            price: unitPrice,
+                            greetingType: data.greetingType || null,
+                            targetName: data.targetName || null,
+                            senderName: data.senderName || null,
+                            cardMessage: data.cardMessage || null,
+                            notes: data.notes || null,
+                        },
+                    },
+                },
+                include: orderInclude,
+            });
+        } catch (error) {
+            lastError = error;
+            const isUnique =
+                error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
+            if (!isUnique) break;
+        }
+    }
+
+    if (!created) {
+        console.error("Gagal menyimpan pesanan:", lastError);
+        return { success: false, error: "Pesanan gagal disimpan. Coba lagi atau hubungi kami via WhatsApp." };
+    }
+
+    const order = serializeOrder(created);
+    await notifyNewOrder(order);
+
+    const settings = await getSettings();
+    const waUrl = whatsappLink(settings.WHATSAPP_NUMBER, buildOrderMessage(order));
+    return { success: true, orderId: order.id, orderCode: order.orderCode ?? "", waUrl, order };
+}
+
+export type TrackOrderResult =
+    | { success: true; data: TrackOrderView }
+    | { success: false; error: string };
+
+/**
+ * Lacak pesanan: hanya status, jadwal, item, foto bukti.
+ * Tanpa nomor telepon dan alamat lengkap.
+ */
+export async function findTrackOrder(rawCode: string): Promise<TrackOrderResult> {
+    const code = normalizeOrderCode(rawCode);
+    if (!code) return { success: false, error: "Kode pesanan wajib diisi." };
+    if (code.length > 60) return { success: false, error: "Kode pesanan tidak valid." };
+
+    const order = await prisma.order.findFirst({
+        where: { OR: [{ orderCode: code }, { id: rawCode.trim() }] },
+        include: orderInclude,
+    });
+    if (!order) {
+        return { success: false, error: "Pesanan tidak ditemukan. Periksa kembali kode pesanan." };
+    }
+
+    return {
+        success: true,
+        data: {
+            code: order.orderCode ?? order.id.slice(0, 8).toUpperCase(),
+            status: order.status as OrderStatusValue,
+            createdAt: order.createdAt.toISOString(),
+            deliveryTime: order.deliveryTime.toISOString(),
+            items: order.items.map((item) => ({
+                id: item.id,
+                name: item.itemName ?? item.product?.name ?? "Produk",
+                quantity: item.quantity,
+                greetingType: item.greetingType,
+                targetName: item.targetName,
+                senderName: item.senderName,
+                cardMessage: item.cardMessage,
+            })),
+            proofPhotoUrl: order.delivery?.proofPhotoUrl ?? null,
+            receiverName: order.delivery?.receiverName ?? null,
+            arrivedTime: order.delivery?.arrivedTime ? order.delivery.arrivedTime.toISOString() : null,
+        },
+    };
+}

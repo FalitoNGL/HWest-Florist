@@ -1,0 +1,413 @@
+"use client";
+
+import { useActionState, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { ArrowRight, Check, MessageCircle, PartyPopper } from "lucide-react";
+import { createOrder, type OrderFormState } from "@/app/actions/order";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
+import { PRODUCT_TYPES, PRODUCT_TYPE_LABELS, BOARD_TYPES } from "@/lib/constants";
+import { formatRupiah } from "@/lib/format";
+import type { PublicProduct } from "@/lib/types";
+
+const GREETING_SUGGESTIONS = [
+    "Selamat Menempuh Hidup Baru",
+    "Duka Cita Mendalam",
+    "Selamat Grand Opening",
+    "Selamat & Sukses",
+    "Happy Anniversary",
+    "Selamat Ulang Tahun",
+    "Semoga Lekas Sembuh",
+];
+
+function todayJakarta(): string {
+    return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
+}
+
+function FieldError({ message }: { message?: string }) {
+    if (!message) return null;
+    return <p className="field-error">{message}</p>;
+}
+
+export function OrderForm({
+    products,
+    initialProductId = "",
+    initialCategory = "",
+}: {
+    products: PublicProduct[];
+    initialProductId?: string;
+    initialCategory?: string;
+}) {
+    const [state, formAction, pending] = useActionState<OrderFormState, FormData>(createOrder, null);
+    const [productId, setProductId] = useState(() => products.find((p) => p.id === initialProductId)?.id ?? "");
+    const [category, setCategory] = useState<string>(() => {
+        if (initialProductId && products.some((p) => p.id === initialProductId)) return "";
+        return (PRODUCT_TYPES as readonly string[]).includes(initialCategory) ? initialCategory : "";
+    });
+    const [quantity, setQuantity] = useState(1);
+    const openedRef = useRef(false);
+
+    const selectedProduct = useMemo(() => products.find((p) => p.id === productId) ?? null, [products, productId]);
+    const effectiveType = selectedProduct?.type ?? (productId ? null : category || null);
+
+    const isBoard = effectiveType ? BOARD_TYPES.includes(effectiveType as (typeof BOARD_TYPES)[number]) : false;
+    const isStanding = effectiveType === "STANDING_FLOWER" || effectiveType === "TABLE_FLOWER";
+    const isBouquet = effectiveType?.startsWith("BOUQUET") ?? false;
+    const showTextFields = isBoard || isStanding;
+    const showCardFields = isBouquet;
+    const showCustomFields = effectiveType === "CUSTOM" || effectiveType === "DECORATION";
+
+    const errors = state && !state.success ? state.fieldErrors ?? {} : {};
+
+    // Buka WhatsApp otomatis sekali saat pesanan berhasil disimpan.
+    useEffect(() => {
+        if (state?.success && !openedRef.current) {
+            openedRef.current = true;
+            try {
+                window.open(state.waUrl, "_blank", "noopener,noreferrer");
+            } catch {
+                // popup diblokir: tombol manual tetap tersedia
+            }
+        }
+    }, [state]);
+
+    if (state?.success) {
+        return (
+            <div className="surface-card mx-auto max-w-xl p-6 text-center md:p-8">
+                <span className="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
+                    <PartyPopper className="size-7" />
+                </span>
+                <h2 className="mt-4 text-2xl font-bold">Pesanan tersimpan</h2>
+                <p className="mt-2 text-base text-subtle">
+                    Simpan kode pesanan berikut untuk melacak status dan melihat foto bukti kirim.
+                </p>
+                <p className="mt-4 rounded-btn border border-dashed border-brand bg-brand/5 px-4 py-3 font-mono text-2xl font-bold tracking-wider text-brand">
+                    {state.orderCode}
+                </p>
+                <p className="mt-4 text-base text-subtle">
+                    Jendela WhatsApp biasanya terbuka otomatis. Jika tidak, tekan tombol di bawah untuk mengirim
+                    rincian pesanan ke admin.
+                </p>
+                <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
+                    <Button asChild size="lg">
+                        <a href={state.waUrl} target="_blank" rel="noopener noreferrer">
+                            <MessageCircle className="size-5" /> Buka WhatsApp
+                        </a>
+                    </Button>
+                    <Button asChild size="lg" variant="outline">
+                        <Link href={`/track?kode=${encodeURIComponent(state.orderCode)}`}>
+                            Lacak pesanan ini
+                        </Link>
+                    </Button>
+                </div>
+                <p className="mt-6 text-sm text-subtle">
+                    Ingin memesan lagi? <Link href="/order" className="font-semibold text-brand hover:underline">Buat pesanan baru</Link>.
+                </p>
+            </div>
+        );
+    }
+
+    return (
+        <form action={formAction} className="grid gap-8 lg:grid-cols-[1fr_340px] lg:items-start" noValidate>
+            <div className="space-y-8">
+                {state && !state.success && (
+                    <div role="alert" className="rounded-card border border-red-200 bg-red-50 px-4 py-3 text-base text-red-900">
+                        {state.error}
+                    </div>
+                )}
+
+                {/* 1. Produk / kategori */}
+                <fieldset className="surface-card p-5 md:p-6">
+                    <legend className="sr-only">Produk</legend>
+                    <h2 className="text-xl font-bold">1. Pilih produk</h2>
+                    <p className="mt-1 text-base text-subtle">Pilih dari katalog, atau ajukan permintaan custom.</p>
+
+                    <div className="mt-4">
+                        <Label htmlFor="productId">Produk</Label>
+                        <select
+                            id="productId"
+                            name="productId"
+                            value={productId}
+                            onChange={(e) => setProductId(e.target.value)}
+                            className="h-11 w-full rounded-btn border border-line bg-white px-3.5 text-base text-ink outline-none focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/25"
+                        >
+                            <option value="">— Permintaan custom / pilih kategori —</option>
+                            {products
+                                .filter((p) => p.isAvailable)
+                                .map((product) => (
+                                    <option key={product.id} value={product.id}>
+                                        {product.name} ({formatRupiah(product.price)})
+                                    </option>
+                                ))}
+                        </select>
+                        <FieldError message={errors.productId} />
+                    </div>
+
+                    {!productId && (
+                        <div className="mt-4">
+                            <p className="field-label">Kategori permintaan</p>
+                            <div className="flex flex-wrap gap-2">
+                                {PRODUCT_TYPES.map((type) => (
+                                    <button
+                                        key={type}
+                                        type="button"
+                                        onClick={() => setCategory(type)}
+                                        aria-pressed={category === type}
+                                        className={cn("chip", category === type && "chip-active")}
+                                    >
+                                        {PRODUCT_TYPE_LABELS[type]}
+                                    </button>
+                                ))}
+                            </div>
+                            <input type="hidden" name="category" value={productId ? "" : category} />
+                            <FieldError message={errors.category} />
+                        </div>
+                    )}
+
+                    {selectedProduct && (
+                        <input type="hidden" name="category" value={selectedProduct.type} />
+                    )}
+                </fieldset>
+
+                {/* 2. Jadwal & jumlah */}
+                <fieldset className="surface-card p-5 md:p-6">
+                    <legend className="sr-only">Jadwal kirim</legend>
+                    <h2 className="text-xl font-bold">2. Jadwal kirim</h2>
+                    <div className="mt-4 grid gap-4 sm:grid-cols-3">
+                        <div>
+                            <Label htmlFor="deliveryDate">Tanggal kirim</Label>
+                            <Input
+                                id="deliveryDate"
+                                name="deliveryDate"
+                                type="date"
+                                required
+                                min={todayJakarta()}
+                                aria-invalid={Boolean(errors.deliveryDate)}
+                            />
+                            <FieldError message={errors.deliveryDate} />
+                        </div>
+                        <div>
+                            <Label htmlFor="deliveryTime">Jam kirim (WIB)</Label>
+                            <Input
+                                id="deliveryTime"
+                                name="deliveryTime"
+                                type="time"
+                                required
+                                defaultValue="10:00"
+                                aria-invalid={Boolean(errors.deliveryTime)}
+                            />
+                            <FieldError message={errors.deliveryTime} />
+                        </div>
+                        <div>
+                            <Label htmlFor="quantity">Jumlah</Label>
+                            <Input
+                                id="quantity"
+                                name="quantity"
+                                type="number"
+                                min={1}
+                                max={50}
+                                value={quantity}
+                                onChange={(e) => setQuantity(Math.max(1, Math.min(50, Number(e.target.value) || 1)))}
+                                aria-invalid={Boolean(errors.quantity)}
+                            />
+                            <FieldError message={errors.quantity} />
+                        </div>
+                    </div>
+                    <p className="field-hint">Jam toko 08.00–22.00 WIB. Jadwal di luar jam toko akan dikonfirmasi admin.</p>
+                </fieldset>
+
+                {/* 3. Ucapan / permintaan khusus */}
+                {(showTextFields || showCardFields || showCustomFields) && (
+                    <fieldset className="surface-card p-5 md:p-6">
+                        <legend className="sr-only">Ucapan dan permintaan khusus</legend>
+                        <h2 className="text-xl font-bold">3. Ucapan & permintaan</h2>
+
+                        {showTextFields && (
+                            <div className="mt-4 space-y-4">
+                                <div>
+                                    <Label htmlFor="greetingType">Jenis ucapan</Label>
+                                    <Input
+                                        id="greetingType"
+                                        name="greetingType"
+                                        list="greeting-suggestions"
+                                        placeholder="mis. Selamat Grand Opening"
+                                    />
+                                    <datalist id="greeting-suggestions">
+                                        {GREETING_SUGGESTIONS.map((item) => (
+                                            <option key={item} value={item} />
+                                        ))}
+                                    </datalist>
+                                    <FieldError message={errors.greetingType} />
+                                </div>
+                                <div>
+                                    <Label htmlFor="targetName">Teks utama papan</Label>
+                                    <Input id="targetName" name="targetName" placeholder="mis. Budi & Siti / PT Maju Jaya" />
+                                    <FieldError message={errors.targetName} />
+                                </div>
+                                <div>
+                                    <Label htmlFor="senderName">Pengirim</Label>
+                                    <Input id="senderName" name="senderName" placeholder="mis. Keluarga Besar" />
+                                    <FieldError message={errors.senderName} />
+                                </div>
+                            </div>
+                        )}
+
+                        {showCardFields && (
+                            <div className="mt-4 space-y-4">
+                                <div>
+                                    <Label htmlFor="cardMessage">Isi kartu ucapan</Label>
+                                    <Textarea
+                                        id="cardMessage"
+                                        name="cardMessage"
+                                        placeholder="Tulis pesan yang akan dicetak di kartu"
+                                        maxLength={500}
+                                    />
+                                    <FieldError message={errors.cardMessage} />
+                                </div>
+                                <div>
+                                    <Label htmlFor="senderName">Pengirim</Label>
+                                    <Input id="senderName" name="senderName" placeholder="mis. Rina" />
+                                    <FieldError message={errors.senderName} />
+                                </div>
+                            </div>
+                        )}
+
+                        {(showCustomFields || showTextFields || showCardFields) && (
+                            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                                {(showCustomFields || showTextFields) && (
+                                    <div>
+                                        <Label htmlFor="theme">Tema / warna</Label>
+                                        <Input id="theme" name="theme" placeholder="mis. putih-hijau, nuansa elegan" />
+                                        <FieldError message={errors.theme} />
+                                    </div>
+                                )}
+                                {showCustomFields && (
+                                    <div>
+                                        <Label htmlFor="budget">Budget</Label>
+                                        <Input id="budget" name="budget" placeholder="mis. Rp 500.000 – 750.000" />
+                                        <FieldError message={errors.budget} />
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        <div className="mt-4">
+                            <Label htmlFor="notes">Catatan tambahan</Label>
+                            <Textarea
+                                id="notes"
+                                name="notes"
+                                placeholder="Pantangan bunga, patokan lokasi, atau permintaan lain"
+                                maxLength={500}
+                            />
+                            <FieldError message={errors.notes} />
+                        </div>
+                    </fieldset>
+                )}
+
+                {/* 4. Data pemesan & penerima */}
+                <fieldset className="surface-card p-5 md:p-6">
+                    <legend className="sr-only">Data pemesan dan penerima</legend>
+                    <h2 className="text-xl font-bold">4. Data pemesan & penerima</h2>
+
+                    <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <Label htmlFor="customerName">Nama pemesan</Label>
+                            <Input id="customerName" name="customerName" required autoComplete="name" />
+                            <FieldError message={errors.customerName} />
+                        </div>
+                        <div>
+                            <Label htmlFor="customerPhone">WhatsApp pemesan</Label>
+                            <Input
+                                id="customerPhone"
+                                name="customerPhone"
+                                type="tel"
+                                required
+                                inputMode="tel"
+                                autoComplete="tel"
+                                placeholder="08xx xxxx xxxx"
+                            />
+                            <FieldError message={errors.customerPhone} />
+                        </div>
+                        <div>
+                            <Label htmlFor="recipientName">Nama penerima</Label>
+                            <Input id="recipientName" name="recipientName" required />
+                            <FieldError message={errors.recipientName} />
+                        </div>
+                        <div>
+                            <Label htmlFor="recipientPhone">WhatsApp penerima</Label>
+                            <Input
+                                id="recipientPhone"
+                                name="recipientPhone"
+                                type="tel"
+                                required
+                                inputMode="tel"
+                                placeholder="08xx xxxx xxxx"
+                            />
+                            <FieldError message={errors.recipientPhone} />
+                        </div>
+                        <div className="sm:col-span-2">
+                            <Label htmlFor="deliveryAddress">Alamat lengkap pengiriman</Label>
+                            <Textarea
+                                id="deliveryAddress"
+                                name="deliveryAddress"
+                                required
+                                placeholder="Nama jalan, nomor rumah, patokan, kelurahan, kota"
+                                minLength={10}
+                            />
+                            <FieldError message={errors.deliveryAddress} />
+                        </div>
+                    </div>
+                </fieldset>
+            </div>
+
+            {/* Ringkasan */}
+            <aside className="surface-card p-5 md:sticky md:top-20 md:p-6">
+                <h2 className="text-lg font-bold">Ringkasan</h2>
+                <dl className="mt-4 space-y-3 text-base">
+                    <div className="flex justify-between gap-3">
+                        <dt className="text-subtle">Produk</dt>
+                        <dd className="text-right font-semibold">
+                            {selectedProduct
+                                ? selectedProduct.name
+                                : category
+                                  ? `Permintaan ${PRODUCT_TYPE_LABELS[category as keyof typeof PRODUCT_TYPE_LABELS]}`
+                                  : "Belum dipilih"}
+                        </dd>
+                    </div>
+                    <div className="flex justify-between gap-3">
+                        <dt className="text-subtle">Jumlah</dt>
+                        <dd className="font-semibold">{quantity}</dd>
+                    </div>
+                    <div className="flex justify-between gap-3 border-t border-line pt-3">
+                        <dt className="text-subtle">Estimasi</dt>
+                        <dd className="font-bold">
+                            {selectedProduct ? formatRupiah(selectedProduct.price * quantity) : "Dikonfirmasi admin"}
+                        </dd>
+                    </div>
+                </dl>
+                <p className="mt-2 text-sm text-subtle">
+                    Estimasi memakai harga contoh dan dikonfirmasi ulang oleh admin lewat WhatsApp.
+                </p>
+
+                <Button type="submit" size="lg" className="mt-5 w-full" disabled={pending}>
+                    {pending ? "Menyimpan…" : "Simpan & Lanjut ke WhatsApp"}
+                    {!pending && <ArrowRight className="size-5" />}
+                </Button>
+                <ul className="mt-4 space-y-2 text-sm text-subtle">
+                    <li className="flex gap-2">
+                        <Check className="mt-0.5 size-4 shrink-0 text-brand" /> Semua isian tersimpan di sistem kami.
+                    </li>
+                    <li className="flex gap-2">
+                        <Check className="mt-0.5 size-4 shrink-0 text-brand" /> Anda mendapat kode pesanan untuk lacak status.
+                    </li>
+                    <li className="flex gap-2">
+                        <Check className="mt-0.5 size-4 shrink-0 text-brand" /> Tidak ada pembayaran online; konfirmasi via WhatsApp.
+                    </li>
+                </ul>
+            </aside>
+        </form>
+    );
+}

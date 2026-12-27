@@ -76,8 +76,17 @@ model Order {
   userId          String?     // Nullable for guest checkout logic
   user            User?       @relation(fields: [userId], references: [id])
   
+  orderCode       String?     @unique
   totalAmount     Decimal     @db.Decimal(10, 2)
   status          OrderStatus @default(PENDING_PAYMENT)
+
+  // Pemesan & permintaan khusus (tambahan development)
+  customerName    String?
+  customerPhone   String?
+  category        ProductType?
+  budget          String?
+  theme           String?
+  notes           String?
   
   // Delivery Info
   recipientName   String
@@ -99,8 +108,9 @@ model OrderItem {
   id           String   @id @default(uuid())
   orderId      String
   order        Order    @relation(fields: [orderId], references: [id])
-  productId    String
-  product      Product  @relation(fields: [productId], references: [id])
+  productId    String?
+  product      Product? @relation(fields: [productId], references: [id])
+  itemName     String?
   quantity     Int
   price        Decimal  
 

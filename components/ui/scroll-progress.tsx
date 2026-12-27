@@ -2,27 +2,33 @@
 
 import { useEffect, useState } from "react";
 
+/** Garis progress scroll tipis di bagian atas halaman. */
 export function ScrollProgress() {
     const [progress, setProgress] = useState(0);
 
     useEffect(() => {
-        const updateProgress = () => {
-            const scrollTop = window.scrollY;
-            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-            const scrollPercent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
-            setProgress(scrollPercent);
+        let frame = 0;
+        const update = () => {
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(() => {
+                const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+                setProgress(docHeight > 0 ? Math.min(100, (window.scrollY / docHeight) * 100) : 0);
+            });
         };
-
-        window.addEventListener("scroll", updateProgress, { passive: true });
-        updateProgress();
-
-        return () => window.removeEventListener("scroll", updateProgress);
+        window.addEventListener("scroll", update, { passive: true });
+        window.addEventListener("resize", update);
+        update();
+        return () => {
+            cancelAnimationFrame(frame);
+            window.removeEventListener("scroll", update);
+            window.removeEventListener("resize", update);
+        };
     }, []);
 
     return (
-        <div className="fixed top-0 left-0 right-0 z-[60] h-1 bg-transparent pointer-events-none">
+        <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[70] h-[3px] bg-transparent">
             <div
-                className="h-full bg-gradient-to-r from-[#FF2E93] via-[#ff8cc6] to-[#c026d3] transition-all duration-150 ease-out shadow-[0_0_10px_rgba(255,46,147,0.5)]"
+                className="h-full bg-brand transition-[width] duration-150 ease-out"
                 style={{ width: `${progress}%` }}
             />
         </div>

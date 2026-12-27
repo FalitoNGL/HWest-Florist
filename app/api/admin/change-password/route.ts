@@ -1,67 +1,28 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import bcrypt from "bcryptjs";
-import { prisma } from "@/lib/prisma";
+import { changeAdminPassword } from "@/lib/auth";
+import { verifySessionToken } from "@/lib/session-token";
+
+const SESSION_COOKIE = "admin_session";
 
 export async function POST(request: Request) {
     try {
-        const { currentPassword, newPassword } = await request.json();
+        const body = (await request.json()) as { currentPassword?: string; newPassword?: string };
+        const currentPassword = typeof body.currentPassword === "string" ? body.currentPassword : "";
+        const newPassword = typeof body.newPassword === "string" ? body.newPassword : "";
 
-        // Verify user is logged in
-        const cookieStore = await cookies();
-        const adminToken = cookieStore.get("admin_token");
-
-        if (!adminToken) {
-            return NextResponse.json(
-                { error: "Tidak terautentikasi" },
-                { status: 401 }
-            );
+        const store = await cookies();
+        if (!(await verifySessionToken(store.get(SESSION_COOKIE)?.value))) {
+            return NextResponse.json({ error: "Tidak terautentikasi" }, { status: 401 });
         }
 
-        // Get current password from environment or database
-        const envPassword = process.env.ADMIN_PASSWORD;
-
-        // Check if current password matches
-        // For simple auth, we compare directly. For bcrypt, use bcrypt.compare
-        let isValidCurrentPassword = false;
-
-        // First check if stored as plain text (from env)
-        if (envPassword && currentPassword === envPassword) {
-            isValidCurrentPassword = true;
+        const result = await changeAdminPassword(currentPassword, newPassword);
+        if (!result.ok) {
+            return NextResponse.json({ error: result.error }, { status: 400 });
         }
-
-        // Also check if stored as hash in database
-        const storedHash = await prisma.storeConfig.findUnique({
-            where: { key: "ADMIN_PASSWORD_HASH" }
-        });
-
-        if (storedHash?.value) {
-            isValidCurrentPassword = await bcrypt.compare(currentPassword, storedHash.value);
-        }
-
-        if (!isValidCurrentPassword) {
-            return NextResponse.json(
-                { error: "Password saat ini salah" },
-                { status: 400 }
-            );
-        }
-
-        // Hash new password
-        const hashedPassword = await bcrypt.hash(newPassword, 10);
-
-        // Store new password hash in database
-        await prisma.storeConfig.upsert({
-            where: { key: "ADMIN_PASSWORD_HASH" },
-            update: { value: hashedPassword },
-            create: { key: "ADMIN_PASSWORD_HASH", value: hashedPassword }
-        });
-
         return NextResponse.json({ success: true });
     } catch (error) {
-        console.error("Change password error:", error);
-        return NextResponse.json(
-            { error: "Gagal mengubah password" },
-            { status: 500 }
-        );
+        console.error("Ganti password (route) gagal:", error);
+        return NextResponse.json({ error: "Gagal mengganti password" }, { status: 500 });
     }
 }

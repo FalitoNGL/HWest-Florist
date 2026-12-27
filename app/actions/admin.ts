@@ -1,152 +1,222 @@
-'use server'
+"use server";
 
-import { prisma } from "@/lib/prisma";
-import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
+import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/session";
+import { updateSettings, type SettingKey } from "@/lib/settings";
+import { completeOrderSchema, fieldErrorsFrom, orderPricingSchema, productInputSchema } from "@/lib/validation";
 
-// Type inference from Prisma
-type Order = Prisma.OrderGetPayload<{}>;
-type OrderItem = Prisma.OrderItemGetPayload<{}>;
-type OrderStatus = Prisma.OrderUpdateInput['status'];
+export type AdminActionResult =
+    | { ok: true }
+    | { ok: false; error: string; fieldErrors?: Record<string, string> };
 
-export type SerializedOrderItem = Omit<OrderItem, 'price'> & {
-    price: number;
-    productName: string;
-    image: string | null;
-};
-export type SerializedOrder = Omit<Order, 'totalAmount'> & {
-    totalAmount: number;
-    items: SerializedOrderItem[];
-};
-
-export async function getOrders() {
-    try {
-        const orders = await prisma.order.findMany({
-            orderBy: { createdAt: 'desc' },
-            include: {
-                items: {
-                    include: {
-                        product: {
-                            select: {
-                                name: true,
-                                image: true
-                            }
-                        }
-                    }
-                },
-            }
-        });
-
-        const serializedOrders: SerializedOrder[] = orders.map(order => ({
-            ...order,
-            totalAmount: order.totalAmount.toNumber(),
-            items: order.items.map(item => ({
-                ...item,
-                price: item.price.toNumber(),
-                productName: item.product.name,
-                image: item.product.image
-            }))
-        }));
-
-        return { success: true, data: serializedOrders };
-    } catch (error) {
-        console.error("Failed to fetch orders:", error);
-        return { success: false, error: "Failed to fetch orders" };
-    }
+/** FormData -> objek string. Checkbox isAvailable: ada = true, tidak ada = false. */
+function formDataToObject(formData: FormData): Record<string, string> {
+    const out: Record<string, string> = {};
+    formData.forEach((value, key) => {
+        if (typeof value === "string") out[key] = value;
+    });
+    out.isAvailable = formData.get("isAvailable") === null ? "false" : "true";
+    return out;
 }
 
-export async function updateOrderStatus(orderId: string, newStatus: OrderStatus) {
-    try {
-        await prisma.order.update({
-            where: { id: orderId },
-            data: { status: newStatus },
-        });
-
-        revalidatePath('/admin/dashboard');
-        return { success: true };
-    } catch (error) {
-        console.error("Failed to update status:", error);
-        return { success: false, error: "Failed to update status" };
+export async function saveProduct(
+    _prev: AdminActionResult | null,
+    formData: FormData
+): Promise<AdminActionResult> {
+    await requireAdmin();
+    const parsed = productInputSchema.safeParse(formDataToObject(formData));
+    if (!parsed.success) {
+        return { ok: false, error: "Periksa kembali data produk.", fieldErrors: fieldErrorsFrom(parsed.error) };
     }
-}
+    const data = parsed.data;
+    const payload = {
+        name: data.name,
+        description: data.description || null,
+        price: data.price,
+        image: data.image || null,
+        type: data.type,
+        isAvailable: data.isAvailable,
+        stock: data.stock,
+    };
 
-export async function completeOrder(orderId: string, proofImageBase64: string | null) {
     try {
-        // 1. Update Order Status
-        await prisma.order.update({
-            where: { id: orderId },
-            data: { status: 'COMPLETED' }
-        });
-
-        // 2. Create or Update Delivery Record with Proof
-        const existingDelivery = await prisma.delivery.findUnique({
-            where: { orderId: orderId }
-        });
-
-        if (existingDelivery) {
-            await prisma.delivery.update({
-                where: { id: existingDelivery.id },
-                data: {
-                    arrivedTime: new Date(),
-                    proofPhotoUrl: proofImageBase64
-                }
-            });
+        const id = formData.get("id");
+        if (typeof id === "string" && id) {
+            await prisma.product.update({ where: { id }, data: payload });
         } else {
-            await prisma.delivery.create({
-                data: {
-                    orderId: orderId,
-                    arrivedTime: new Date(),
-                    proofPhotoUrl: proofImageBase64
-                }
-            });
+            await prisma.product.create({ data: payload });
+        }
+        revalidatePath("/admin/products");
+        revalidatePath("/shop");
+        revalidatePath("/galeri");
+        revalidatePath("/", "layout");
+        return { ok: true };
+    } catch (error) {
+        console.error("Simpan produk gagal:", error);
+        return { ok: false, error: "Gagal menyimpan produk." };
+    }
+}
+
+export async function deleteProduct(id: string): Promise<AdminActionResult> {
+    await requireAdmin();
+    try {
+        await prisma.product.delete({ where: { id } });
+        revalidatePath("/admin/products");
+        revalidatePath("/shop");
+        revalidatePath("/galeri");
+        revalidatePath("/", "layout");
+        return { ok: true };
+    } catch (error) {
+        console.error("Hapus produk gagal:", error);
+        return { ok: false, error: "Gagal menghapus produk. Produk mungkin dipakai oleh pesanan." };
+    }
+}
+
+export async function duplicateProduct(id: string): Promise<AdminActionResult> {
+    await requireAdmin();
+    try {
+        const original = await prisma.product.findUnique({ where: { id } });
+        if (!original) return { ok: false, error: "Produk tidak ditemukan." };
+        await prisma.product.create({
+            data: {
+                name: `${original.name} (Salinan)`,
+                description: original.description,
+                price: original.price,
+                image: original.image,
+                type: original.type,
+                isAvailable: original.isAvailable,
+                stock: original.stock,
+            },
+        });
+        revalidatePath("/admin/products");
+        return { ok: true };
+    } catch (error) {
+        console.error("Duplikat produk gagal:", error);
+        return { ok: false, error: "Gagal menduplikat produk." };
+    }
+}
+
+export async function updateOrderStatus(orderId: string, newStatus: string): Promise<AdminActionResult> {
+    await requireAdmin();
+    const allowed = [
+        "PENDING_PAYMENT",
+        "PAID",
+        "DESIGN_DRAFT",
+        "WAITING_APPROVAL",
+        "IN_PRODUCTION",
+        "READY_TO_SHIP",
+        "ON_DELIVERY",
+        "COMPLETED",
+        "CANCELLED",
+    ];
+    if (!allowed.includes(newStatus)) {
+        return { ok: false, error: "Status tidak valid." };
+    }
+    try {
+        await prisma.order.update({
+            where: { id: orderId },
+            data: { status: newStatus as never },
+        });
+        revalidatePath("/admin/dashboard");
+        revalidatePath("/admin/orders");
+        return { ok: true };
+    } catch (error) {
+        console.error("Ganti status pesanan gagal:", error);
+        return { ok: false, error: "Gagal mengubah status pesanan." };
+    }
+}
+
+/** Harga akhir: admin mengubah harga per item, total dihitung ulang. */
+export async function updateOrderPricing(
+    orderId: string,
+    items: { id: string; price: number }[]
+): Promise<AdminActionResult> {
+    await requireAdmin();
+    const parsed = orderPricingSchema.safeParse({ items });
+    if (!parsed.success) {
+        return { ok: false, error: "Harga tidak valid." };
+    }
+    try {
+        const order = await prisma.order.findUnique({ where: { id: orderId }, include: { items: true } });
+        if (!order) return { ok: false, error: "Pesanan tidak ditemukan." };
+
+        const priceMap = new Map(parsed.data.items.map((item) => [item.id, item.price]));
+        const validItems = order.items.filter((item) => priceMap.has(item.id));
+        if (validItems.length !== order.items.length) {
+            return { ok: false, error: "Item pesanan tidak cocok." };
         }
 
-        revalidatePath('/admin/dashboard');
-        return { success: true };
-    } catch (e) {
-        console.error(e);
-        return { success: false, error: 'Failed to complete order' };
+        const total = order.items.reduce((sum, item) => sum + (priceMap.get(item.id) ?? 0) * item.quantity, 0);
+
+        await prisma.$transaction([
+            ...order.items.map((item) =>
+                prisma.orderItem.update({
+                    where: { id: item.id },
+                    data: { price: priceMap.get(item.id) ?? 0 },
+                })
+            ),
+            prisma.order.update({ where: { id: orderId }, data: { totalAmount: total } }),
+        ]);
+
+        revalidatePath("/admin/dashboard");
+        revalidatePath("/admin/orders");
+        return { ok: true };
+    } catch (error) {
+        console.error("Simpan harga akhir gagal:", error);
+        return { ok: false, error: "Gagal menyimpan harga akhir." };
     }
 }
 
-export async function getAnalytics() {
+export async function completeOrder(
+    orderId: string,
+    proofPhotoUrl: string,
+    receiverName = ""
+): Promise<AdminActionResult> {
+    await requireAdmin();
+    const parsed = completeOrderSchema.safeParse({ proofPhotoUrl, receiverName });
+    if (!parsed.success) {
+        return { ok: false, error: "Foto bukti harus berupa URL gambar http(s)." };
+    }
     try {
-        const now = new Date();
-        const firstDayOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-
-        const ordersThisMonth = await prisma.order.findMany({
-            where: {
-                createdAt: { gte: firstDayOfMonth },
-                status: { not: 'CANCELLED' }
-            },
-            include: { items: true }
-        });
-
-        const totalRevenue = ordersThisMonth.reduce((acc, order) => acc + Number(order.totalAmount), 0);
-        const totalOrders = ordersThisMonth.length;
-
-        // Simple Best Seller Logic
-        const productCount: Record<string, number> = {};
-        ordersThisMonth.flatMap(o => o.items).forEach(item => {
-            // Assuming product name is available or we intentionally use ID
-            // Optimally we'd join product but let's use what we have or just count items
-            const key = "Flower Board"; // Simplified for now as we don't have product name in OrderItem easily without join
-            productCount[key] = (productCount[key] || 0) + item.quantity;
-        });
-
-        // Better approach: Count types
-        // actually we do have access to order items, let's just returns stats
-
-        return {
-            success: true,
-            data: {
-                revenue: totalRevenue,
-                ordersCount: totalOrders,
-                bestSeller: "Flower Board" // Placeholder until we do deeper join
-            }
-        };
-    } catch (e) {
-        console.error(e);
-        return { success: false, error: "Failed to get analytics" };
+        await prisma.$transaction([
+            prisma.delivery.upsert({
+                where: { orderId },
+                update: {
+                    proofPhotoUrl: parsed.data.proofPhotoUrl,
+                    receiverName: parsed.data.receiverName || null,
+                    arrivedTime: new Date(),
+                },
+                create: {
+                    orderId,
+                    proofPhotoUrl: parsed.data.proofPhotoUrl,
+                    receiverName: parsed.data.receiverName || null,
+                    arrivedTime: new Date(),
+                },
+            }),
+            prisma.order.update({ where: { id: orderId }, data: { status: "COMPLETED" } }),
+        ]);
+        revalidatePath("/admin/dashboard");
+        revalidatePath("/admin/orders");
+        return { ok: true };
+    } catch (error) {
+        console.error("Tandai selesai gagal:", error);
+        return { ok: false, error: "Gagal menandai pesanan selesai." };
     }
 }
+
+export async function saveSettingsAction(
+    _prev: AdminActionResult | null,
+    formData: FormData
+): Promise<AdminActionResult> {
+    await requireAdmin();
+    const values: Record<string, string> = {};
+    formData.forEach((value, key) => {
+        if (typeof value === "string" && key !== "id" && key !== "$ACTION_ID_") values[key] = value;
+    });
+    const result = await updateSettings(values);
+    if (!result.ok) return { ok: false, error: result.error };
+    return { ok: true };
+}
+
+export type { SettingKey };

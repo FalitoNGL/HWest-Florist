@@ -1,28 +1,20 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 
-const variants = {
-    hidden: { opacity: 0, y: 10 },
-    enter: { opacity: 1, y: 0 },
-    exit: { opacity: 0, y: -10 },
-};
-
+/** Transisi halaman: fade + naik halus setiap pindah rute. */
 export default function Template({ children }: { children: React.ReactNode }) {
+    const reduce = useReducedMotion();
+
+    if (reduce) return <>{children}</>;
+
     return (
         <motion.div
-            variants={variants}
-            initial="hidden"
-            animate="enter"
-            exit="exit"
-            transition={{
-                ease: [0.22, 1, 0.36, 1],
-                duration: 0.3
-            }}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ ease: [0.22, 1, 0.36, 1], duration: 0.35 }}
         >
             {children}
         </motion.div>
     );
 }
-
-

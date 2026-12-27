@@ -1,0 +1,118 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { Flower2, Menu, X } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+const NAV_ITEMS = [
+    { href: "/shop", label: "Belanja" },
+    { href: "/galeri", label: "Galeri" },
+    { href: "/track", label: "Lacak Pesanan" },
+    { href: "/about", label: "Tentang" },
+    { href: "/contact", label: "Kontak" },
+];
+
+export function SiteHeader() {
+    const pathname = usePathname();
+    const [open, setOpen] = useState(false);
+    const [scrolled, setScrolled] = useState(false);
+
+    useEffect(() => {
+        const onScroll = () => setScrolled(window.scrollY > 8);
+        window.addEventListener("scroll", onScroll, { passive: true });
+        onScroll();
+        return () => window.removeEventListener("scroll", onScroll);
+    }, []);
+
+    useEffect(() => {
+        setOpen(false);
+    }, [pathname]);
+
+    if (pathname.startsWith("/admin") || pathname === "/login") return null;
+
+    const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+
+    return (
+        <header
+            className={cn(
+                "sticky top-0 z-40 border-b bg-white/95 backdrop-blur transition-shadow duration-200",
+                scrolled ? "border-line shadow-card" : "border-transparent"
+            )}
+        >
+            <div className="container-page flex h-16 items-center justify-between gap-4">
+                <Link href="/" className="flex min-h-[44px] items-center gap-2" aria-label="HWest Florist, ke beranda">
+                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-brand/10 text-brand">
+                        <Flower2 className="size-5" />
+                    </span>
+                    <span className="text-xl font-extrabold tracking-tight text-ink">
+                        HWest<span className="font-medium text-subtle"> Florist</span>
+                    </span>
+                </Link>
+
+                <nav className="hidden items-center gap-1 md:flex" aria-label="Navigasi utama">
+                    {NAV_ITEMS.map((item) => (
+                        <Link
+                            key={item.href}
+                            href={item.href}
+                            className={cn(
+                                "inline-flex min-h-[44px] items-center rounded-chip px-3.5 text-[15px] font-medium transition-colors",
+                                isActive(item.href) ? "bg-surface text-ink" : "text-subtle hover:bg-surface hover:text-ink"
+                            )}
+                        >
+                            {item.label}
+                        </Link>
+                    ))}
+                </nav>
+
+                <div className="flex items-center gap-2">
+                    <Button asChild size="sm" className="hidden sm:inline-flex">
+                        <Link href="/order">Pesan Sekarang</Link>
+                    </Button>
+                    <button
+                        type="button"
+                        onClick={() => setOpen((v) => !v)}
+                        aria-label={open ? "Tutup menu" : "Buka menu"}
+                        aria-expanded={open}
+                        className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line text-ink transition-colors hover:border-ink md:hidden"
+                    >
+                        {open ? <X className="size-5" /> : <Menu className="size-5" />}
+                    </button>
+                </div>
+            </div>
+
+            <AnimatePresence>
+                {open && (
+                    <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.22, ease: "easeOut" }}
+                        className="overflow-hidden border-t border-line bg-white md:hidden"
+                    >
+                        <nav className="container-page flex flex-col gap-1 py-3" aria-label="Navigasi seluler">
+                            {NAV_ITEMS.map((item) => (
+                                <Link
+                                    key={item.href}
+                                    href={item.href}
+                                    className={cn(
+                                        "flex min-h-[48px] items-center rounded-btn px-3 text-base font-medium",
+                                        isActive(item.href) ? "bg-surface text-ink" : "text-ink hover:bg-surface"
+                                    )}
+                                >
+                                    {item.label}
+                                </Link>
+                            ))}
+                            <Button asChild className="mt-2 w-full">
+                                <Link href="/order">Pesan Sekarang</Link>
+                            </Button>
+                        </nav>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+        </header>
+    );
+}
