@@ -1,0 +1,169 @@
+{
+  "home375": {
+    "bodyFont": "manrope, \"manrope Fallback\", ui-sans-serif, system-ui, sans-",
+    "bodySize": "16px",
+    "bodyColor": "rgb(34, 34, 34)",
+    "bodyBg": "rgb(255, 255, 255)",
+    "h1": {
+      "font": "playfair, \"playfair Fallback\", Georgia, serif",
+      "size": "32px",
+      "color": "rgb(255, 255, 255)",
+      "text": "Bunga untuk setiap momen di Batam"
+    },
+    "container": {
+      "maxWidth": "1200px",
+      "width": 375
+    },
+    "fontSizeCount": {
+      "20px": 2,
+      "14px": 19,
+      "16px": 11,
+      "12px": 19
+    },
+    "card": {
+      "w": 166,
+      "radius": "0px",
+      "imgRatio": null,
+      "cardTag": "A"
+    },
+    "primaryBtn": {
+      "tag": "A",
+      "bg": "rgb(216, 27, 114)",
+      "color": "rgb(255, 255, 255)",
+      "radius": "8px",
+      "h": 0
+    },
+    "textXsCount": 19
+  },
+  "galeri375": {
+    "itemCount": 12,
+    "display": "block",
+    "cols": 1,
+    "columnsClass": "mt-6 columns-2 gap-3 md:columns-4 md:gap-4",
+    "distinctTopsInFirstRow": [
+      265,
+      498,
+      675,
+      918
+    ]
+  },
+  "shopFilterUI375": {
+    "chips": [
+      {
+        "text": "Semua",
+        "h": 44,
+        "pressed": "true"
+      },
+      {
+        "text": "Dekorasi Bunga",
+        "h": 44,
+        "pressed": "false"
+      },
+      {
+        "text": "Standing Flower",
+        "h": 44,
+        "pressed": "false"
+      },
+      {
+        "text": "Bunga Meja",
+        "h": 44,
+        "pressed": "false"
+      },
+      {
+        "text": "Buket Snack",
+        "h": 44,
+        "pressed": "false"
+      },
+      {
+        "text": "Buket Uang",
+        "h": 44,
+        "pressed": "false"
+      }
+    ],
+    "chipCount": 10
+  },
+  "home1280": {
+    "bodyFont": "manrope, \"manrope Fallback\", ui-sans-serif, system-ui, sans-",
+    "bodySize": "16px",
+    "bodyColor": "rgb(34, 34, 34)",
+    "bodyBg": "rgb(255, 255, 255)",
+    "h1": {
+      "font": "playfair, \"playfair Fallback\", Georgia, serif",
+      "size": "48px",
+      "color": "rgb(255, 255, 255)",
+      "text": "Bunga untuk setiap momen di Batam"
+    },
+    "container": {
+      "maxWidth": "1200px",
+      "width": 1200
+    },
+    "fontSizeCount": {
+      "20px": 2,
+      "14px": 19,
+      "18px": 1,
+      "12px": 19,
+      "16px": 10
+    },
+    "card": {
+      "w": 273,
+      "radius": "0px",
+      "imgRatio": null,
+      "cardTag": "A"
+    },
+    "primaryBtn": {
+      "tag": "A",
+      "bg": "rgb(216, 27, 114)",
+      "color": "rgb(255, 255, 255)",
+      "radius": "8px",
+      "h": 36
+    },
+    "textXsCount": 19
+  },
+  "galeri1280": {
+    "itemCount": 12,
+    "display": "block",
+    "cols": 1,
+    "columnsClass": "mt-6 columns-2 gap-3 md:columns-4 md:gap-4",
+    "distinctTopsInFirstRow": [
+      265,
+      649,
+      965,
+      612
+    ]
+  },
+  "shopFilterUI1280": {
+    "chips": [
+      {
+        "text": "Semua",
+        "h": 44,
+        "pressed": "true"
+      },
+      {
+        "text": "Dekorasi Bunga",
+        "h": 44,
+        "pressed": "false"
+      },
+      {
+        "text": "Standing Flower",
+        "h": 44,
+        "pressed": "false"
+      },
+      {
+        "text": "Bunga Meja",
+        "h": 44,
+        "pressed": "false"
+      },
+      {
+        "text": "Buket Snack",
+        "h": 44,
+        "pressed": "false"
+      },
+      {
+        "text": "Buket Uang",
+        "h": 44,
+        "pressed": "false"
+      }
+    ],
+    "chipCount": 10
+  }
+}

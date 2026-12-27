@@ -1,0 +1,250 @@
+[
+  {
+    "viewport": "375",
+    "name": "home",
+    "url": "/",
+    "status": 200
+  },
+  {
+    "viewport": "375",
+    "name": "shop",
+    "url": "/shop",
+    "status": 200
+  },
+  {
+    "viewport": "375",
+    "name": "galeri",
+    "url": "/galeri",
+    "status": 200
+  },
+  {
+    "viewport": "375",
+    "name": "product",
+    "url": "/product/46755224-6087-4484-8bb5-a58c69af5bf9",
+    "status": 200
+  },
+  {
+    "viewport": "375",
+    "name": "order",
+    "url": "/order",
+    "status": 200
+  },
+  {
+    "viewport": "375",
+    "name": "order-produk",
+    "url": "/order?product=46755224-6087-4484-8bb5-a58c69af5bf9",
+    "status": 200
+  },
+  {
+    "viewport": "375",
+    "name": "track",
+    "url": "/track?kode=HW-5K5QW2",
+    "status": 200
+  },
+  {
+    "viewport": "375",
+    "name": "about",
+    "url": "/about",
+    "status": 200
+  },
+  {
+    "viewport": "375",
+    "name": "contact",
+    "url": "/contact",
+    "status": 200
+  },
+  {
+    "viewport": "375",
+    "name": "login",
+    "url": "/login",
+    "status": 200
+  },
+  {
+    "viewport": "375",
+    "name": "notfound",
+    "url": "/halaman-yang-tidak-ada-xyz",
+    "status": 404
+  },
+  {
+    "viewport": "375",
+    "name": "login-result",
+    "url": "http://localhost:3100/admin/dashboard"
+  },
+  {
+    "viewport": "375",
+    "name": "admin-dashboard",
+    "url": "/admin/dashboard",
+    "status": 200
+  },
+  {
+    "viewport": "375",
+    "name": "admin-orders",
+    "url": "/admin/orders",
+    "status": 200
+  },
+  {
+    "viewport": "375",
+    "name": "admin-products",
+    "url": "/admin/products",
+    "status": 200
+  },
+  {
+    "viewport": "375",
+    "name": "admin-product-new",
+    "url": "/admin/products/new",
+    "status": 200
+  },
+  {
+    "viewport": "375",
+    "name": "admin-product-edit",
+    "url": "/admin/products/46755224-6087-4484-8bb5-a58c69af5bf9",
+    "status": 200
+  },
+  {
+    "viewport": "375",
+    "name": "admin-settings",
+    "url": "/admin/settings",
+    "status": 200
+  },
+  {
+    "viewport": "375",
+    "name": "admin-invoice",
+    "url": "/admin/invoice/11e8f7a7-d26f-4ee3-b86f-fb825fede9cd",
+    "status": 200
+  },
+  {
+    "viewport": "375",
+    "name": "dialog-dibuka",
+    "ok": true
+  },
+  {
+    "viewport": "375",
+    "errors": [
+      "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ]
+  },
+  {
+    "viewport": "1280",
+    "name": "home",
+    "url": "/",
+    "status": 200
+  },
+  {
+    "viewport": "1280",
+    "name": "shop",
+    "url": "/shop",
+    "status": 200
+  },
+  {
+    "viewport": "1280",
+    "name": "galeri",
+    "url": "/galeri",
+    "status": 200
+  },
+  {
+    "viewport": "1280",
+    "name": "product",
+    "url": "/product/46755224-6087-4484-8bb5-a58c69af5bf9",
+    "status": 200
+  },
+  {
+    "viewport": "1280",
+    "name": "order",
+    "url": "/order",
+    "status": 200
+  },
+  {
+    "viewport": "1280",
+    "name": "order-produk",
+    "url": "/order?product=46755224-6087-4484-8bb5-a58c69af5bf9",
+    "status": 200
+  },
+  {
+    "viewport": "1280",
+    "name": "track",
+    "url": "/track?kode=HW-5K5QW2",
+    "status": 200
+  },
+  {
+    "viewport": "1280",
+    "name": "about",
+    "url": "/about",
+    "status": 200
+  },
+  {
+    "viewport": "1280",
+    "name": "contact",
+    "url": "/contact",
+    "status": 200
+  },
+  {
+    "viewport": "1280",
+    "name": "login",
+    "url": "/login",
+    "status": 200
+  },
+  {
+    "viewport": "1280",
+    "name": "notfound",
+    "url": "/halaman-yang-tidak-ada-xyz",
+    "status": 404
+  },
+  {
+    "viewport": "1280",
+    "name": "login-result",
+    "url": "http://localhost:3100/admin/dashboard"
+  },
+  {
+    "viewport": "1280",
+    "name": "admin-dashboard",
+    "url": "/admin/dashboard",
+    "status": 200
+  },
+  {
+    "viewport": "1280",
+    "name": "admin-orders",
+    "url": "/admin/orders",
+    "status": 200
+  },
+  {
+    "viewport": "1280",
+    "name": "admin-products",
+    "url": "/admin/products",
+    "status": 200
+  },
+  {
+    "viewport": "1280",
+    "name": "admin-product-new",
+    "url": "/admin/products/new",
+    "status": 200
+  },
+  {
+    "viewport": "1280",
+    "name": "admin-product-edit",
+    "url": "/admin/products/46755224-6087-4484-8bb5-a58c69af5bf9",
+    "status": 200
+  },
+  {
+    "viewport": "1280",
+    "name": "admin-settings",
+    "url": "/admin/settings",
+    "status": 200
+  },
+  {
+    "viewport": "1280",
+    "name": "admin-invoice",
+    "url": "/admin/invoice/11e8f7a7-d26f-4ee3-b86f-fb825fede9cd",
+    "status": 200
+  },
+  {
+    "viewport": "1280",
+    "name": "dialog-dibuka",
+    "ok": true
+  },
+  {
+    "viewport": "1280",
+    "errors": [
+      "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ]
+  }
+]

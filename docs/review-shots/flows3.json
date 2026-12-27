@@ -1,0 +1,83 @@
+{
+  "produk": {
+    "nama": "Produk Uji Review 052524",
+    "adaAwal": 1,
+    "editUrl": "/admin/products/2b26b297-bba6-4423-b3aa-2434befd6d39",
+    "hargaAwal": "99000",
+    "editOk": true,
+    "duplikatToast": "Produk diduplikat",
+    "jumlahBaris": 2,
+    "namaSalinan": 1,
+    "dihapus": 2,
+    "sisa": 0
+  },
+  "kolom": [
+    "Kolom Masuk",
+    "Kolom Desain & persetujuan",
+    "Kolom Diproses",
+    "Kolom Siap / diantar",
+    "Kolom Selesai"
+  ],
+  "drag": {
+    "kartuAda": true,
+    "statusAwal": "HW-AJJTSG\nSelesai\n\nRina Uji UI\n\nPenerima: Andi Uji UI\n\nBuket Bunga Segar\n\n31 Des 2026, 14.30\n\nRp 300.000\n\nUbah status HW-AJJTSG\nMenunggu konfirmasi\nSudah dibayar\nKonsep desain\nMenunggu persetujuan\nDiproses\nSiap diantar\nSedang diantar\nSelesai\nDibatalkan",
+    "kartuDiKolomSiap": 2,
+    "kartuDiKolomSelesai": 0
+  },
+  "hoverKartu": {
+    "sebelum": [
+      {
+        "tag": "A",
+        "transform": "none",
+        "shadow": "none"
+      },
+      {
+        "tag": "DIV",
+        "transform": "none",
+        "shadow": "none"
+      },
+      {
+        "tag": "DIV",
+        "transform": "none",
+        "shadow": "none"
+      },
+      {
+        "tag": "DIV",
+        "transform": "none",
+        "shadow": "none"
+      }
+    ],
+    "sesudah": [
+      {
+        "tag": "A",
+        "transform": "matrix(1, 0, 0, 1, 0, -4)",
+        "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(34, 34, 34, 0.12) 0px 12px 32px 0px"
+      },
+      {
+        "tag": "DIV",
+        "transform": "none",
+        "shadow": "none"
+      },
+      {
+        "tag": "DIV",
+        "transform": "none",
+        "shadow": "none"
+      },
+      {
+        "tag": "DIV",
+        "transform": "none",
+        "shadow": "none"
+      }
+    ],
+    "berubah": true
+  },
+  "marqueeHover": {
+    "playState": "paused",
+    "groupHover": true,
+    "atPoint": {
+      "tag": "IMG",
+      "cls": "object-cover",
+      "inGroup": true
+    }
+  }
+}

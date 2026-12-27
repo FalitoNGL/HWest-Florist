@@ -1,0 +1,36 @@
+{
+  "invoiceTeks": "HWest | Panel admin | Dasbor | Pesanan | 1 | Produk | Pengaturan | Lihat website | Keluar | Kembali ke pesanan | Cetak / simpan PDF | HWest Florist | Pasar STC Blk. E, Jl. Kav. Baru Nato No. 10, Sagulung, Batam | WhatsApp: +6282169512800 | Invoice | HW-5K5QW2 | Tanggal: 27 Desember 2026 | Status: Menunggu konfirmasi | PEMESAN | Rina (Uji Review) | 081200001111 | PENERIMA | Andi (Uji Review) | 081200002222 | Jl. Review No. 1, Sagulung, Batam | JADWAL KIRIM | Selasa, 29 Desember 2026 pukul 11.00 WIB | KATEGORI | Buket Bunga | ITEM\tQTY\tHARGA\tSUBTOTAL | Buket Bunga Segar | Selamat Ulang Tahun · Andi · Rina | \t1\tRp 250.000\tRp 250.000 | Total\tRp 250.000 | Catatan: Pesanan uji review | Invoice ini dibuat dari data pesanan website. Pembayaran dan konfirmasi dilakukan lewat WhatsApp. HWest Florist — Pasar STC Blk. E, Jl. Kav. Baru Nato No. 10, Sagulung, Batam",
+  "fieldForm": {
+    "typeTag": "SELECT",
+    "typeOptions": [
+      "BOARD_FLOWER",
+      "BOARD_RUSTIC",
+      "BOARD_ACRYLIC",
+      "BOUQUET",
+      "BOUQUET_MONEY",
+      "BOUQUET_SNACK",
+      "TABLE_FLOWER",
+      "STANDING_FLOWER",
+      "DECORATION",
+      "CUSTOM"
+    ],
+    "buttons": [
+      "submit:Keluar",
+      "submit:Tambah produk"
+    ],
+    "hasStock": true,
+    "hasDesc": true,
+    "hasImage": true
+  },
+  "produk": {
+    "nama": "Produk Uji Review 052524",
+    "urlSetelahTambah": "/admin/products",
+    "alertSetelahTambah": [
+      "Kelola produk"
+    ],
+    "berhasil": true,
+    "adaDiDaftar": true,
+    "tampilDiShop": true
+  },
+  "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('tr:has-text(\"Produk Uji Review 052524\") a:has-text(\"Ubah\")').first()\u001b[22m\n\n    at C:\\Users\\lenovo\\AppData\\Local\\hermes\\cache\\scratch\\hwest-review\\flows2.mjs:70:82"
+}

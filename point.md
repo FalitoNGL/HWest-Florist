@@ -38,8 +38,27 @@ Selesai (anti-spam publik, 27 Des 2026):
 - tsc & lint lolos setelah perubahan.
 
 Belum selesai (langkah berikutnya, berurutan):
-1. Tes Vitest (validasi, kode pesanan, rate-limit, honeypot, auth).
-2. Uji alur nyata di browser (pesan → admin → lacak) dan perbarui PLAN.md ([x] hanya yang terverifikasi).
+1. `README.md` ditulis ulang (cara menjalankan + DB lokal, env tanpa nilai, halaman, fitur, struktur, keamanan, tes).
+2. `docs/REVIEW.pdf` (screenshot, tabel fitur, daftar bug, penilaian DESIGN.md). Sumber datanya sudah ada di `docs/review-shots/`.
+
+Selesai (tes Vitest, 27 Des 2026):
+- `vitest.config.ts` + `tests/session.test.ts` + `tests/orders.test.ts`; script `npm test`; devDependency `vitest@^4.1.12`, `@types/node@^22`.
+- `npm test`: 2 file, 15 tes lulus (token sesi & cookie palsu ditolak; aksi admin tanpa login ditolak; pesanan tersimpan lengkap + tautan WA 6282169512800; honeypot ditolak; batas per IP; rate limit persisten di DB; lacak tidak membocorkan telepon/alamat).
+- Commit `5c49b8a`, `f231528`, `2d8c057`.
+
+Selesai (bukti review mandiri, 27 Des 2026) — belum di-commit sebelumnya, kini disimpan di `docs/review-shots/`:
+- Screenshot Playwright (Edge headless, `next start -p 3100`) 375px & 1280px: 22 file publik (11 halaman x 2) + 16 file admin (8 tampilan x 2, termasuk dialog pesanan) + 7 screenshot alur (`flow/`). Total 42 entri di `shots-log.json`.
+- `audit.json`: semua halaman publik & admin status 200 (kecuali `/halaman-yang-tidak-ada-xyz` 404 sesuai harapan); tidak ada overflow horizontal, gambar rusak, atau error konsol (selain 404 yang disengaja); semua gambar `next/image` (srcset, lazy); semua tautan internal 200; tautan WA memakai `6282169512800`.
+- Motion terukur: hero `slow-zoom` 18s; marquee `marquee` 38s dan `paused` saat hover; reveal 18 elemen opacity 0 → 0 tersisa setelah scroll; progress scroll 1,4% → 62% → 100%; back-to-top opacity 0 → 1; tilt berubah saat pointer bergerak; hover kartu `translateY(-4px)` + shadow; `prefers-reduced-motion`: zoom/marquee `none`, reveal langsung tampil; transisi halaman (template `opacity` sempat 0). `BlurImage` (blur loading) dan skeleton `loading.tsx` diverifikasi dari kode, belum teramati langsung di browser.
+- Alur teruji (`flows*.json`): form `/order` → kode `HW-…` → popup `api.whatsapp.com/send?phone=6282169512800`; `/track?kode=` benar (kode, status, item, foto bukti) dan kode salah → pesan tidak ditemukan; tanpa login `/admin/*` → `/login`; password salah ditolak; login benar → dasbor; papan pesanan: ubah status, simpan harga akhir (total Rp 300.000 di DB), bukti kirim → status `COMPLETED`, lacak menampilkan foto bukti; ekspor CSV (ada kode pesanan); invoice + tombol Cetak memanggil `window.print()`; pengaturan tersimpan; ganti password dengan password saat ini salah ditolak (ganti password sungguhan tidak diuji, sengaja); produk: tambah → tampil di `/shop`, ubah harga, duplikat (`(Salinan)`), hapus; drag & drop papan memindahkan `HW-AJJTSG` dari Selesai ke Siap / diantar (`ON_DELIVERY` di DB).
+- `design-probe.json`: Manrope/Playfair, body 16px `#222222`, latar `#FFFFFF`, tombol `#D81B72` radius 8px, kontainer 1200px, chip filter 44px, galeri 2 kolom (HP) / 4 (desktop).
+- Database dev saat review: 2 pesanan uji (`HW-5K5QW2` PENDING_PAYMENT, `HW-AJJTSG` ON_DELIVERY); produk uji sudah dihapus; baris RateLimit uji sudah bersih.
+
+Bug/temuan dari review (belum diperbaiki, dicatat untuk REVIEW.pdf):
+1. `GET /api/admin/pending-count` tidak memeriksa sesi admin: tanpa login mengembalikan `200 {"count":0}`. Daftar statusnya juga beda dengan `getDashboardAnalytics()` (3 status vs 7 status) sehingga badge sidebar bisa beda dari kartu dasbor.
+2. UI unggah UploadThing hilang dibanding `main`: form produk dan bukti kirim hanya menerima URL manual. Backend `/api/uploadthing` masih ada dan terlindungi cek sesi admin.
+3. Teks 12px (`text-xs`) dipakai di badge/label (19 elemen di beranda) padahal DESIGN.md menyebut ukuran 14, 16, 20, 24, 32, 48 dan isi minimal 16px.
+4. `error.tsx` belum terpicu; `loading.tsx` dan blur loading belum teramati langsung; ganti password sungguhan, notifikasi email/webhook, dan upload file belum diuji.
 
 ## Verifikasi
 - `npx tsc --noEmit`: lolos (exit 0), 27 Des 2026.

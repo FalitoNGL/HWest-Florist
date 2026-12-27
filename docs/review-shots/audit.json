@@ -1,0 +1,1127 @@
+{
+  "pages": [
+    {
+      "vp": "375",
+      "name": "home",
+      "url": "/",
+      "status": 200,
+      "errors": [],
+      "scrollWidth": 375,
+      "vw": 375,
+      "overflow": false,
+      "offenders": [],
+      "imgCount": 30,
+      "lazy": 30,
+      "srcset": 30,
+      "pendingImgs": 15,
+      "broken": [],
+      "sampleImg": {
+        "src": "http://localhost:3100/_next/image?url=%2Fsementara%2Fbunga-12.jpg&w=256&q=75",
+        "srcset": true,
+        "sizes": "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px"
+      },
+      "namelessButtons": 0,
+      "namelessLinks": 0,
+      "fotoContohBadge": 11,
+      "h1": "Bunga untuk setiap momen di Batam"
+    },
+    {
+      "vp": "375",
+      "name": "shop",
+      "url": "/shop",
+      "status": 200,
+      "errors": [],
+      "scrollWidth": 375,
+      "vw": 375,
+      "overflow": false,
+      "offenders": [],
+      "imgCount": 12,
+      "lazy": 12,
+      "srcset": 12,
+      "pendingImgs": 0,
+      "broken": [],
+      "sampleImg": {
+        "src": "http://localhost:3100/_next/image?url=%2Fsementara%2Fbunga-12.jpg&w=256&q=75",
+        "srcset": true,
+        "sizes": "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px"
+      },
+      "namelessButtons": 0,
+      "namelessLinks": 0,
+      "fotoContohBadge": 12,
+      "h1": "Belanja bunga"
+    },
+    {
+      "vp": "375",
+      "name": "galeri",
+      "url": "/galeri",
+      "status": 200,
+      "errors": [],
+      "scrollWidth": 375,
+      "vw": 375,
+      "overflow": false,
+      "offenders": [],
+      "imgCount": 12,
+      "lazy": 12,
+      "srcset": 12,
+      "pendingImgs": 0,
+      "broken": [],
+      "sampleImg": {
+        "src": "http://localhost:3100/_next/image?url=%2Fsementara%2Fbunga-12.jpg&w=256&q=75",
+        "srcset": true,
+        "sizes": "(max-width: 768px) 50vw, 25vw"
+      },
+      "namelessButtons": 0,
+      "namelessLinks": 0,
+      "fotoContohBadge": 12,
+      "h1": "Galeri karya"
+    },
+    {
+      "vp": "375",
+      "name": "product",
+      "url": "/product/46755224-6087-4484-8bb5-a58c69af5bf9",
+      "status": 200,
+      "errors": [],
+      "scrollWidth": 375,
+      "vw": 375,
+      "overflow": false,
+      "offenders": [],
+      "imgCount": 2,
+      "lazy": 1,
+      "srcset": 2,
+      "pendingImgs": 0,
+      "broken": [],
+      "sampleImg": {
+        "src": "http://localhost:3100/_next/image?url=%2Fsementara%2Fbunga-06.jpg&w=640&q=75",
+        "srcset": true,
+        "sizes": "(max-width: 1024px) 100vw, 560px"
+      },
+      "namelessButtons": 0,
+      "namelessLinks": 0,
+      "fotoContohBadge": 2,
+      "h1": "Buket Bunga Segar"
+    },
+    {
+      "vp": "375",
+      "name": "order",
+      "url": "/order",
+      "status": 200,
+      "errors": [],
+      "scrollWidth": 375,
+      "vw": 375,
+      "overflow": false,
+      "offenders": [],
+      "imgCount": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "pendingImgs": 0,
+      "broken": [],
+      "sampleImg": null,
+      "namelessButtons": 0,
+      "namelessLinks": 0,
+      "fotoContohBadge": 0,
+      "h1": "Pesan bunga"
+    },
+    {
+      "vp": "375",
+      "name": "order?product",
+      "url": "/order?product=46755224-6087-4484-8bb5-a58c69af5bf9",
+      "status": 200,
+      "errors": [],
+      "scrollWidth": 375,
+      "vw": 375,
+      "overflow": false,
+      "offenders": [],
+      "imgCount": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "pendingImgs": 0,
+      "broken": [],
+      "sampleImg": null,
+      "namelessButtons": 0,
+      "namelessLinks": 0,
+      "fotoContohBadge": 0,
+      "h1": "Pesan bunga"
+    },
+    {
+      "vp": "375",
+      "name": "track",
+      "url": "/track?kode=HW-5K5QW2",
+      "status": 200,
+      "errors": [],
+      "scrollWidth": 375,
+      "vw": 375,
+      "overflow": false,
+      "offenders": [],
+      "imgCount": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "pendingImgs": 0,
+      "broken": [],
+      "sampleImg": null,
+      "namelessButtons": 0,
+      "namelessLinks": 0,
+      "fotoContohBadge": 0,
+      "h1": "Cek status pesanan"
+    },
+    {
+      "vp": "375",
+      "name": "about",
+      "url": "/about",
+      "status": 200,
+      "errors": [],
+      "scrollWidth": 375,
+      "vw": 375,
+      "overflow": false,
+      "offenders": [],
+      "imgCount": 1,
+      "lazy": 1,
+      "srcset": 1,
+      "pendingImgs": 0,
+      "broken": [],
+      "sampleImg": {
+        "src": "http://localhost:3100/_next/image?url=%2Fsementara%2Fbunga-02.jpg&w=640&q=75",
+        "srcset": true,
+        "sizes": "(max-width: 1024px) 100vw, 560px"
+      },
+      "namelessButtons": 0,
+      "namelessLinks": 0,
+      "fotoContohBadge": 1,
+      "h1": "HWest Florist"
+    },
+    {
+      "vp": "375",
+      "name": "contact",
+      "url": "/contact",
+      "status": 200,
+      "errors": [],
+      "scrollWidth": 375,
+      "vw": 375,
+      "overflow": false,
+      "offenders": [],
+      "imgCount": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "pendingImgs": 0,
+      "broken": [],
+      "sampleImg": null,
+      "namelessButtons": 0,
+      "namelessLinks": 0,
+      "fotoContohBadge": 0,
+      "h1": "Hubungi kami"
+    },
+    {
+      "vp": "375",
+      "name": "login",
+      "url": "/login",
+      "status": 200,
+      "errors": [],
+      "scrollWidth": 375,
+      "vw": 375,
+      "overflow": false,
+      "offenders": [],
+      "imgCount": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "pendingImgs": 0,
+      "broken": [],
+      "sampleImg": null,
+      "namelessButtons": 0,
+      "namelessLinks": 0,
+      "fotoContohBadge": 0,
+      "h1": "Masuk admin"
+    },
+    {
+      "vp": "375",
+      "name": "notfound",
+      "url": "/halaman-tidak-ada-xyz",
+      "status": 404,
+      "errors": [
+        "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "scrollWidth": 375,
+      "vw": 375,
+      "overflow": false,
+      "offenders": [],
+      "imgCount": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "pendingImgs": 0,
+      "broken": [],
+      "sampleImg": null,
+      "namelessButtons": 0,
+      "namelessLinks": 0,
+      "fotoContohBadge": 0,
+      "h1": "Halaman tidak ditemukan"
+    },
+    {
+      "vp": "1280",
+      "name": "home",
+      "url": "/",
+      "status": 200,
+      "errors": [],
+      "scrollWidth": 1280,
+      "vw": 1280,
+      "overflow": false,
+      "offenders": [],
+      "imgCount": 30,
+      "lazy": 30,
+      "srcset": 30,
+      "pendingImgs": 12,
+      "broken": [],
+      "sampleImg": {
+        "src": "http://localhost:3100/_next/image?url=%2Fsementara%2Fbunga-12.jpg&w=384&q=75",
+        "srcset": true,
+        "sizes": "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px"
+      },
+      "namelessButtons": 0,
+      "namelessLinks": 0,
+      "fotoContohBadge": 11,
+      "h1": "Bunga untuk setiap momen di Batam"
+    },
+    {
+      "vp": "1280",
+      "name": "shop",
+      "url": "/shop",
+      "status": 200,
+      "errors": [],
+      "scrollWidth": 1280,
+      "vw": 1280,
+      "overflow": false,
+      "offenders": [],
+      "imgCount": 12,
+      "lazy": 12,
+      "srcset": 12,
+      "pendingImgs": 0,
+      "broken": [],
+      "sampleImg": {
+        "src": "http://localhost:3100/_next/image?url=%2Fsementara%2Fbunga-12.jpg&w=384&q=75",
+        "srcset": true,
+        "sizes": "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px"
+      },
+      "namelessButtons": 0,
+      "namelessLinks": 0,
+      "fotoContohBadge": 12,
+      "h1": "Belanja bunga"
+    },
+    {
+      "vp": "1280",
+      "name": "galeri",
+      "url": "/galeri",
+      "status": 200,
+      "errors": [],
+      "scrollWidth": 1280,
+      "vw": 1280,
+      "overflow": false,
+      "offenders": [],
+      "imgCount": 12,
+      "lazy": 12,
+      "srcset": 12,
+      "pendingImgs": 0,
+      "broken": [],
+      "sampleImg": {
+        "src": "http://localhost:3100/_next/image?url=%2Fsementara%2Fbunga-12.jpg&w=384&q=75",
+        "srcset": true,
+        "sizes": "(max-width: 768px) 50vw, 25vw"
+      },
+      "namelessButtons": 0,
+      "namelessLinks": 0,
+      "fotoContohBadge": 12,
+      "h1": "Galeri karya"
+    },
+    {
+      "vp": "1280",
+      "name": "product",
+      "url": "/product/46755224-6087-4484-8bb5-a58c69af5bf9",
+      "status": 200,
+      "errors": [],
+      "scrollWidth": 1280,
+      "vw": 1280,
+      "overflow": false,
+      "offenders": [],
+      "imgCount": 2,
+      "lazy": 1,
+      "srcset": 2,
+      "pendingImgs": 0,
+      "broken": [],
+      "sampleImg": {
+        "src": "http://localhost:3100/_next/image?url=%2Fsementara%2Fbunga-06.jpg&w=640&q=75",
+        "srcset": true,
+        "sizes": "(max-width: 1024px) 100vw, 560px"
+      },
+      "namelessButtons": 0,
+      "namelessLinks": 0,
+      "fotoContohBadge": 2,
+      "h1": "Buket Bunga Segar"
+    },
+    {
+      "vp": "1280",
+      "name": "order",
+      "url": "/order",
+      "status": 200,
+      "errors": [],
+      "scrollWidth": 1280,
+      "vw": 1280,
+      "overflow": false,
+      "offenders": [],
+      "imgCount": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "pendingImgs": 0,
+      "broken": [],
+      "sampleImg": null,
+      "namelessButtons": 0,
+      "namelessLinks": 0,
+      "fotoContohBadge": 0,
+      "h1": "Pesan bunga"
+    },
+    {
+      "vp": "1280",
+      "name": "order?product",
+      "url": "/order?product=46755224-6087-4484-8bb5-a58c69af5bf9",
+      "status": 200,
+      "errors": [],
+      "scrollWidth": 1280,
+      "vw": 1280,
+      "overflow": false,
+      "offenders": [],
+      "imgCount": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "pendingImgs": 0,
+      "broken": [],
+      "sampleImg": null,
+      "namelessButtons": 0,
+      "namelessLinks": 0,
+      "fotoContohBadge": 0,
+      "h1": "Pesan bunga"
+    },
+    {
+      "vp": "1280",
+      "name": "track",
+      "url": "/track?kode=HW-5K5QW2",
+      "status": 200,
+      "errors": [],
+      "scrollWidth": 1280,
+      "vw": 1280,
+      "overflow": false,
+      "offenders": [],
+      "imgCount": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "pendingImgs": 0,
+      "broken": [],
+      "sampleImg": null,
+      "namelessButtons": 0,
+      "namelessLinks": 0,
+      "fotoContohBadge": 0,
+      "h1": "Cek status pesanan"
+    },
+    {
+      "vp": "1280",
+      "name": "about",
+      "url": "/about",
+      "status": 200,
+      "errors": [],
+      "scrollWidth": 1280,
+      "vw": 1280,
+      "overflow": false,
+      "offenders": [],
+      "imgCount": 1,
+      "lazy": 1,
+      "srcset": 1,
+      "pendingImgs": 0,
+      "broken": [],
+      "sampleImg": {
+        "src": "http://localhost:3100/_next/image?url=%2Fsementara%2Fbunga-02.jpg&w=640&q=75",
+        "srcset": true,
+        "sizes": "(max-width: 1024px) 100vw, 560px"
+      },
+      "namelessButtons": 0,
+      "namelessLinks": 0,
+      "fotoContohBadge": 1,
+      "h1": "HWest Florist"
+    },
+    {
+      "vp": "1280",
+      "name": "contact",
+      "url": "/contact",
+      "status": 200,
+      "errors": [],
+      "scrollWidth": 1280,
+      "vw": 1280,
+      "overflow": false,
+      "offenders": [],
+      "imgCount": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "pendingImgs": 0,
+      "broken": [],
+      "sampleImg": null,
+      "namelessButtons": 0,
+      "namelessLinks": 0,
+      "fotoContohBadge": 0,
+      "h1": "Hubungi kami"
+    },
+    {
+      "vp": "1280",
+      "name": "login",
+      "url": "/login",
+      "status": 200,
+      "errors": [],
+      "scrollWidth": 1280,
+      "vw": 1280,
+      "overflow": false,
+      "offenders": [],
+      "imgCount": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "pendingImgs": 0,
+      "broken": [],
+      "sampleImg": null,
+      "namelessButtons": 0,
+      "namelessLinks": 0,
+      "fotoContohBadge": 0,
+      "h1": "Masuk admin"
+    },
+    {
+      "vp": "1280",
+      "name": "notfound",
+      "url": "/halaman-tidak-ada-xyz",
+      "status": 404,
+      "errors": [
+        "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "scrollWidth": 1280,
+      "vw": 1280,
+      "overflow": false,
+      "offenders": [],
+      "imgCount": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "pendingImgs": 0,
+      "broken": [],
+      "sampleImg": null,
+      "namelessButtons": 0,
+      "namelessLinks": 0,
+      "fotoContohBadge": 0,
+      "h1": "Halaman tidak ditemukan"
+    }
+  ],
+  "home375": {
+    "375": {
+      "vh": 812,
+      "katalog": {
+        "text": "Lihat Katalog",
+        "top": 331,
+        "bottom": 379,
+        "terlihatTanpaScroll": true
+      },
+      "wa": {
+        "text": "Pesan via WhatsApp",
+        "top": 391,
+        "bottom": 439,
+        "terlihatTanpaScroll": true
+      },
+      "nav": {
+        "display": "block",
+        "rect": {
+          "h": 57,
+          "bottom": 812
+        },
+        "targets": [
+          {
+            "label": "Beranda",
+            "w": 94,
+            "h": 56
+          },
+          {
+            "label": "Belanja",
+            "w": 94,
+            "h": 56
+          },
+          {
+            "label": "Galeri",
+            "w": 94,
+            "h": 56
+          },
+          {
+            "label": "Lacak",
+            "w": 94,
+            "h": 56
+          }
+        ]
+      },
+      "waLinks": [
+        {
+          "text": "Pesan via WhatsApp",
+          "pos": "static",
+          "w": 343,
+          "h": 48,
+          "href": "https://wa.me/6282169512800?text"
+        },
+        {
+          "text": "Tanya dulu",
+          "pos": "static",
+          "w": 124,
+          "h": 44,
+          "href": "https://wa.me/6282169512800?text"
+        },
+        {
+          "text": "+62 821-6951-2800",
+          "pos": "static",
+          "w": 173,
+          "h": 36,
+          "href": "https://wa.me/6282169512800"
+        },
+        {
+          "text": "Chat WhatsApp HWest Florist",
+          "pos": "fixed",
+          "w": 52,
+          "h": 52,
+          "href": "https://wa.me/6282169512800?text"
+        }
+      ]
+    },
+    "1280": {
+      "vh": 800,
+      "katalog": {
+        "text": "Lihat Katalog",
+        "top": 431,
+        "bottom": 479,
+        "terlihatTanpaScroll": true
+      },
+      "wa": {
+        "text": "Pesan via WhatsApp",
+        "top": 431,
+        "bottom": 479,
+        "terlihatTanpaScroll": true
+      },
+      "nav": {
+        "display": "none",
+        "rect": {
+          "h": 0,
+          "bottom": 0
+        },
+        "targets": [
+          {
+            "label": "Beranda",
+            "w": 0,
+            "h": 0
+          },
+          {
+            "label": "Belanja",
+            "w": 0,
+            "h": 0
+          },
+          {
+            "label": "Galeri",
+            "w": 0,
+            "h": 0
+          },
+          {
+            "label": "Lacak",
+            "w": 0,
+            "h": 0
+          }
+        ]
+      },
+      "waLinks": [
+        {
+          "text": "Pesan via WhatsApp",
+          "pos": "static",
+          "w": 233,
+          "h": 48,
+          "href": "https://wa.me/6282169512800?text"
+        },
+        {
+          "text": "Tanya dulu",
+          "pos": "static",
+          "w": 124,
+          "h": 44,
+          "href": "https://wa.me/6282169512800?text"
+        },
+        {
+          "text": "+62 821-6951-2800",
+          "pos": "static",
+          "w": 173,
+          "h": 36,
+          "href": "https://wa.me/6282169512800"
+        },
+        {
+          "text": "Chat WhatsApp HWest Florist",
+          "pos": "fixed",
+          "w": 52,
+          "h": 52,
+          "href": "https://wa.me/6282169512800?text"
+        }
+      ]
+    }
+  },
+  "motion": {
+    "heroZoom": {
+      "animationName": "slow-zoom",
+      "duration": "18s",
+      "iteration": "infinite"
+    },
+    "marquee": {
+      "animationName": "marquee",
+      "duration": "38s",
+      "playState": "running",
+      "children": 22
+    },
+    "revealBefore": 18,
+    "revealAfter": {
+      "belumTampilDiViewport": 0
+    },
+    "scrollProgress": {
+      "awal": "1.39061%",
+      "setengah": "62.3609%",
+      "akhir": "100%"
+    },
+    "backToTopAtBottom": {
+      "opacity": "1",
+      "pointerEvents": "auto",
+      "visible": true
+    },
+    "backToTopAtTop": {
+      "opacity": "0",
+      "pointerEvents": "none",
+      "visible": false
+    },
+    "tilt": {
+      "before": "matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, -0.00111111, 0, 0, 0, 1)",
+      "after": "matrix3d(0.995223, 0.0095641, -0.0971584, 0.000107954, 0, 0.99519, 0.0979647, -0.00010885, 0.097628, -0.0974968, 0.990436, -0.00110048, 0, 0, 0, 1)",
+      "berubah": true
+    },
+    "marqueeHover": "running",
+    "pageTransitionMinOpacity": {
+      "url": "/galeri",
+      "minOpacity": 0,
+      "nav": 1
+    }
+  },
+  "reducedMotion": {
+    "heroAnimation": "none",
+    "marqueeAnimation": "none",
+    "elemenOpacityNol": 0
+  },
+  "shopFilter": {
+    "sebelum": 12,
+    "chip": "Buket Snack",
+    "sesudah": 1,
+    "url": "http://localhost:3100/shop"
+  },
+  "internalLinks": {
+    "internal": [
+      {
+        "href": "/",
+        "status": 200
+      },
+      {
+        "href": "/shop",
+        "status": 200
+      },
+      {
+        "href": "/galeri",
+        "status": 200
+      },
+      {
+        "href": "/track",
+        "status": 200
+      },
+      {
+        "href": "/about",
+        "status": 200
+      },
+      {
+        "href": "/contact",
+        "status": 200
+      },
+      {
+        "href": "/order",
+        "status": 200
+      },
+      {
+        "href": "/shop?kategori=BOARD_FLOWER",
+        "status": 200
+      },
+      {
+        "href": "/shop?kategori=BOARD_RUSTIC",
+        "status": 200
+      },
+      {
+        "href": "/shop?kategori=BOARD_ACRYLIC",
+        "status": 200
+      },
+      {
+        "href": "/shop?kategori=BOUQUET",
+        "status": 200
+      },
+      {
+        "href": "/shop?kategori=BOUQUET_MONEY",
+        "status": 200
+      },
+      {
+        "href": "/shop?kategori=BOUQUET_SNACK",
+        "status": 200
+      },
+      {
+        "href": "/shop?kategori=TABLE_FLOWER",
+        "status": 200
+      },
+      {
+        "href": "/shop?kategori=STANDING_FLOWER",
+        "status": 200
+      },
+      {
+        "href": "/shop?kategori=DECORATION",
+        "status": 200
+      },
+      {
+        "href": "/product/f0f76cb5-2645-4203-82c0-b99c839a2797",
+        "status": 200
+      },
+      {
+        "href": "/product/9744309a-0f21-4431-b444-3decfb001189",
+        "status": 200
+      },
+      {
+        "href": "/product/4dd966c9-b2dd-4e9e-a956-3f10349948b7",
+        "status": 200
+      },
+      {
+        "href": "/product/a016f965-d3d0-42a7-bdb5-c89e8bec1a1e",
+        "status": 200
+      },
+      {
+        "href": "/product/83753761-aaf0-41c8-b127-045dd1acb09d",
+        "status": 200
+      },
+      {
+        "href": "/product/943257e4-c664-477f-b0c7-ddd4cba18458",
+        "status": 200
+      },
+      {
+        "href": "/product/46755224-6087-4484-8bb5-a58c69af5bf9",
+        "status": 200
+      },
+      {
+        "href": "/product/191d0216-3ff6-4c6f-912b-f79b406194e6",
+        "status": 200
+      },
+      {
+        "href": "/order?kategori=CUSTOM",
+        "status": 200
+      },
+      {
+        "href": "/product/79404acd-c379-4c92-9bdf-e0ec4cd1bcb4",
+        "status": 200
+      },
+      {
+        "href": "/product/5fdd5022-8545-46ef-a29c-a58f11159cae",
+        "status": 200
+      },
+      {
+        "href": "/product/25d1e11f-33b9-4b08-8565-571536afb6c1",
+        "status": 200
+      },
+      {
+        "href": "/product/4f8febb1-a933-4bb2-b95f-fd95a537c6cd",
+        "status": 200
+      },
+      {
+        "href": "/order?produk=46755224-6087-4484-8bb5-a58c69af5bf9",
+        "status": 200
+      }
+    ],
+    "external": [
+      "https://wa.me/6282169512800?text=Halo%20HWest%20Florist%2C%20saya%20mau%20tanya%20tentang%",
+      "https://wa.me/6282169512800?text=Halo%20HWest%20Florist%2C%20saya%20mau%20pesan%20bunga%20",
+      "https://www.google.com/maps/search/?api=1&query=HWest+Florist+Sagulung+Batam",
+      "https://wa.me/6282169512800",
+      "https://www.instagram.com/hwest_florist/",
+      "https://www.tiktok.com/@hwest_florist",
+      "https://wa.me/6282169512800?text=Halo%20HWest%20Florist%2C%20saya%20mau%20tanya%20tentang%",
+      "https://wa.me/6282169512800?text=Halo%20HWest%20Florist%2C%20saya%20mau%20bertanya."
+    ],
+    "tel": []
+  },
+  "admin": [
+    {
+      "vp": "375",
+      "name": "dashboard",
+      "url": "/admin/dashboard",
+      "status": 200,
+      "errors": [],
+      "scrollWidth": 375,
+      "vw": 375,
+      "overflow": false,
+      "offenders": [],
+      "imgCount": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "pendingImgs": 0,
+      "broken": [],
+      "sampleImg": null,
+      "namelessButtons": 0,
+      "namelessLinks": 0,
+      "fotoContohBadge": 0,
+      "h1": "Ringkasan pesanan"
+    },
+    {
+      "vp": "375",
+      "name": "orders",
+      "url": "/admin/orders",
+      "status": 200,
+      "errors": [],
+      "scrollWidth": 375,
+      "vw": 375,
+      "overflow": false,
+      "offenders": [],
+      "imgCount": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "pendingImgs": 0,
+      "broken": [],
+      "sampleImg": null,
+      "namelessButtons": 0,
+      "namelessLinks": 0,
+      "fotoContohBadge": 0,
+      "h1": "Papan pesanan"
+    },
+    {
+      "vp": "375",
+      "name": "products",
+      "url": "/admin/products",
+      "status": 200,
+      "errors": [],
+      "scrollWidth": 375,
+      "vw": 375,
+      "overflow": false,
+      "offenders": [],
+      "imgCount": 12,
+      "lazy": 12,
+      "srcset": 12,
+      "pendingImgs": 0,
+      "broken": [],
+      "sampleImg": {
+        "src": "http://localhost:3100/_next/image?url=%2Fsementara%2Fbunga-12.jpg&w=64&q=75",
+        "srcset": true,
+        "sizes": "64px"
+      },
+      "namelessButtons": 0,
+      "namelessLinks": 0,
+      "fotoContohBadge": 12,
+      "h1": "Kelola produk"
+    },
+    {
+      "vp": "375",
+      "name": "product-new",
+      "url": "/admin/products/new",
+      "status": 200,
+      "errors": [],
+      "scrollWidth": 375,
+      "vw": 375,
+      "overflow": false,
+      "offenders": [],
+      "imgCount": 1,
+      "lazy": 0,
+      "srcset": 0,
+      "pendingImgs": 0,
+      "broken": [],
+      "sampleImg": {
+        "src": "http://localhost:3100/sementara/bunga-01.jpg",
+        "srcset": false,
+        "sizes": ""
+      },
+      "namelessButtons": 0,
+      "namelessLinks": 0,
+      "fotoContohBadge": 0,
+      "h1": "Tambah produk"
+    },
+    {
+      "vp": "375",
+      "name": "product-edit",
+      "url": "/admin/products/46755224-6087-4484-8bb5-a58c69af5bf9",
+      "status": 200,
+      "errors": [],
+      "scrollWidth": 375,
+      "vw": 375,
+      "overflow": false,
+      "offenders": [],
+      "imgCount": 1,
+      "lazy": 0,
+      "srcset": 0,
+      "pendingImgs": 0,
+      "broken": [],
+      "sampleImg": {
+        "src": "http://localhost:3100/sementara/bunga-06.jpg",
+        "srcset": false,
+        "sizes": ""
+      },
+      "namelessButtons": 0,
+      "namelessLinks": 0,
+      "fotoContohBadge": 0,
+      "h1": "Ubah produk"
+    },
+    {
+      "vp": "375",
+      "name": "settings",
+      "url": "/admin/settings",
+      "status": 200,
+      "errors": [],
+      "scrollWidth": 375,
+      "vw": 375,
+      "overflow": false,
+      "offenders": [],
+      "imgCount": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "pendingImgs": 0,
+      "broken": [],
+      "sampleImg": null,
+      "namelessButtons": 0,
+      "namelessLinks": 0,
+      "fotoContohBadge": 0,
+      "h1": "Pengaturan toko"
+    },
+    {
+      "vp": "1280",
+      "name": "dashboard",
+      "url": "/admin/dashboard",
+      "status": 200,
+      "errors": [],
+      "scrollWidth": 1280,
+      "vw": 1280,
+      "overflow": false,
+      "offenders": [],
+      "imgCount": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "pendingImgs": 0,
+      "broken": [],
+      "sampleImg": null,
+      "namelessButtons": 0,
+      "namelessLinks": 0,
+      "fotoContohBadge": 0,
+      "h1": "Ringkasan pesanan"
+    },
+    {
+      "vp": "1280",
+      "name": "orders",
+      "url": "/admin/orders",
+      "status": 200,
+      "errors": [],
+      "scrollWidth": 1280,
+      "vw": 1280,
+      "overflow": false,
+      "offenders": [],
+      "imgCount": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "pendingImgs": 0,
+      "broken": [],
+      "sampleImg": null,
+      "namelessButtons": 0,
+      "namelessLinks": 0,
+      "fotoContohBadge": 0,
+      "h1": "Papan pesanan"
+    },
+    {
+      "vp": "1280",
+      "name": "products",
+      "url": "/admin/products",
+      "status": 200,
+      "errors": [],
+      "scrollWidth": 1280,
+      "vw": 1280,
+      "overflow": false,
+      "offenders": [],
+      "imgCount": 12,
+      "lazy": 12,
+      "srcset": 12,
+      "pendingImgs": 0,
+      "broken": [],
+      "sampleImg": {
+        "src": "http://localhost:3100/_next/image?url=%2Fsementara%2Fbunga-12.jpg&w=64&q=75",
+        "srcset": true,
+        "sizes": "64px"
+      },
+      "namelessButtons": 0,
+      "namelessLinks": 0,
+      "fotoContohBadge": 12,
+      "h1": "Kelola produk"
+    },
+    {
+      "vp": "1280",
+      "name": "product-new",
+      "url": "/admin/products/new",
+      "status": 200,
+      "errors": [],
+      "scrollWidth": 1280,
+      "vw": 1280,
+      "overflow": false,
+      "offenders": [],
+      "imgCount": 1,
+      "lazy": 0,
+      "srcset": 0,
+      "pendingImgs": 0,
+      "broken": [],
+      "sampleImg": {
+        "src": "http://localhost:3100/sementara/bunga-01.jpg",
+        "srcset": false,
+        "sizes": ""
+      },
+      "namelessButtons": 0,
+      "namelessLinks": 0,
+      "fotoContohBadge": 0,
+      "h1": "Tambah produk"
+    },
+    {
+      "vp": "1280",
+      "name": "product-edit",
+      "url": "/admin/products/46755224-6087-4484-8bb5-a58c69af5bf9",
+      "status": 200,
+      "errors": [],
+      "scrollWidth": 1280,
+      "vw": 1280,
+      "overflow": false,
+      "offenders": [],
+      "imgCount": 1,
+      "lazy": 0,
+      "srcset": 0,
+      "pendingImgs": 0,
+      "broken": [],
+      "sampleImg": {
+        "src": "http://localhost:3100/sementara/bunga-06.jpg",
+        "srcset": false,
+        "sizes": ""
+      },
+      "namelessButtons": 0,
+      "namelessLinks": 0,
+      "fotoContohBadge": 0,
+      "h1": "Ubah produk"
+    },
+    {
+      "vp": "1280",
+      "name": "settings",
+      "url": "/admin/settings",
+      "status": 200,
+      "errors": [],
+      "scrollWidth": 1280,
+      "vw": 1280,
+      "overflow": false,
+      "offenders": [],
+      "imgCount": 0,
+      "lazy": 0,
+      "srcset": 0,
+      "pendingImgs": 0,
+      "broken": [],
+      "sampleImg": null,
+      "namelessButtons": 0,
+      "namelessLinks": 0,
+      "fotoContohBadge": 0,
+      "h1": "Pengaturan toko"
+    }
+  ]
+}

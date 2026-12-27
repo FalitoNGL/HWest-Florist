@@ -1,0 +1,83 @@
+{
+  "guardAdmin": {
+    "url": "http://localhost:3100/login"
+  },
+  "guardSettings": {
+    "url": "http://localhost:3100/login"
+  },
+  "loginSalah": {
+    "url": "http://localhost:3100/login",
+    "pesan": "Password admin\n\nPassword salah.\n\nMasuk\n\nHalaman ini khusus pengelola toko."
+  },
+  "loginBenar": {
+    "url": "http://localhost:3100/admin/dashboard"
+  },
+  "orderForm": {
+    "produkTerpilih": "46755224-6087-4484-8bb5-a58c69af5bf9"
+  },
+  "orderUI": {
+    "kode": "HW-AJJTSG",
+    "sukses": true,
+    "waHref": "https://wa.me/6282169512800?text=Halo%20HWest%20Florist%2C%20saya%20mau%20pesan%20lewat%20website.%0A%0AKode%20pesanan%3A%20HW-AJJTSG%0AProduk%3A%20Buket%20Bunga%20Segar%0AKategori%3A%20Buket%20Bunga%0AEstimasi%20harga%3A%20Rp%20250.000%0AJadwal%20kirim%3A%20Kamis%2C%2031%20Desember%202026%20pukul%2014.30%20WIB%0AIsi%20kartu%20ucapan%3A%20Selamat%20dari%20uji%20browser%0ACatatan%3A%20Pesanan%20uji%20alur%20browser%0A%0AData%20penerima%3A%0ANama%3A%20Andi%20Uji%20UI%0AWhatsApp%3A%20081233334444%0AAlamat%3A%20Jl.%20Uji%20Browser%20No.%209%2C%20Sagulung%2C%20Batam%0A%0APemesan%3A%20Rina%20Uji%20UI%20(081211112222)",
+    "popups": [
+      "https://api.whatsapp.com/send/?phone=6282169512800&text=Halo+HWest+Florist%2C+saya+mau+pesan+lewat+website.%0A%0AKode+pesanan%3A+HW-AJJTSG%0AProduk%3A+Buket+Bunga+Segar%0AKategori%3A+Buket+Bunga%0AEstimasi+harga%3A+Rp+250.000%0AJadwal+kirim%3A+Kamis%2C+31+Desember+2026+pukul+14.30+WIB%0AIsi+kartu+ucapan%3A+Selamat+dari+uji+browser%0ACatatan%3A+Pesanan+uji+alur+browser%0A%0AData+penerima%3A%0ANama%3A+Andi+Uji+UI%0AWhatsApp%3A+081233334444%0AAlamat%3A+Jl.+Uji+Browser+No.+9%2C+Sagulung%2C+Batam%0A%0APemesan%3A+Rina+Uji+UI+%28081211112222%29&type=phone_number&app_absent=0"
+    ],
+    "errorTeks": null,
+    "trackHref": "/track"
+  },
+  "trackPublik": {
+    "kode": "HW-AJJTSG",
+    "adaKode": true,
+    "adaStatus": true,
+    "adaProduk": true,
+    "bocor": [],
+    "cuplikan": "HWest Florist\nBelanja\nGaleri\nLacak Pesanan\nTentang\nKontak\nPesan Sekarang\n\nLACAK PESANAN\n\nCek status pesanan\n\nMasukkan kode pesanan untuk melihat status, jadwal kirim, item, dan foto bukti pengiriman.\n\nKode pesanan\nLacak\n\nKode pesanan diberikan setelah form pem"
+  },
+  "trackTidakAda": {
+    "teks": "tidak ditemukan. Periksa kembali kode pesanan."
+  },
+  "adminBoard": {
+    "kartuDitemukan": true
+  },
+  "adminStatus": {
+    "badge": "Diproses"
+  },
+  "adminHarga": {
+    "total": "Rp 300.000",
+    "teks": "Total harga akhir: Rp 300.000\n"
+  },
+  "adminBukti": {
+    "badge": "Selesai",
+    "toast": "Bukti kirim tersimpan, pesanan ditandai selesai"
+  },
+  "trackSelesai": {
+    "teks": "HWest Florist | Belanja | Galeri | Lacak Pesanan | Tentang | Kontak | Pesan Sekarang | LACAK PESANAN | Cek status pesanan | Masukkan kode pesanan untuk melihat status, jadwal kirim, item, dan foto bukti pengiriman. | Kode pesanan | Lacak | Kode pesanan diberikan setelah form pemesanan dikirim dan tercantum di pesan WhatsApp Anda. | Kode pesanan | HW-AJJTSG | Selesai | Jadwal kirim: Kamis, 31 Desember 2026 pukul 14.30 WI",
+    "adaSelesai": true,
+    "adaFotoBukti": true,
+    "srcBukti": "/_next/image?url=https%3A%2F%2Fplacehold.co%2F600x400.jpg&w=3840&q=75"
+  },
+  "csv": {
+    "namaFile": "pesanan-hwest-2026-12-27.csv",
+    "baris": 3,
+    "adaKode": true,
+    "header": "﻿\"Kode\",\"Tanggal\",\"Status\",\"Pemesan\",\"Penerima\",\"Alamat\",\"Jadwal Kirim\",\"Item\",\"Total\""
+  },
+  "invoice": {
+    "adaKode": true,
+    "adaTotal300rb": false,
+    "tombolCetakPanggilPrint": true
+  },
+  "settings": {
+    "toast": "Pengaturan disimpan"
+  },
+  "passwordSalah": {
+    "pesan": "Password saat ini salah.",
+    "masihLogin": true
+  },
+  "produk": {
+    "nama": "Produk Uji Review 886842",
+    "dibuat": false,
+    "tampilDiShop": false
+  },
+  "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('tr, li, div').filter({ hasText: 'Produk Uji Review 886842' }).filter({ has: locator('a:has-text(\"Ubah\")') }).last().locator('a:has-text(\"Ubah\")').first()\u001b[22m\n\n    at C:\\Users\\lenovo\\AppData\\Local\\hermes\\cache\\scratch\\hwest-review\\flows.mjs:232:53"
+}
