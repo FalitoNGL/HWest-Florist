@@ -70,10 +70,10 @@ export default async function GaleriPage() {
                                             <p className="text-sm font-semibold leading-snug text-white">
                                                 {product.name}
                                             </p>
-                                            <p className="mt-0.5 text-xs text-white/80">
+                                            <p className="mt-0.5 text-sm text-white/80">
                                                 {PRODUCT_TYPE_LABELS[product.type] ?? product.type}
                                             </p>
-                                            <span className="mt-2 inline-flex items-center gap-1 rounded-chip bg-white px-3 py-1.5 text-xs font-bold text-ink">
+                                            <span className="mt-2 inline-flex items-center gap-1 rounded-chip bg-white px-3 py-1.5 text-sm font-bold text-ink">
                                                 Pesan yang seperti ini <ArrowRight className="size-3.5" />
                                             </span>
                                         </div>

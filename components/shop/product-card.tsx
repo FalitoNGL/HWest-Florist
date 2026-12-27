@@ -55,14 +55,14 @@ export function ProductCard({ product, index = 0 }: { product: PublicProduct; in
                         <span className="sample-badge absolute left-2.5 top-2.5">Foto contoh</span>
                     )}
                     {!product.isAvailable && (
-                        <span className="absolute inset-x-0 bottom-0 bg-black/70 px-3 py-1.5 text-center text-xs font-semibold text-white">
+                        <span className="absolute inset-x-0 bottom-0 bg-black/70 px-3 py-1.5 text-center text-sm font-semibold text-white">
                             Sedang tidak tersedia
                         </span>
                     )}
                 </div>
 
                 <div className="flex flex-1 flex-col gap-1 p-3.5">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-subtle">
+                    <p className="text-sm font-semibold uppercase tracking-wide text-subtle">
                         {PRODUCT_TYPE_LABELS[product.type] ?? product.type}
                     </p>
                     <h3 className="line-clamp-2 text-base font-semibold leading-snug text-ink">{product.name}</h3>

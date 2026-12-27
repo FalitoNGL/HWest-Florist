@@ -39,7 +39,7 @@ export function SiteFooter({ settings }: { settings: StoreSettings }) {
                             <li key={item.href}>
                                 <Link
                                     href={item.href}
-                                    className="inline-flex min-h-[36px] items-center text-subtle transition-colors hover:text-ink"
+                                    className="inline-flex min-h-[44px] items-center text-subtle transition-colors hover:text-ink"
                                 >
                                     {item.label}
                                 </Link>
@@ -64,7 +64,7 @@ export function SiteFooter({ settings }: { settings: StoreSettings }) {
                                 href={`https://wa.me/${wa}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex min-h-[36px] items-center gap-2.5 text-ink hover:text-brand"
+                                className="inline-flex min-h-[44px] items-center gap-2.5 text-ink hover:text-brand"
                             >
                                 <MessageCircle className="size-5 shrink-0 text-brand" />
                                 {waDisplay}
@@ -82,7 +82,7 @@ export function SiteFooter({ settings }: { settings: StoreSettings }) {
                                     href={settings.INSTAGRAM_URL}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex min-h-[36px] items-center gap-2.5 text-subtle transition-colors hover:text-ink"
+                                    className="inline-flex min-h-[44px] items-center gap-2.5 text-subtle transition-colors hover:text-ink"
                                 >
                                     <Instagram className="size-5 text-brand" />
                                     Instagram
@@ -95,7 +95,7 @@ export function SiteFooter({ settings }: { settings: StoreSettings }) {
                                     href={settings.TIKTOK_URL}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex min-h-[36px] items-center gap-2.5 text-subtle transition-colors hover:text-ink"
+                                    className="inline-flex min-h-[44px] items-center gap-2.5 text-subtle transition-colors hover:text-ink"
                                 >
                                     <Phone className="size-5 text-brand" />
                                     TikTok
@@ -108,7 +108,7 @@ export function SiteFooter({ settings }: { settings: StoreSettings }) {
                                     href={settings.FACEBOOK_URL}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex min-h-[36px] items-center gap-2.5 text-subtle transition-colors hover:text-ink"
+                                    className="inline-flex min-h-[44px] items-center gap-2.5 text-subtle transition-colors hover:text-ink"
                                 >
                                     <Phone className="size-5 text-brand" />
                                     Facebook
@@ -127,7 +127,7 @@ export function SiteFooter({ settings }: { settings: StoreSettings }) {
                     <p>
                         © {year} {settings.STORE_NAME}. {settings.STORE_ADDRESS}
                     </p>
-                    <Link href="/track" className="hover:text-ink">
+                    <Link href="/track" className="inline-flex min-h-[44px] items-center hover:text-ink">
                         Punya kode pesanan? Lacak di sini.
                     </Link>
                 </div>

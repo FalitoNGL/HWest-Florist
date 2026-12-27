@@ -59,6 +59,8 @@ export function OrderForm({
     const showTextFields = isBoard || isStanding;
     const showCardFields = isBouquet;
     const showCustomFields = effectiveType === "CUSTOM" || effectiveType === "DECORATION";
+    // Nomor bagian tidak boleh loncat: bagian 3 hanya muncul bila ada isinya.
+    const showBagianUcapan = showTextFields || showCardFields || showCustomFields;
 
     const errors = state && !state.success ? state.fieldErrors ?? {} : {};
 
@@ -224,8 +226,8 @@ export function OrderForm({
                     <p className="field-hint">Jam toko 08.00–22.00 WIB. Jadwal di luar jam toko akan dikonfirmasi admin.</p>
                 </fieldset>
 
-                {/* 3. Ucapan / permintaan khusus */}
-                {(showTextFields || showCardFields || showCustomFields) && (
+                {/* 3. Ucapan / permintaan khusus (hanya untuk jenis produk tertentu) */}
+                {showBagianUcapan && (
                     <fieldset className="surface-card p-5 md:p-6">
                         <legend className="sr-only">Ucapan dan permintaan khusus</legend>
                         <h2 className="text-xl font-bold">3. Ucapan & permintaan</h2>
@@ -312,10 +314,10 @@ export function OrderForm({
                     </fieldset>
                 )}
 
-                {/* 4. Data pemesan & penerima */}
+                {/* Data pemesan & penerima (nomor menyesuaikan: 3 bila bagian ucapan tidak tampil) */}
                 <fieldset className="surface-card p-5 md:p-6">
                     <legend className="sr-only">Data pemesan dan penerima</legend>
-                    <h2 className="text-xl font-bold">4. Data pemesan & penerima</h2>
+                    <h2 className="text-xl font-bold">{showBagianUcapan ? 4 : 3}. Data pemesan & penerima</h2>
 
                     <div className="mt-4 grid gap-4 sm:grid-cols-2">
                         <div>

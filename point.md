@@ -103,6 +103,12 @@ Selesai (perbaikan review #6 — keterbacaan hero, 27 Des 2026):
 - `components/home/home-hero.tsx`: overlay vertikal diperkuat (`from-black/80 via-black/65 to-black/80`) dan ditambah overlay horizontal (`from-black/55 via-black/30 to-transparent`) agar area teks di kiri cukup gelap; paragraf jadi `text-white`, label lokasi `text-white/95`; `animate-slow-zoom` dan `text-shadow-hero` tetap.
 - Uji terukur (Playwright, foto latar + gradien dikomposit per piksel lalu kontras dihitung terhadap warna teks): min kontras h1 10,04:1 (375) / 11,78:1 (1280); label 8,1 / 10,65; paragraf 11,82 / 15,13 — semua di atas ambang 3:1 (judul besar) dan 4,5:1 (teks). Animasi `slow-zoom` terdeteksi aktif.
 
+Selesai (perbaikan review #7 — nomor bagian, label 12px, footer 44px, 27 Des 2026):
+- `components/order/order-form.tsx`: h2 bagian 4 selalu "4. Data pemesan & penerima"; bagian 3 "3. Ucapan & permintaan" hanya digambar bila ada isinya (`showBagianUcapan`), jadi tidak ada lagi loncat 2 → 4.
+- `text-xs` 12px dihapus dari tampilan publik: label produk & badge "Foto contoh" (12→14px) di `product-card.tsx`, badge ukuran status, galeri, tombol bottom nav, `text-xs` di `ui/badge.tsx`, `.sample-badge` di `globals.css`; hasil ukur: 0 elemen teks <14px di beranda (375 & 1280).
+- Footer: 5 tautan sosial/cabang & tautan "Punya kode pesanan? Lacak…" dari `min-h-[36px]` → `min-h-[44px]`; diukur 44px pada 375 & 1280 (hanya konten non-tautan berukuran 20px).
+- Uji: `/order` kondisi awal tanpa produk terpilih (tanpa bagian ucapan) → 1, 2, 3 Data pemesan; produk meja/buket (dengan bagian ucapan) → 1, 2, 3, 4; `/shop` label 14px; `tsc`/`lint` bersih. Produk uji sementara di DB dev sudah dihapus lagi.
+
 ## Verifikasi
 - `npx tsc --noEmit`: lolos (exit 0), 27 Des 2026.
 - `npm run lint`: lolos tanpa error (27 Des 2026, setelah perbaikan `set-state-in-effect` di track-client, unused eslint-disable, dan error `require()` di tailwind.config.ts).
