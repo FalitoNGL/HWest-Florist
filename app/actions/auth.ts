@@ -67,5 +67,7 @@ export async function changePasswordAdmin(
 
     const result = await changeAdminPassword(currentPassword, newPassword);
     if (!result.ok) return { error: result.error };
+    // Password berubah → token lama gugur; admin yang mengganti mendapat sesi baru.
+    await startAdminSession();
     return { success: true };
 }

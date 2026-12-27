@@ -42,38 +42,51 @@ async function sign(data: string): Promise<string> {
     return bytesToB64Url(new Uint8Array(signature));
 }
 
-export async function createSessionToken(): Promise<string> {
+export type SessionPayload = { sub: "admin"; iat: number; exp: number; pv: string };
+
+/**
+ * @param pv versi password admin saat token dibuat (lihat `getPasswordVersion`).
+ *           Token dengan `pv` lama ditolak di server setelah password diganti.
+ */
+export async function createSessionToken(pv: string): Promise<string> {
     const now = Math.floor(Date.now() / 1000);
     const payload = bytesToB64Url(
-        encoder.encode(JSON.stringify({ sub: "admin", iat: now, exp: now + SESSION_TTL_SECONDS }))
+        encoder.encode(JSON.stringify({ sub: "admin", iat: now, exp: now + SESSION_TTL_SECONDS, pv }))
     );
     const signature = await sign(payload);
     return `${payload}.${signature}`;
 }
 
+/** Cek tanda tangan + masa berlaku saja (tanpa database), untuk proxy/edge. */
 export async function verifySessionToken(token: string | undefined | null): Promise<boolean> {
-    if (!token) return false;
+    return (await readSessionPayload(token)) !== null;
+}
+
+/**
+ * Baca payload token setelah tanda tangan dan masa berlaku terverifikasi.
+ * Mengembalikan null bila token tidak sah, kedaluwarsa, atau tanpa `pv`.
+ */
+export async function readSessionPayload(token: string | undefined | null): Promise<SessionPayload | null> {
+    if (!token) return null;
     const parts = token.split(".");
-    if (parts.length !== 2) return false;
+    if (parts.length !== 2) return null;
     const [payload, signature] = parts;
-    if (!payload || !signature) return false;
+    if (!payload || !signature) return null;
 
     try {
         const expected = await sign(payload);
-        if (expected.length !== signature.length) return false;
+        if (expected.length !== signature.length) return null;
         let diff = 0;
         for (let i = 0; i < expected.length; i++) {
             diff |= expected.charCodeAt(i) ^ signature.charCodeAt(i);
         }
-        if (diff !== 0) return false;
+        if (diff !== 0) return null;
 
-        const data = JSON.parse(decoder.decode(b64UrlToBytes(payload))) as {
-            sub?: string;
-            exp?: number;
-        };
-        if (data.sub !== "admin" || typeof data.exp !== "number") return false;
-        return data.exp > Math.floor(Date.now() / 1000);
+        const data = JSON.parse(decoder.decode(b64UrlToBytes(payload))) as Partial<SessionPayload>;
+        if (data.sub !== "admin" || typeof data.exp !== "number" || typeof data.pv !== "string") return null;
+        if (!(data.exp > Math.floor(Date.now() / 1000))) return null;
+        return data as SessionPayload;
     } catch {
-        return false;
+        return null;
     }
 }

@@ -12,6 +12,7 @@ vi.mock("next/headers", () => ({
 
 import { prisma } from "@/lib/prisma";
 import { createSessionToken } from "@/lib/session-token";
+import { getPasswordVersion } from "@/lib/auth";
 import { GET } from "@/app/api/admin/pending-count/route";
 
 const createdIds: string[] = [];
@@ -61,7 +62,7 @@ describe("GET /api/admin/pending-count", () => {
     });
 
     it("menghitung semua pesanan kecuali COMPLETED dan CANCELLED", async () => {
-        state.cookieValue = await createSessionToken();
+        state.cookieValue = await createSessionToken(await getPasswordVersion());
 
         const awal = await GET();
         expect(awal.status).toBe(200);

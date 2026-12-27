@@ -16,17 +16,18 @@ vi.mock("next/cache", () => ({
 }));
 
 import { createSessionToken, verifySessionToken } from "@/lib/session-token";
+import { getPasswordVersion } from "@/lib/auth";
 import { isAdmin, requireAdmin, UnauthorizedError } from "@/lib/session";
 import { saveProduct, deleteProduct, updateOrderStatus, saveSettingsAction } from "@/app/actions/admin";
 
 describe("token sesi admin", () => {
     it("menerima token yang dibuat server", async () => {
-        const token = await createSessionToken();
+        const token = await createSessionToken(await getPasswordVersion());
         await expect(verifySessionToken(token)).resolves.toBe(true);
     });
 
     it("menolak token kosong, acak, atau diubah", async () => {
-        const token = await createSessionToken();
+        const token = await createSessionToken(await getPasswordVersion());
         const [payload, signature] = token.split(".");
 
         await expect(verifySessionToken(undefined)).resolves.toBe(false);
@@ -76,7 +77,7 @@ describe("admin tanpa sesi ditolak", () => {
     });
 
     it("sesi valid diterima", async () => {
-        state.cookieValue = await createSessionToken();
+        state.cookieValue = await createSessionToken(await getPasswordVersion());
         await expect(isAdmin()).resolves.toBe(true);
         await expect(requireAdmin()).resolves.toBeUndefined();
     });

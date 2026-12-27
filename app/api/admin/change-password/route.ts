@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { changeAdminPassword } from "@/lib/auth";
-import { verifySessionToken } from "@/lib/session-token";
-
-const SESSION_COOKIE = "admin_session";
+import { SESSION_COOKIE } from "@/lib/session-token";
+import { startAdminSession, verifyAdminToken } from "@/lib/session";
 
 export async function POST(request: Request) {
     try {
@@ -12,7 +11,7 @@ export async function POST(request: Request) {
         const newPassword = typeof body.newPassword === "string" ? body.newPassword : "";
 
         const store = await cookies();
-        if (!(await verifySessionToken(store.get(SESSION_COOKIE)?.value))) {
+        if (!(await verifyAdminToken(store.get(SESSION_COOKIE)?.value))) {
             return NextResponse.json({ error: "Tidak terautentikasi" }, { status: 401 });
         }
 
@@ -20,6 +19,7 @@ export async function POST(request: Request) {
         if (!result.ok) {
             return NextResponse.json({ error: result.error }, { status: 400 });
         }
+        await startAdminSession();
         return NextResponse.json({ success: true });
     } catch (error) {
         console.error("Ganti password (route) gagal:", error);

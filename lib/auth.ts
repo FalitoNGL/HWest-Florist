@@ -11,6 +11,16 @@ function safeEqual(a: string, b: string): boolean {
 }
 
 /**
+ * Sidik versi password admin (berubah otomatis setiap password diganti).
+ * Dipakai untuk mengikat token sesi ke password yang berlaku saat login.
+ */
+export async function getPasswordVersion(): Promise<string> {
+    const stored = await prisma.storeConfig.findUnique({ where: { key: PASSWORD_HASH_KEY } });
+    const source = stored?.value ? `hash:${stored.value}` : `env:${process.env.ADMIN_PASSWORD ?? ""}`;
+    return createHash("sha256").update(source).digest("hex").slice(0, 16);
+}
+
+/**
  * Password admin: hash bcrypt di StoreConfig diutamakan.
  * ADMIN_PASSWORD env hanya dipakai sebagai password awal; tanpa nilai default.
  */

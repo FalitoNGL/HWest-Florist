@@ -92,6 +92,13 @@ Selesai (perbaikan review #4 — batas percobaan login di database, 27 Des 2026)
 - Tes baru `tests/login-limit.test.ts` (4 tes): kunci di kegagalan ke-5 + baris DB count 5; tetap terkunci setelah peta memori dikosongkan; `clearLoginFailures` menghapus baris; jendela kedaluwarsa tidak memblokir. `npm test`: 4 file, 22 tes lulus.
 - README diperbarui (anti-spam & batas login di tabel RateLimit).
 
+Selesai (perbaikan review #5 — sesi gugur saat ganti password, 27 Des 2026):
+- `lib/session-token.ts`: payload token memuat `pv` (sidik versi password); `createSessionToken(pv)`; `verifySessionToken` tetap murni tanda tangan+exp; baru `readSessionPayload()` mengembalikan payload atau null.
+- `lib/auth.ts`: `getPasswordVersion()` = SHA-256 16 hex dari hash bcrypt di `StoreConfig` (atau `env:ADMIN_PASSWORD` bila belum ada) — berubah otomatis saat password diganti.
+- `lib/session.ts`: `verifyAdminToken(token)` = tanda tangan+exp lalu `pv` harus sama dengan `getPasswordVersion()`; `isAdmin()` memakainya; `startAdminSession()` membuat token dengan `pv` terkini. Proxy (`proxy.ts`) tetap hanya memakai `verifySessionToken` tanpa database.
+- `app/actions/auth.ts` & `app/api/admin/change-password/route.ts`: setelah password berhasil diganti memanggil `startAdminSession()` (sesi baru); route memakai `verifyAdminToken`; `app/api/uploadthing/core.ts` memakai `verifyAdminToken`.
+- Tes baru `tests/password-session.test.ts`: ganti password via action → token lama ditolak, cookie sesi baru diset dan valid, `pv` berubah, token tanpa `pv` ditolak; DB dev dikembalikan ke kondisi semula di `afterAll`. `npm test`: 5 file, 23 tes lulus. Login admin di dev (Playwright) masih jalan; README bagian keamanan ditambah.
+
 ## Verifikasi
 - `npx tsc --noEmit`: lolos (exit 0), 27 Des 2026.
 - `npm run lint`: lolos tanpa error (27 Des 2026, setelah perbaikan `set-state-in-effect` di track-client, unused eslint-disable, dan error `require()` di tailwind.config.ts).
