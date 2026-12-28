@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { Reveal } from "@/components/ui/reveal";
 import { BlurImage } from "@/components/ui/blur-image";
 import { SmartImage } from "@/components/ui/smart-image";
+import { MarqueeGallery } from "@/components/home/marquee-gallery";
 import { getPublicProducts } from "@/lib/products";
 import { PRODUCT_TYPE_LABELS } from "@/lib/constants";
 
@@ -21,6 +22,7 @@ export default async function GaleriPage() {
     const products = (await getPublicProducts()).filter((p) => Boolean(p.image));
 
     return (
+        <>
         <div className="container-page py-8 md:py-12">
             <header className="max-w-2xl">
                 <p className="eyebrow">Galeri</p>
@@ -114,5 +116,10 @@ export default async function GaleriPage() {
                 Foto bertanda “Foto contoh” adalah foto sementara untuk development, bukan karya HWest Florist.
             </p>
         </div>
+
+        <div className="mt-6">
+            <MarqueeGallery />
+        </div>
+        </>
     );
 }

@@ -16,7 +16,15 @@ export function statusLabel(type: ProductTypeValue): string {
 }
 
 /** Kartu produk: foto 4:5, nama, "mulai Rp…", seluruh kartu bisa diklik. */
-export function ProductCard({ product, index = 0 }: { product: PublicProduct; index?: number }) {
+export function ProductCard({
+    product,
+    index = 0,
+    ratio = "aspect-[4/5]",
+}: {
+    product: PublicProduct;
+    index?: number;
+    ratio?: string;
+}) {
     const reduce = useReducedMotion();
     const imageSrc = product.image || SAMPLE_FALLBACK_IMAGE;
     const local = imageSrc.startsWith("/");
@@ -37,7 +45,7 @@ export function ProductCard({ product, index = 0 }: { product: PublicProduct; in
                 <motion.div
                     layoutId={`katalog-foto-${product.id}`}
                     transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
-                    className="relative aspect-[4/5] w-full overflow-hidden bg-surface">
+                    className={`relative ${ratio} w-full overflow-hidden bg-surface`}>
                     {local ? (
                         <BlurImage
                             src={imageSrc}
@@ -64,7 +72,7 @@ export function ProductCard({ product, index = 0 }: { product: PublicProduct; in
                     )}
                 </motion.div>
 
-                <div className="flex flex-1 flex-col gap-1 p-3.5">
+                <div className="flex shrink-0 flex-col gap-1 p-3.5">
                     {PRODUCT_TYPE_LABELS[product.type] && PRODUCT_TYPE_LABELS[product.type].toLowerCase() !== product.name.trim().toLowerCase() && (
                         <p className="text-sm font-semibold uppercase tracking-wide text-subtle">
                             {PRODUCT_TYPE_LABELS[product.type]}

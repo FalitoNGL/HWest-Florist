@@ -60,7 +60,7 @@ export const TiltCard = ({
                     className="pointer-events-none absolute inset-0 z-10 rounded-card opacity-0 mix-blend-soft-light transition-opacity duration-300 group-hover:opacity-100"
                     style={{
                         background:
-                            "linear-gradient(115deg, rgba(255,255,255,0.55) 0%, rgba(255,46,147,0.28) 38%, rgba(255,255,255,0.4) 55%, rgba(216,27,114,0.22) 80%, rgba(255,255,255,0.2) 100%)",
+                            "linear-gradient(115deg, rgba(255,255,255,0.5) 0%, rgba(200,90,110,0.32) 38%, rgba(255,255,255,0.36) 55%, rgba(139,42,59,0.3) 80%, rgba(255,255,255,0.18) 100%)",
                     }}
                 />
             )}

@@ -21,10 +21,7 @@ export function MarqueeGallery({ images = GALLERY_IMAGES }: { images?: string[] 
     return (
         <section aria-label="Galeri foto berjalan" className="overflow-hidden bg-surface py-10 md:py-14">
             <div className="container-page mb-5 flex items-end justify-between gap-4">
-                <div>
-                    <p className="eyebrow">Galeri</p>
-                    <h2 className="mt-1 text-2xl font-bold md:text-3xl">Sekilas rangkaian bunga</h2>
-                </div>
+                <h2 className="font-display text-3xl font-medium text-ink md:text-4xl">Sekilas rangkaian bunga</h2>
                 <span className="sample-badge bg-black/70">Foto contoh</span>
             </div>
 

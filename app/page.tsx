@@ -1,45 +1,49 @@
 import Link from "next/link";
-import { ArrowRight, Clock, MapPin, MessageCircle, PackageSearch, Send } from "lucide-react";
+import { ArrowRight, Clock, MapPin, MessageCircle } from "lucide-react";
 import { HomeHero } from "@/components/home/home-hero";
 import { UntukAcara } from "@/components/home/untuk-acara";
 import { KategoriPanel } from "@/components/home/kategori-panel";
-import { MarqueeGallery } from "@/components/home/marquee-gallery";
 import { TiltHighlight } from "@/components/home/tilt-highlight";
-import { ProductGrid } from "@/components/shop/product-card";
+import { ProductCard, SAMPLE_FALLBACK_IMAGE } from "@/components/shop/product-card";
 import { Reveal } from "@/components/ui/reveal";
 import { getPublicProducts } from "@/lib/products";
 import { getSettings } from "@/lib/settings";
 import { MAP_EMBED_URL, MAP_LINK_URL } from "@/lib/constants";
-import { PANELS } from "@/lib/home-content";
+import { ACARA, HERO_PHOTO, PANELS } from "@/lib/home-content";
 
 export const dynamic = "force-dynamic";
 
-const STEPS = [
+const LANGKAH = [
     {
-        icon: PackageSearch,
-        title: "1. Pilih produk",
-        text: "Lihat katalog atau galeri, pilih yang paling mendekati keinginan Anda.",
+        nomor: "01",
+        title: "Pilih produk",
+        text: "Buka katalog, pilih jenis bunga yang paling mendekati keinginan Anda.",
     },
     {
-        icon: Send,
-        title: "2. Isi form pesanan",
-        text: "Tulis data pemesan, penerima, jadwal kirim, dan ucapan. Data langsung tersimpan dan Anda dapat kode pesanan.",
+        nomor: "02",
+        title: "Isi form pesanan",
+        text: "Tulis data pemesan, penerima, jadwal kirim, dan ucapan. Anda langsung dapat kode pesanan.",
     },
     {
-        icon: MessageCircle,
-        title: "3. Lanjut ke WhatsApp",
-        text: "Klik tombol WhatsApp yang muncul. Pesan sudah terisi lengkap dengan kode pesanan, tinggal kirim.",
-    },
-    {
-        icon: PackageSearch,
-        title: "4. Lacak pesanan",
-        text: "Pantau status dan lihat foto bukti kirim lewat halaman Lacak Pesanan dengan kode Anda.",
+        nomor: "03",
+        title: "Konfirmasi lewat WhatsApp",
+        text: "Kirim pesan berisi kode pesanan lewat WhatsApp. Kami kabari ketersediaan dan harga akhir.",
     },
 ];
 
 export default async function HomePage() {
     const [products, settings] = await Promise.all([getPublicProducts(), getSettings()]);
-    const featured = products.slice(0, 8);
+
+    // Foto yang sudah tampil di hero, acara, atau panel tidak diulang di produk pilihan.
+    const fotoDipakai = new Set<string>([HERO_PHOTO, ...ACARA.map((a) => a.photo), ...PANELS.map((p) => p.photo)]);
+    const belumDipakai = products.filter((product) => !fotoDipakai.has(product.image || SAMPLE_FALLBACK_IMAGE));
+    const featured = [...belumDipakai, ...products.filter((p) => !belumDipakai.includes(p))].slice(0, 4);
+
+    const waDisplay = `+${settings.WHATSAPP_NUMBER.replace(/^(\d{2})(\d{3})(\d{4})(\d+)$/, "$1 $2-$3-$4")}`;
+    const waHref = `https://wa.me/${settings.WHATSAPP_NUMBER}?text=${encodeURIComponent(
+        "Halo HWest Florist, saya mau tanya tentang produk bunga."
+    )}`;
+
     return (
         <>
             <HomeHero waPhone={settings.WHATSAPP_NUMBER} />
@@ -48,26 +52,38 @@ export default async function HomePage() {
 
             <KategoriPanel panels={PANELS} />
 
-            {/* Produk pilihan */}
-            <section className="container-page section">
+            {/* Produk pilihan: empat kartu, kartu pertama lebih besar */}
+            <section className="container-page section pt-0">
                 <Reveal>
                     <div className="flex items-end justify-between gap-4">
-                        <div>
-                            <p className="eyebrow">Katalog</p>
-                            <h2 className="mt-1 text-2xl font-bold md:text-3xl">Produk pilihan</h2>
-                        </div>
+                        <h2 className="font-display text-3xl font-medium text-ink md:text-4xl">Produk pilihan</h2>
                         <Link
                             href="/shop"
-                            className="inline-flex min-h-[44px] items-center gap-1.5 text-base font-semibold text-brand hover:text-brand-dark"
+                            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 text-base font-semibold text-brand hover:text-brand-dark"
                         >
-                            Lihat semua <ArrowRight className="size-4" />
+                            Semua produk <ArrowRight className="size-4" />
                         </Link>
                     </div>
                 </Reveal>
 
                 {featured.length > 0 ? (
-                    <div className="mt-6">
-                        <ProductGrid products={featured} />
+                    <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 md:flex md:h-[380px] md:items-stretch">
+                        {featured.map((product, index) => (
+                            <div
+                                key={product.id}
+                                className={`${index === 0 ? "col-span-2 md:flex-[1.7]" : "col-span-1 md:flex-1"} flex h-full min-w-0 flex-col max-md:h-auto`}
+                            >
+                                <ProductCard
+                                    product={product}
+                                    index={index}
+                                    ratio={
+                                        index === 0
+                                            ? "aspect-[16/11] md:aspect-auto md:flex-1 md:min-h-0"
+                                            : "aspect-[4/5] md:aspect-auto md:flex-1 md:min-h-0"
+                                    }
+                                />
+                            </div>
+                        ))}
                     </div>
                 ) : (
                     <div className="mt-6 rounded-card border-2 border-dashed border-line bg-surface p-8 text-center">
@@ -79,33 +95,26 @@ export default async function HomePage() {
                 )}
 
                 <p className="mt-4 text-sm text-subtle">
-                    Harga adalah harga contoh untuk development dan belum final; konfirmasi harga lewat WhatsApp.
+                    Foto bertanda “Foto contoh” adalah foto sementara. Harga adalah harga contoh dan belum final;
+                    harga akhir dikonfirmasi toko lewat WhatsApp.
                 </p>
             </section>
 
-            <MarqueeGallery />
-
-            {/* Tilt + cara pesan */}
-            <section className="container-page section">
+            {/* Cara pesan: tiga langkah + kartu miring */}
+            <section className="container-page section pt-0">
                 <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
-                    <Reveal>
-                        <TiltHighlight waPhone={settings.WHATSAPP_NUMBER} />
-                    </Reveal>
                     <div>
                         <Reveal>
-                            <p className="eyebrow">Cara pesan</p>
-                            <h2 className="mt-1 text-2xl font-bold md:text-3xl">Empat langkah, selesai</h2>
+                            <h2 className="font-display text-3xl font-medium text-ink md:text-4xl">Cara pesan</h2>
                         </Reveal>
                         <ol className="mt-6 space-y-5">
-                            {STEPS.map((step, index) => (
-                                <Reveal key={step.title} delay={index * 0.06}>
-                                    <li className="flex gap-4">
-                                        <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand">
-                                            <step.icon className="size-5" />
-                                        </span>
+                            {LANGKAH.map((langkah, index) => (
+                                <Reveal key={langkah.nomor} delay={index * 0.06}>
+                                    <li className="flex gap-4 border-b border-line pb-5 last:border-b-0 last:pb-0">
+                                        <span className="font-display text-3xl leading-none text-brand">{langkah.nomor}</span>
                                         <div>
-                                            <h3 className="text-base font-bold text-ink">{step.title}</h3>
-                                            <p className="mt-0.5 text-base text-subtle">{step.text}</p>
+                                            <h3 className="text-base font-bold text-ink">{langkah.title}</h3>
+                                            <p className="mt-0.5 text-base text-subtle">{langkah.text}</p>
                                         </div>
                                     </li>
                                 </Reveal>
@@ -120,15 +129,17 @@ export default async function HomePage() {
                             </Link>
                         </Reveal>
                     </div>
+                    <Reveal delay={0.08}>
+                        <TiltHighlight waPhone={settings.WHATSAPP_NUMBER} />
+                    </Reveal>
                 </div>
             </section>
 
-            {/* Lokasi & jam buka */}
+            {/* Lokasi, jam buka, WhatsApp */}
             <section className="border-t border-line bg-surface">
                 <div className="container-page section grid gap-8 lg:grid-cols-2 lg:items-center">
                     <Reveal>
-                        <p className="eyebrow">Lokasi</p>
-                        <h2 className="mt-1 text-2xl font-bold md:text-3xl">Kunjungi toko kami</h2>
+                        <h2 className="font-display text-3xl font-medium text-ink md:text-4xl">Kunjungi toko kami</h2>
                         <div className="mt-6 space-y-4 text-base">
                             <p className="flex gap-3">
                                 <MapPin className="mt-1 size-5 shrink-0 text-brand" />
@@ -137,6 +148,12 @@ export default async function HomePage() {
                             <p className="flex gap-3">
                                 <Clock className="mt-1 size-5 shrink-0 text-brand" />
                                 <span>{settings.OPERATING_HOURS}</span>
+                            </p>
+                            <p className="flex gap-3">
+                                <MessageCircle className="mt-1 size-5 shrink-0 text-brand" />
+                                <a href={waHref} target="_blank" rel="noopener noreferrer" className="font-semibold text-ink hover:text-brand">
+                                    {waDisplay}
+                                </a>
                             </p>
                         </div>
                         <a
