@@ -120,6 +120,37 @@ describe("pembuatan pesanan", () => {
         expect(saved?.items[0].cardMessage).toBe("Selamat ya");
     });
 
+    it("menghitung ulang harga dari pilihan jenis dan ukuran di server", async () => {
+        const result = await createOrderRecord(
+            { ...validInput(), quantity: 1, optionJenis: "mawar", optionUkuran: "besar" },
+            { ip: uniqueIp() }
+        );
+        expect(result.success).toBe(true);
+        if (!result.success) return;
+        createdOrderIds.push(result.orderId);
+
+        // Produk tes bertipe BOUQUET: mawar +75.000, besar +200.000 (contoh).
+        const saved = await prisma.order.findUnique({
+            where: { id: result.orderId },
+            include: { items: true },
+        });
+        expect(Number(saved?.items[0].price)).toBe(123000 + 75000 + 200000);
+        expect(Number(saved?.totalAmount)).toBe(123000 + 75000 + 200000);
+        expect(saved?.items[0].notes).toBe("Jenis: Mawar; Ukuran: Besar");
+        expect(decodeURIComponent(result.waUrl)).toContain("Pilihan: Jenis: Mawar; Ukuran: Besar");
+    });
+
+    it("menolak pilihan yang tidak dikenal tanpa menyimpan", async () => {
+        const before = await prisma.order.count();
+        const result = await createOrderRecord(
+            { ...validInput(), optionJenis: "tidak-ada" },
+            { ip: uniqueIp() }
+        );
+        expect(result.success).toBe(false);
+        if (!result.success) expect(result.fieldErrors?.jenis).toBeTruthy();
+        expect(await prisma.order.count()).toBe(before);
+    });
+
     it("menolak isian yang tidak valid tanpa menyimpan", async () => {
         const before = await prisma.order.count();
         const input = { ...validInput(), customerName: "", recipientPhone: "abc" };

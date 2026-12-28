@@ -4,6 +4,7 @@ import { PRODUCT_TYPE_LABELS, PRODUCT_TYPES, type OrderStatusValue, type Product
 import { formatDateTime, formatRupiah, whatsappLink } from "./format";
 import { getSettings } from "./settings";
 import { fieldErrorsFrom, orderInputSchema } from "./validation";
+import { computeUnitPrice, resolveSelection } from "./price-options";
 import { notifyNewOrder } from "./notify";
 import { checkPersistentRateLimit } from "./rate-limit";
 import type { SerializedOrder, TrackOrderView } from "./types";
@@ -83,6 +84,7 @@ export function buildOrderMessage(order: SerializedOrder): string {
 
     for (const item of order.items) {
         lines.push(`Produk: ${item.itemName}${item.quantity > 1 ? ` x${item.quantity}` : ""}`);
+        if (item.notes) lines.push(`Pilihan: ${item.notes.replace(/\n/g, " · ")}`);
     }
     if (order.category) lines.push(`Kategori: ${PRODUCT_TYPE_LABELS[order.category]}`);
 
@@ -226,9 +228,30 @@ export async function createOrderRecord(
     }
 
     const quantity = data.quantity;
-    const unitPrice = product ? Number(product.price) : 0;
+
+    // Pilihan jenis/ukuran (harga contoh dari lib/price-options.ts), dihitung ulang di server.
+    const productType = product ? (product.type as ProductTypeValue) : null;
+    const selection = productType ? resolveSelection(productType, data.optionJenis, data.optionUkuran) : null;
+    if (selection && !selection.ok) {
+        return {
+            success: false,
+            error: "Pilihan jenis atau ukuran tidak dikenal.",
+            fieldErrors: { [selection.field]: selection.error },
+        };
+    }
+    const optionParts: string[] = [];
+    if (selection?.ok) {
+        if (selection.jenis) optionParts.push(`Jenis: ${selection.jenis.label}`);
+        if (selection.ukuran) optionParts.push(`Ukuran: ${selection.ukuran.label}`);
+    }
+    const optionText = optionParts.join("; ");
+    const unitPrice =
+        product && productType
+            ? computeUnitPrice(Number(product.price), productType, data.optionJenis, data.optionUkuran)
+            : 0;
     const totalAmount = unitPrice * quantity;
     const itemName = product ? product.name : `Permintaan ${PRODUCT_TYPE_LABELS[category]}`;
+    const itemNotes = optionText || null;
 
     // 3. Simpan (retry bila kode bentrok)
     let created: OrderWithRelations | null = null;
@@ -261,7 +284,7 @@ export async function createOrderRecord(
                             targetName: data.targetName || null,
                             senderName: data.senderName || null,
                             cardMessage: data.cardMessage || null,
-                            notes: data.notes || null,
+                            notes: itemNotes,
                         },
                     },
                 },

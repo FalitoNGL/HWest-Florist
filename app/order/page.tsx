@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default async function OrderPage({
     searchParams,
 }: {
-    searchParams: Promise<{ produk?: string; kategori?: string }>;
+    searchParams: Promise<{ produk?: string; kategori?: string; jenis?: string; ukuran?: string }>;
 }) {
     const [products, params] = await Promise.all([getPublicProducts(), searchParams]);
     const initialCategory = (PRODUCT_TYPES as readonly string[]).includes(params.kategori ?? "")
@@ -42,6 +42,8 @@ export default async function OrderPage({
                     products={products}
                     initialProductId={params.produk ?? ""}
                     initialCategory={initialCategory}
+                    initialJenis={params.jenis ?? ""}
+                    initialUkuran={params.ukuran ?? ""}
                 />
             </div>
         </div>

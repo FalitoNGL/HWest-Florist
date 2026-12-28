@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { PRODUCT_TYPES, PRODUCT_TYPE_LABELS, BOARD_TYPES } from "@/lib/constants";
 import { formatRupiah } from "@/lib/format";
+import { computeUnitPrice, getPriceOptions, PRICE_OPTIONS_DISCLAIMER } from "@/lib/price-options";
 import type { PublicProduct } from "@/lib/types";
 
 const GREETING_SUGGESTIONS = [
@@ -36,10 +37,14 @@ export function OrderForm({
     products,
     initialProductId = "",
     initialCategory = "",
+    initialJenis = "",
+    initialUkuran = "",
 }: {
     products: PublicProduct[];
     initialProductId?: string;
     initialCategory?: string;
+    initialJenis?: string;
+    initialUkuran?: string;
 }) {
     const [state, formAction, pending] = useActionState<OrderFormState, FormData>(createOrder, null);
     const [productId, setProductId] = useState(() => products.find((p) => p.id === initialProductId)?.id ?? "");
@@ -48,9 +53,17 @@ export function OrderForm({
         return (PRODUCT_TYPES as readonly string[]).includes(initialCategory) ? initialCategory : "";
     });
     const [quantity, setQuantity] = useState(1);
+    const [jenisId, setJenisId] = useState(initialJenis);
+    const [ukuranId, setUkuranId] = useState(initialUkuran);
     const openedRef = useRef(false);
 
     const selectedProduct = useMemo(() => products.find((p) => p.id === productId) ?? null, [products, productId]);
+    const priceOptions = selectedProduct ? getPriceOptions(selectedProduct.type) : { jenis: [], ukuran: [] };
+    const effectiveJenis = priceOptions.jenis.some((o) => o.id === jenisId) ? jenisId : priceOptions.jenis[0]?.id ?? "";
+    const effectiveUkuran = priceOptions.ukuran.some((o) => o.id === ukuranId) ? ukuranId : priceOptions.ukuran[0]?.id ?? "";
+    const unitPrice = selectedProduct
+        ? computeUnitPrice(selectedProduct.price, selectedProduct.type, effectiveJenis, effectiveUkuran)
+        : 0;
     const effectiveType = selectedProduct?.type ?? (productId ? null : category || null);
 
     const isBoard = effectiveType ? BOARD_TYPES.includes(effectiveType as (typeof BOARD_TYPES)[number]) : false;
@@ -138,7 +151,11 @@ export function OrderForm({
                             id="productId"
                             name="productId"
                             value={productId}
-                            onChange={(e) => setProductId(e.target.value)}
+                            onChange={(e) => {
+                                setProductId(e.target.value);
+                                setJenisId("");
+                                setUkuranId("");
+                            }}
                             className="h-11 w-full rounded-btn border border-line bg-white px-3.5 text-base text-ink outline-none focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/25"
                         >
                             <option value="">— Permintaan custom / pilih kategori —</option>
@@ -176,6 +193,52 @@ export function OrderForm({
 
                     {selectedProduct && (
                         <input type="hidden" name="category" value={selectedProduct.type} />
+                    )}
+
+                    {selectedProduct && priceOptions.jenis.length > 0 && (
+                        <div className="mt-4">
+                            <p className="field-label">Jenis</p>
+                            <div className="flex flex-wrap gap-2" role="group" aria-label="Jenis">
+                                {priceOptions.jenis.map((option) => (
+                                    <button
+                                        key={option.id}
+                                        type="button"
+                                        aria-pressed={effectiveJenis === option.id}
+                                        onClick={() => setJenisId(option.id)}
+                                        className={cn("chip", effectiveJenis === option.id && "chip-active")}
+                                    >
+                                        {option.label}
+                                        {option.addPrice > 0 ? ` (+${formatRupiah(option.addPrice)})` : ""}
+                                    </button>
+                                ))}
+                            </div>
+                            <input type="hidden" name="optionJenis" value={effectiveJenis} />
+                            <FieldError message={errors.optionJenis} />
+                        </div>
+                    )}
+                    {selectedProduct && priceOptions.ukuran.length > 0 && (
+                        <div className="mt-4">
+                            <p className="field-label">Ukuran</p>
+                            <div className="flex flex-wrap gap-2" role="group" aria-label="Ukuran">
+                                {priceOptions.ukuran.map((option) => (
+                                    <button
+                                        key={option.id}
+                                        type="button"
+                                        aria-pressed={effectiveUkuran === option.id}
+                                        onClick={() => setUkuranId(option.id)}
+                                        className={cn("chip", effectiveUkuran === option.id && "chip-active")}
+                                    >
+                                        {option.label}
+                                        {option.addPrice > 0 ? ` (+${formatRupiah(option.addPrice)})` : ""}
+                                    </button>
+                                ))}
+                            </div>
+                            <input type="hidden" name="optionUkuran" value={effectiveUkuran} />
+                            <FieldError message={errors.optionUkuran} />
+                        </div>
+                    )}
+                    {selectedProduct && (priceOptions.jenis.length > 0 || priceOptions.ukuran.length > 0) && (
+                        <p className="field-hint mt-3">{PRICE_OPTIONS_DISCLAIMER}</p>
                     )}
                 </fieldset>
 
@@ -384,6 +447,19 @@ export function OrderForm({
                                   : "Belum dipilih"}
                         </dd>
                     </div>
+                    {selectedProduct && (effectiveJenis || effectiveUkuran) && (
+                        <div className="flex justify-between gap-3">
+                            <dt className="text-subtle">Pilihan</dt>
+                            <dd className="text-right font-semibold">
+                                {[
+                                    priceOptions.jenis.find((o) => o.id === effectiveJenis)?.label,
+                                    priceOptions.ukuran.find((o) => o.id === effectiveUkuran)?.label,
+                                ]
+                                    .filter(Boolean)
+                                    .join(", ")}
+                            </dd>
+                        </div>
+                    )}
                     <div className="flex justify-between gap-3">
                         <dt className="text-subtle">Jumlah</dt>
                         <dd className="font-semibold">{quantity}</dd>
@@ -391,7 +467,7 @@ export function OrderForm({
                     <div className="flex justify-between gap-3 border-t border-line pt-3">
                         <dt className="text-subtle">Estimasi</dt>
                         <dd className="font-bold">
-                            {selectedProduct ? formatRupiah(selectedProduct.price * quantity) : "Dikonfirmasi admin"}
+                            {selectedProduct ? formatRupiah(unitPrice * quantity) : "Dikonfirmasi admin"}
                         </dd>
                     </div>
                 </dl>
