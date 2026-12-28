@@ -49,7 +49,7 @@ export default async function ProductPage({ params, searchParams }: Params) {
                 <ArrowLeft className="size-4" /> Kembali ke katalog
             </Link>
 
-            <div className="mt-4 grid gap-8 lg:grid-cols-2 lg:gap-12">
+            <div className="mt-4 grid gap-8 md:grid-cols-2 md:gap-8 lg:gap-12">
                 <ProductPhoto
                     productId={product.id}
                     imageSrc={imageSrc}

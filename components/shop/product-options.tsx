@@ -77,9 +77,9 @@ export function ProductOptions({
                 onChange={setUkuranId}
             />
 
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-6 flex flex-col gap-3 lg:flex-row">
                 {product.isAvailable ? (
-                    <Button asChild size="lg" className="flex-1">
+                    <Button asChild size="lg" className="flex-1 min-w-0">
                         <Link href={orderHref}>
                             Pesan Sekarang <ArrowRight className="size-5" />
                         </Link>
@@ -89,9 +89,9 @@ export function ProductOptions({
                         Sedang tidak tersedia
                     </Button>
                 )}
-                <Button asChild size="lg" variant="outline" className="flex-1">
+                <Button asChild size="lg" variant="outline" className="flex-1 min-w-0">
                     <a href={waHref} target="_blank" rel="noopener noreferrer">
-                        <MessageCircle className="size-5" /> Tanya via WhatsApp
+                        <MessageCircle className="size-5 shrink-0" /> Tanya via WhatsApp
                     </a>
                 </Button>
             </div>
