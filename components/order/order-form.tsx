@@ -104,6 +104,8 @@ export function OrderForm({
         }
     };
     const [clientErrors, setClientErrors] = useState<ScheduleFieldErrors>({});
+    // Contoh ucapan: acara dipilih dulu, contoh hanya untuk acara itu (hemat tinggi di HP).
+    const [acaraUcapan, setAcaraUcapan] = useState("");
     const openedRef = useRef(false);
     const productSelectRef = useRef<HTMLSelectElement>(null);
 
@@ -116,6 +118,7 @@ export function OrderForm({
     }, [state, productId]);
 
     const selectedProduct = useMemo(() => products.find((p) => p.id === productId) ?? null, [products, productId]);
+    const contohUcapan = GREETING_BY_EVENT.find((group) => group.acara === acaraUcapan)?.texts ?? [];
     const priceOptions = selectedProduct ? getPriceOptions(selectedProduct.type) : { jenis: [], ukuran: [] };
     const effectiveJenis = priceOptions.jenis.some((o) => o.id === jenisId) ? jenisId : priceOptions.jenis[0]?.id ?? "";
     const effectiveUkuran = priceOptions.ukuran.some((o) => o.id === ukuranId) ? ukuranId : priceOptions.ukuran[0]?.id ?? "";
@@ -383,13 +386,30 @@ export function OrderForm({
                                         ))}
                                     </datalist>
                                     <div className="mt-2 space-y-2">
-                                        <p className="field-hint">Contoh ucapan, tekan untuk mengisi (bisa diedit):</p>
-                                        {GREETING_BY_EVENT.map((group) => (
-                                            <div key={group.acara} className="flex flex-wrap items-center gap-1.5">
-                                                <span className="text-xs font-semibold uppercase tracking-wide text-subtle">
+                                        <p className="field-hint">Pilih acara dulu untuk melihat contoh ucapan (bisa diedit):</p>
+                                        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Acara untuk contoh ucapan">
+                                            {GREETING_BY_EVENT.map((group) => (
+                                                <button
+                                                    key={group.acara}
+                                                    type="button"
+                                                    onClick={() =>
+                                                        setAcaraUcapan((prev) =>
+                                                            prev === group.acara ? "" : group.acara
+                                                        )
+                                                    }
+                                                    aria-pressed={acaraUcapan === group.acara}
+                                                    className={cn(
+                                                        "chip h-9 min-h-0 px-3 text-sm",
+                                                        acaraUcapan === group.acara && "chip-active"
+                                                    )}
+                                                >
                                                     {group.acara}
-                                                </span>
-                                                {group.texts.map((text) => (
+                                                </button>
+                                            ))}
+                                        </div>
+                                        {contohUcapan.length > 0 && (
+                                            <div className="flex flex-wrap items-center gap-1.5">
+                                                {contohUcapan.map((text) => (
                                                     <button
                                                         key={text}
                                                         type="button"
@@ -406,7 +426,7 @@ export function OrderForm({
                                                     </button>
                                                 ))}
                                             </div>
-                                        ))}
+                                        )}
                                     </div>
                                     <FieldError message={errors.greetingType} />
                                 </div>
