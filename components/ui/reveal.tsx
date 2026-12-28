@@ -7,8 +7,10 @@ import { cn } from "@/lib/utils";
 /**
  * Muncul saat scroll: fade-in + naik sedikit ketika elemen masuk viewport.
  * Mode `clip`: elemen dibuka dengan clip-path dari atas ke bawah (untuk foto galeri).
- * Memakai IntersectionObserver bawaan framer-motion (whileInView), sekali saja,
- * dan otomatis mati bila pengguna memilih prefers-reduced-motion.
+ * Pengamat (IntersectionObserver) dipasang di pembungkus luar yang tidak terpotong,
+ * sedangkan clip-path ada di lapisan dalam — elemen yang ter-clip penuh dianggap
+ * tidak terlihat oleh observer sehingga animasinya tidak akan pernah jalan.
+ * Sekali saja; mati otomatis bila preferensi pengguna prefers-reduced-motion.
  */
 export function Reveal({
     children,
@@ -33,13 +35,36 @@ export function Reveal({
 
     const ease: [number, number, number, number] = [0.23, 1, 0.32, 1];
 
+    if (clip) {
+        return (
+            <motion.div
+                className={cn(className)}
+                initial="hidden"
+                whileInView="show"
+                viewport={{ once, amount: 0.15 }}
+            >
+                <motion.div
+                    variants={{
+                        hidden: { clipPath: "inset(100% 0% 0% 0%)" },
+                        show: {
+                            clipPath: "inset(0% 0% 0% 0%)",
+                            transition: { duration: 0.7, ease, delay },
+                        },
+                    }}
+                >
+                    {children}
+                </motion.div>
+            </motion.div>
+        );
+    }
+
     return (
         <motion.div
             className={cn(className)}
-            initial={clip ? { clipPath: "inset(100% 0% 0% 0%)" } : { opacity: 0, y }}
-            whileInView={clip ? { clipPath: "inset(0% 0% 0% 0%)" } : { opacity: 1, y: 0 }}
+            initial={{ opacity: 0, y }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once, amount: 0.15 }}
-            transition={clip ? { duration: 0.7, ease, delay } : { duration: 0.5, ease, delay }}
+            transition={{ duration: 0.5, ease, delay }}
         >
             {children}
         </motion.div>
