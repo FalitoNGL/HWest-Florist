@@ -176,6 +176,34 @@
     animation: hero-fade-in 300ms var(--ease-out) both;
 }
 
+/* Tombol mengecil 0,97 saat ditekan; transisi hanya properti yang perlu */
+.rounded-btn {
+    transition:
+        transform 160ms var(--ease-out),
+        background-color 160ms var(--ease-out),
+        border-color 160ms var(--ease-out),
+        color 160ms var(--ease-out),
+        box-shadow 160ms var(--ease-out);
+}
+
+.rounded-btn:active {
+    transform: scale(0.97);
+}
+
+/* Kartu produk: naik halus saat di-hover, hanya di perangkat berpointer */
+.card-lift {
+    transition:
+        transform 200ms var(--ease-out),
+        box-shadow 200ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .card-lift:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 32px rgba(34, 34, 34, 0.12);
+    }
+}
+
 /* Hover yang membesarkan foto hanya untuk perangkat berpointer presisi */
 .photo-zoom-target {
     transition: transform 500ms var(--ease-out);

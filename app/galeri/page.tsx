@@ -41,10 +41,11 @@ export default async function GaleriPage() {
                                     key={product.id}
                                     className="mb-3 break-inside-avoid md:mb-4"
                                     delay={(index % 4) * 0.05}
+                                    clip
                                 >
                                     <Link
                                         href={`/product/${product.id}`}
-                                        className="group relative block overflow-hidden rounded-card border border-line bg-surface"
+                                        className="photo-zoom group relative block overflow-hidden rounded-card border border-line bg-surface"
                                         aria-label={product.name}
                                     >
                                         <div className={`relative ${RATIOS[index % RATIOS.length]}`}>
@@ -54,14 +55,14 @@ export default async function GaleriPage() {
                                                     alt={product.name}
                                                     fill
                                                     sizes="(max-width: 768px) 50vw, 25vw"
-                                                    className="object-cover transition-transform duration-500 group-hover:scale-[1.05]"
+                                                    className="photo-zoom-target object-cover"
                                                 />
                                             ) : (
                                                 <SmartImage
                                                     src={src}
                                                     alt={product.name}
                                                     sizes="(max-width: 768px) 50vw, 25vw"
-                                                    className="object-cover transition-transform duration-500 group-hover:scale-[1.05]"
+                                                    className="photo-zoom-target object-cover"
                                                 />
                                             )}
                                             {product.isSamplePhoto && (

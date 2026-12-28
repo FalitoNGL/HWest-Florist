@@ -27,12 +27,12 @@ export function ProductCard({ product, index = 0 }: { product: PublicProduct; in
             initial={reduce ? false : { opacity: 0, y: 18 }}
             whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.1 }}
-            transition={{ duration: 0.45, delay: Math.min(index, 8) * 0.04, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.45, delay: Math.min(index, 8) * 0.05, ease: [0.23, 1, 0.32, 1] }}
             className="group h-full"
         >
             <Link
                 href={`/product/${product.id}`}
-                className="flex h-full flex-col overflow-hidden rounded-card border border-line bg-white transition-all duration-200 hover:-translate-y-1 hover:shadow-lift"
+                className="card-lift photo-zoom flex h-full flex-col overflow-hidden rounded-card border border-line bg-white"
             >
                 <div className="relative aspect-[4/5] w-full overflow-hidden bg-surface">
                     {local ? (
@@ -41,14 +41,14 @@ export function ProductCard({ product, index = 0 }: { product: PublicProduct; in
                             alt={product.name}
                             fill
                             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px"
-                            className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                            className="photo-zoom-target object-cover"
                         />
                     ) : (
                         <SmartImage
                             src={imageSrc}
                             alt={product.name}
                             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px"
-                            className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                            className="photo-zoom-target object-cover"
                         />
                     )}
                     {product.isSamplePhoto && (
