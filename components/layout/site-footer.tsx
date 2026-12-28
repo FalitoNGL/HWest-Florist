@@ -14,7 +14,7 @@ export function SiteFooter({ settings }: { settings: StoreSettings }) {
     const year = new Date().getFullYear();
 
     return (
-        <footer className="border-t border-line bg-surface pb-24 md:pb-0">
+        <footer className="border-t border-line bg-surface pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] md:pb-0">
             <div className="container-page grid gap-10 py-12 md:grid-cols-4">
                 <div className="md:col-span-1">
                     <p className="text-xl font-extrabold tracking-tight text-ink">
