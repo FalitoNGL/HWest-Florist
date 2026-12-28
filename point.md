@@ -115,7 +115,15 @@ Selesai (verifikasi akhir perbaikan review, 27 Des 2026):
 - Screenshot baru 8 file di `docs/review-shots/sesudah/` (home, shop, galeri, product × 375 & 1280).
 - Server produksi dimatikan setelah uji (dicek port 3100 kosong).
 - Checkbox `docs/PERBAIKAN.md`: 7/7 tercentang (tugas 3 unggah UploadThing belum diuji karena token kosong).
-- README diperbarui: bagian tes (5 file, 23 tes), fitur unggah UploadThing, sesi admin.
+|- README diperbarui: bagian tes (5 file, 23 tes), fitur unggah UploadThing, sesi admin.
+
+Selesai (perbaikan tampilan akhir, 28 Des 2026, branch `rebuild`):
+- Hero beranda tanpa lapisan gelap: desktop dua kolom (foto kiri, panel teks terang kanan; HP foto penuh atas teks bawah) dengan `bg-surface`/`text-ink`; badge `absolute left-3 top-3`; `animate-slow-zoom` tetap, dimatikan saat prefers-reduced-motion.
+- Galeri HP: foto bersih tanpa lapisan gelap, nama di bawah foto, tombol diganti tautan kecil "Pesan seperti ini" (desktop tetap menampilkan overlay + tombol penuh).
+- Kartu produk HP: label kategori hanya ditampilkan jika berbeda (case-insensitive), "Mulai Rp…" satu baris dengan `truncate`, panah `shrink-0`.
+- Tombol WhatsApp dan back-to-top di HP diperkecil dan ditempatkan pada satu pembungkus fixed bawah (`pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]`, `pointer-events-none` + `pointer-events-auto`); `BottomNav` tetap mount; footer `pr-20 sm:pr-0` dengan semua tautan `min-h-[44px]`.
+- Verifikasi: `npx tsc --noEmit` exit 0, `npm run lint` bersih, `npm run build` sukses, `npm test` 5 file / 23 tes lulus; halaman `/`, `/shop`, `/galeri` 200.
+- Dibuat commit `62f14ba` pada cabang `rebuild` hanya pada 8 file perbaikan tampilan; `docs/TAMPILAN*`, PDF, `tmp-*.mjs`, dan screenshot tidak disertakan.
 
 ## Verifikasi
 - `npx tsc --noEmit`: lolos (exit 0), 27 Des 2026.
