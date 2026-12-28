@@ -207,3 +207,4 @@ Verifikasi manual lain: `npx tsc --noEmit`, `npm run lint`, `npm run build`. Has
 - `DESIGN.md` — token warna, huruf, bentuk, motion
 - `PLAN.md`, `point.md` — rencana tahap & catatan kemajuan
 - `docs/review-shots/` — screenshot & hasil audit review mandiri (sumber `docs/REVIEW.pdf`)
+- `docs/BELUM-SELESAI.md` — semua yang masih contoh atau butuh data pemilik
