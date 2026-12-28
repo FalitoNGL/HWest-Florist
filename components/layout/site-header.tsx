@@ -70,8 +70,11 @@ export function SiteHeader() {
                 </nav>
 
                 <div className="flex shrink-0 items-center gap-2">
-                    <Button asChild size="sm" className="hidden lg:inline-flex">
-                        <Link href="/order">Pesan Sekarang</Link>
+                    <Button asChild size="sm" className="hidden md:inline-flex">
+                        <Link href="/order">
+                            <span className="lg:hidden">Pesan</span>
+                            <span className="hidden lg:inline">Pesan Sekarang</span>
+                        </Link>
                     </Button>
                     <button
                         type="button"
