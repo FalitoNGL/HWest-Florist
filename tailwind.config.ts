@@ -20,6 +20,7 @@ const config: Config = {
                 subtle: "#6A6A6A",
                 line: "#DDDDDD",
                 surface: "#F7F7F7",
+                ivory: "#FBF8F5",
                 // Token shadcn (dipakai komponen ui)
                 background: "hsl(var(--background))",
                 foreground: "hsl(var(--foreground))",
@@ -66,6 +67,10 @@ const config: Config = {
             fontFamily: {
                 sans: ["var(--font-manrope)", "ui-sans-serif", "system-ui", "sans-serif"],
                 display: ["var(--font-playfair)", "Georgia", "serif"],
+            },
+            transitionTimingFunction: {
+                // Satu kurva ease-out untuk seluruh situs (DESIGN.md)
+                DEFAULT: "cubic-bezier(0.23, 1, 0.32, 1)",
             },
             maxWidth: {
                 page: "1200px",
