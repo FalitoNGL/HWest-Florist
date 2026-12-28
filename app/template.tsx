@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { AnimatePresence } from "framer-motion"
 import { motion, useReducedMotion } from "framer-motion";
 
 /**
@@ -20,7 +21,7 @@ export default function Template({ children }: { children: React.ReactNode }) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ ease: [0.23, 1, 0.32, 1], duration: 0.2 }}
         >
-            {children}
+            <AnimatePresence initial={false}>{children}</AnimatePresence>
         </motion.div>
     );
 }

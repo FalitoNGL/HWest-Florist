@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, MessageCircle, Clock, ShieldCheck } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button"
+import { motion } from "framer-motion";
 import { BlurImage } from "@/components/ui/blur-image";
 import { SmartImage } from "@/components/ui/smart-image";
 import { ProductGrid } from "@/components/shop/product-card";
@@ -53,7 +54,10 @@ export default async function ProductPage({ params }: Params) {
             </Link>
 
             <div className="mt-4 grid gap-8 lg:grid-cols-2 lg:gap-12">
-                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-card border border-line bg-surface">
+                <motion.div
+                    layoutId={`katalog-foto-${product.id}`}
+                    transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
+                    className="relative aspect-[4/5] w-full overflow-hidden rounded-card border border-line bg-surface">
                     {local ? (
                         <BlurImage
                             src={imageSrc}
@@ -73,7 +77,7 @@ export default async function ProductPage({ params }: Params) {
                         />
                     )}
                     {product.isSamplePhoto && <span className="sample-badge absolute left-3 top-3">Foto contoh</span>}
-                </div>
+                </motion.div>
 
                 <div>
                     <p className="text-sm font-semibold uppercase tracking-wide text-brand">

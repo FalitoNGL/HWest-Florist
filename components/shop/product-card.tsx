@@ -34,7 +34,10 @@ export function ProductCard({ product, index = 0 }: { product: PublicProduct; in
                 href={`/product/${product.id}`}
                 className="card-lift photo-zoom flex h-full flex-col overflow-hidden rounded-card border border-line bg-white"
             >
-                <div className="relative aspect-[4/5] w-full overflow-hidden bg-surface">
+                <motion.div
+                    layoutId={`katalog-foto-${product.id}`}
+                    transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
+                    className="relative aspect-[4/5] w-full overflow-hidden bg-surface">
                     {local ? (
                         <BlurImage
                             src={imageSrc}
@@ -59,7 +62,7 @@ export function ProductCard({ product, index = 0 }: { product: PublicProduct; in
                             Sedang tidak tersedia
                         </span>
                     )}
-                </div>
+                </motion.div>
 
                 <div className="flex flex-1 flex-col gap-1 p-3.5">
                     {PRODUCT_TYPE_LABELS[product.type] && PRODUCT_TYPE_LABELS[product.type].toLowerCase() !== product.name.trim().toLowerCase() && (
