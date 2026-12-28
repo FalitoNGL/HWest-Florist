@@ -12,6 +12,7 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@fontsource/bodoni-moda": "^6.0.0",
     "@hookform/resolvers": "^5.2.2",
     "@prisma/adapter-pg": "^7.2.0",
     "@prisma/client": "^7.2.0",

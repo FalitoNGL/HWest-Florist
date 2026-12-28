@@ -1,5 +1,5 @@
-import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -20,8 +20,15 @@ const manrope = localFont({
 });
 
 const bodoniModa = localFont({
-    src: "./fonts/bodonomoda/BodoniModa-700.ttf",
-    weight: "700 900",
+    src: [
+        { path: "./fonts/bodonomoda/bodoni-moda-latin-400-normal.woff2", weight: "400" },
+        { path: "./fonts/bodonomoda/bodoni-moda-latin-500-normal.woff2", weight: "500" },
+        { path: "./fonts/bodonomoda/bodoni-moda-latin-600-normal.woff2", weight: "600" },
+        { path: "./fonts/bodonomoda/bodoni-moda-latin-700-normal.woff2", weight: "700" },
+        { path: "./fonts/bodonomoda/bodoni-moda-latin-800-normal.woff2", weight: "800" },
+        { path: "./fonts/bodonomoda/bodoni-moda-latin-900-normal.woff2", weight: "900" },
+    ],
+    weight: "400 900",
     variable: "--font-bodoni",
     display: "swap",
 });
