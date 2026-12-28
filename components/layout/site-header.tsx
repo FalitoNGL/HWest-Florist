@@ -45,22 +45,22 @@ export function SiteHeader() {
                     scrolled ? "h-14" : "h-16"
                 )}
             >
-                <Link href="/" className="flex min-h-[44px] items-center gap-2" aria-label="HWest Florist, ke beranda">
+                <Link href="/" className="flex min-h-[44px] shrink-0 items-center gap-2" aria-label="HWest Florist, ke beranda">
                     <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-brand/10 text-brand">
                         <Flower2 className="size-5" />
                     </span>
-                    <span className="text-xl font-extrabold tracking-tight text-ink">
+                    <span className="whitespace-nowrap text-xl font-extrabold tracking-tight text-ink">
                         HWest<span className="font-medium text-subtle"> Florist</span>
                     </span>
                 </Link>
 
-                <nav className="hidden items-center gap-1 md:flex" aria-label="Navigasi utama">
+                <nav className="hidden min-w-0 items-center md:flex md:gap-0.5 lg:gap-1" aria-label="Navigasi utama">
                     {NAV_ITEMS.map((item) => (
                         <Link
                             key={item.href}
                             href={item.href}
                             className={cn(
-                                "inline-flex min-h-[44px] items-center rounded-chip px-3.5 text-[15px] font-medium transition-colors",
+                                "inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap rounded-chip px-2.5 text-sm font-medium transition-colors lg:px-3.5 lg:text-[15px]",
                                 isActive(item.href) ? "bg-surface text-ink" : "text-subtle hover:bg-surface hover:text-ink"
                             )}
                         >
@@ -69,8 +69,8 @@ export function SiteHeader() {
                     ))}
                 </nav>
 
-                <div className="flex items-center gap-2">
-                    <Button asChild size="sm" className="hidden sm:inline-flex">
+                <div className="flex shrink-0 items-center gap-2">
+                    <Button asChild size="sm" className="hidden lg:inline-flex">
                         <Link href="/order">Pesan Sekarang</Link>
                     </Button>
                     <button
