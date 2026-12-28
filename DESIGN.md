@@ -8,13 +8,13 @@ latar gading hangat #FBF8F5; permukaan #F7F7F7; kartu #FFFFFF; teks #222222; tek
 Manrope untuk body dan teks kecil; Playfair Display untuk hero dan judul bagian (h1, h2). Ukuran: 14, 16, 20, 24, 32, 48; judul hero desktop 64-72px, HP 40px. Isi minimal 16px.
 
 ## Bentuk
-Spasi kelipatan 4. Radius tombol 8px, kartu 14px, chip penuh. Bayangan hanya untuk hover dan elemen melayang. Lebar maksimum 1200px.
+Spasi kelipatan 4; jarak antarbagian lebih lega (py-16 di HP, py-24 di desktop). Radius tombol 8px, kartu 14px, chip penuh. Bayangan hanya untuk hover dan elemen melayang. Lebar maksimum 1200px.
 
 ## Komponen
-Kartu produk: foto 4:5, nama, "mulai Rp…", seluruh kartu bisa diklik. Kategori: chip horizontal. Galeri: 2 kolom di HP, 4 di desktop. Target sentuh minimal 44px.
+Kartu produk: foto 4:5, nama, "mulai Rp…", seluruh kartu bisa diklik. Kategori di beranda: kartu bergambar besar, geser snap di HP, grid 4 kolom di desktop. Galeri: 2 kolom di HP, 4 di desktop; foto terbuka dengan clip-path. Hero: tinggi hampir satu layar, foto dominan, judul Playfair 40px (HP) / 64-72px (desktop). Target sentuh minimal 44px.
 
 ## Motion
-150-300ms untuk interaksi, 500-800ms untuk muncul saat scroll; utamakan transform dan opacity. Daftar wajib ada di PRD. Holo dan tilt tetap ada, disesuaikan agar terlihat di latar terang.
+Hanya transform, opacity, dan clip-path; kurva ease-out `cubic-bezier(0.23, 1, 0.32, 1)` (`--ease-out`). Interaksi 150-250ms (tombol mengecil 0,97 saat ditekan, footer/header 200ms); muncul saat scroll 450-700ms sekali saja; hero masuk lewat CSS tanpa menunggu JavaScript, total maksimal 1,2 detik (foto clip-path + zoom turun, judul naik per baris, teks, tombol). Kartu produk muncul berurutan dengan jeda 50ms. Hover pembesaran foto hanya di perangkat `(hover: hover) and (pointer: fine)`. Header mengecil halus setelah scroll; transisi halaman 200ms. Semua mati bila `prefers-reduced-motion: reduce`. Halaman admin tanpa animasi dekoratif. Daftar wajib ada di PRD; holo dan tilt tetap ada, disesuaikan agar terlihat di latar terang.
 
 ## Hindari
 Gradasi teks, glow neon, kaca buram berlapis, foto stok sebagai karya HWest (foto contoh wajib berlabel), campuran bahasa.
