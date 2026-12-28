@@ -68,12 +68,12 @@ export function ProductCard({ product, index = 0 }: { product: PublicProduct; in
                         </p>
                     )}
                     <h3 className="line-clamp-2 text-base font-semibold leading-snug text-ink">{product.name}</h3>
-                    <p className="mt-auto flex flex-col gap-1 pt-2 text-base font-bold text-ink md:flex-row md:items-center md:justify-between">
-                        <span>
+                    <p className="mt-auto flex items-center justify-between gap-2 pt-2 text-base font-bold text-ink">
+                        <span className="flex flex-col md:block">
                             <span className="text-sm font-medium text-subtle">Mulai </span>
-                            {formatRupiah(product.price)}
+                            <span className="whitespace-nowrap">{formatRupiah(product.price)}</span>
                         </span>
-                        <ArrowUpRight className="size-4 shrink-0 text-brand transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                        <ArrowUpRight className="hidden size-4 shrink-0 text-brand transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 sm:block" />
                     </p>
                 </div>
             </Link>

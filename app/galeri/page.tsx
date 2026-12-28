@@ -39,7 +39,7 @@ export default async function GaleriPage() {
                             return (
                                 <Reveal
                                     key={product.id}
-                                    className={`mb-3 break-inside-avoid md:mb-4 ${RATIOS[index % RATIOS.length]}`}
+                                    className="mb-3 break-inside-avoid md:mb-4"
                                     delay={(index % 4) * 0.05}
                                 >
                                     <Link
@@ -47,7 +47,7 @@ export default async function GaleriPage() {
                                         className="group relative block overflow-hidden rounded-card border border-line bg-surface"
                                         aria-label={product.name}
                                     >
-                                        <div className="relative">
+                                        <div className={`relative ${RATIOS[index % RATIOS.length]}`}>
                                             {local ? (
                                                 <BlurImage
                                                     src={src}
@@ -68,7 +68,7 @@ export default async function GaleriPage() {
                                                 <span className="sample-badge absolute left-2 top-2">Foto contoh</span>
                                             )}
                                         </div>
-                                        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-3 pt-10 opacity-100 transition-opacity duration-200 md:opacity-0 md:group-hover:opacity-100">
+                                        <div className="absolute inset-x-0 bottom-0 hidden bg-gradient-to-t from-black/75 via-black/30 to-transparent p-3 pt-10 opacity-0 transition-opacity duration-200 md:block md:group-hover:opacity-100 md:group-focus-visible:opacity-100">
                                             <p className="text-sm font-semibold leading-snug text-white">
                                                 {product.name}
                                             </p>
