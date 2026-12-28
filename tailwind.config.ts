@@ -12,9 +12,8 @@ const config: Config = {
             colors: {
                 // Token DESIGN.md (tema terang)
                 brand: {
-                    DEFAULT: "#D81B72",
-                    dark: "#B8145F",
-                    soft: "#FF2E93",
+                    DEFAULT: "#A8344C",
+                    dark: "#8B2A3B",
                 },
                 ink: "#222222",
                 subtle: "#6A6A6A",
@@ -66,7 +65,7 @@ const config: Config = {
             },
             fontFamily: {
                 sans: ["var(--font-manrope)", "ui-sans-serif", "system-ui", "sans-serif"],
-                display: ["var(--font-playfair)", "Georgia", "serif"],
+                display: ["var(--font-bodoni)", "Georgia", "serif"],
             },
             transitionTimingFunction: {
                 // Satu kurva ease-out untuk seluruh situs (DESIGN.md)

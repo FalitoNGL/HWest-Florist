@@ -12,7 +12,8 @@
     --card-foreground: 0 0% 13%;
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 13%;
-    --primary: 332 78% 48%;
+    /* Merah anggur menggantikan pink sebagai aksen tombol (kontras teks putih di atasnya: ~6.5:1) */
+    --primary: 347 71% 23%;
     --primary-foreground: 0 0% 100%;
     --secondary: 0 0% 97%;
     --secondary-foreground: 0 0% 13%;
@@ -24,7 +25,7 @@
     --destructive-foreground: 0 0% 100%;
     --border: 0 0% 87%;
     --input: 0 0% 87%;
-    --ring: 332 78% 48%;
+    --ring: 347 71% 23%;
     --radius: 0.875rem;
 }
 
@@ -47,12 +48,12 @@
     }
 
     ::selection {
-        background: #ffd6e8;
+        background: rgba(168, 52, 76, 0.18);
         color: #222222;
     }
 
     :focus-visible {
-        outline: 2px solid #d81b72;
+        outline: 2px solid #A8344C;
         outline-offset: 2px;
     }
 

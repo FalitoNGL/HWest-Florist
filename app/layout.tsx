@@ -11,7 +11,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { getSettings } from "@/lib/settings";
 import { SITE_URL } from "@/lib/constants";
 
-// Font di-host lokal (public domain / SIL OFL) agar build tidak bergantung jaringan Google Fonts.
+// Font dipasang lokal di app/fonts agar build tidak bergantung jaringan Google Fonts.
 const manrope = localFont({
     src: "./fonts/manrope-latin-var.woff2",
     weight: "400 800",
@@ -19,10 +19,10 @@ const manrope = localFont({
     display: "swap",
 });
 
-const playfair = localFont({
-    src: "./fonts/playfair-latin-var.woff2",
-    weight: "500 700",
-    variable: "--font-playfair",
+const bodoniModa = localFont({
+    src: "./fonts/bodonomoda/BodoniModa-700.ttf",
+    weight: "700 900",
+    variable: "--font-bodoni",
     display: "swap",
 });
 
@@ -80,7 +80,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
     return (
         <html lang="id">
-            <body className={`${manrope.variable} ${playfair.variable} font-sans`}>
+            <body className={`${manrope.variable} ${bodoniModa.variable} font-sans`}>
                 <ScrollProgress />
                 <SiteHeader />
                 <main className="min-h-[60vh]">{children}</main>

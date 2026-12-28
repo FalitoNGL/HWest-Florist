@@ -2,10 +2,10 @@
 Dasar: tata letak bergaya Airbnb + galeri bergaya Pinterest (acuan: github.com/VoltAgent/awesome-design-md, folder design-md/airbnb dan design-md/pinterest). Pinjam struktur dan disiplinnya, bukan logo, font khusus, ikon, atau identitasnya. File ini mengalahkan acuan.
 
 ## Warna (tema terang)
-latar gading hangat #FBF8F5; permukaan #F7F7F7; kartu #FFFFFF; teks #222222; teks sekunder #6A6A6A; garis #DDDDDD; tombol #D81B72 (teks putih); tombol ditekan #B8145F; pink hiasan #FF2E93 hanya untuk aksi (tombol dan highlight), bukan untuk teks atau latar.
+latar gading hangat #FBF8F5; permukaan #F7F7F7; kartu #FFFFFF; teks #222222; teks sekunder #6A6A6A; garis #DDDDDD; tombol merah anggur #A8344C (teks putih); tombol ditekan #8B2A3B; pink hiasan #FF2E93 dihilangkan — aksen tombol adalah merah anggur (kontras teks putih di atasnya sekitar 6.5:1).
 
 ## Tipografi
-Manrope untuk body dan teks kecil; Playfair Display untuk hero dan judul bagian (h1, h2). Ukuran: 14, 16, 20, 24, 32, 48; judul hero desktop 64-72px, HP 40px. Isi minimal 16px.
+Manrope untuk body dan teks kecil; Bodoni Moda (dipasang lokal via next/font/local) untuk hero dan judul bagian (h1, h2). Ukuran: 14, 16, 20, 24, 32, 48; judul hero desktop 64-72px, HP 40px. Isi minimal 16px.
 
 ## Bentuk
 Spasi kelipatan 4; jarak antarbagian lebih lega (py-16 di HP, py-24 di desktop). Radius tombol 8px, kartu 14px, chip penuh. Bayangan hanya untuk hover dan elemen melayang. Lebar maksimum 1200px.
