@@ -231,7 +231,9 @@ export function OrderDetailDialog({
                                             <p className="mt-0.5 text-sm text-ink">Pilihan: {item.notes}</p>
                                         )}
                                         {item.cardMessage && (
-                                            <p className="mt-0.5 text-sm italic text-subtle">“{item.cardMessage}”</p>
+                                            <p className="mt-0.5 text-sm italic text-subtle">
+                                                Kartu ucapan: “{item.cardMessage}”
+                                            </p>
                                         )}
                                     </div>
                                     <div className="w-40">

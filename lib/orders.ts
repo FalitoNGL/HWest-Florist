@@ -95,7 +95,7 @@ export function buildOrderMessage(order: SerializedOrder): string {
     if (first?.greetingType) lines.push(`Tulisan/ucapan: ${first.greetingType}`);
     if (first?.targetName) lines.push(`Teks utama: ${first.targetName}`);
     if (first?.senderName) lines.push(`Pengirim: ${first.senderName}`);
-    if (first?.cardMessage) lines.push(`Isi kartu ucapan: ${first.cardMessage}`);
+    if (first?.cardMessage) lines.push(`Kartu ucapan: ${first.cardMessage}`);
     if (order.theme) lines.push(`Tema: ${order.theme}`);
     if (order.budget) lines.push(`Budget: ${order.budget}`);
     if (order.notes) lines.push(`Catatan: ${order.notes}`);
