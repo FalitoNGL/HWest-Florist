@@ -79,6 +79,23 @@ npm run start            # tambahkan -p 3100 bila port 3000 terpakai
 
 Jangan commit `.env` atau menulis nilai rahasia di log/dokumen.
 
+## Tempat mengganti data
+
+Semua yang masih contoh atau perlu diubah pemilik, dengan lokasinya:
+
+| Data | File / tempat |
+| --- | --- |
+| **Harga produk** | `/admin/products` (atau `prisma/seed.ts` untuk seed ulang) |
+| **Tambahan harga jenis/ukuran** | `lib/price-options.ts` — satu file, angka ditandai contoh |
+| **Templat kartu ucapan** | `lib/card-templates.ts` |
+| **Foto produk** | `/admin/products` (unggah via UploadThing atau tempel URL) — foto contoh di `public/sementara/` |
+| **Foto galeri karya** | taruh di `public/karya/`, daftarkan di `lib/karya.ts` (lihat `public/karya/README.md`) |
+| **Nomor WhatsApp, jam buka, alamat, media sosial** | `/admin/settings` (nilai bawaan di `prisma/seed.ts`) |
+| **Aturan waktu kirim** | `lib/schedule.ts` (`OPEN_TIME`, `CLOSE_TIME`, `ORDER_MIN_LEAD_MINUTES`) |
+| **Password admin** | `/admin/settings` (awal dari `ADMIN_PASSWORD` di `.env`) |
+
+Daftar lengkap yang masih butuh data pemilik: `docs/BELUM-SELESAI.md`.
+
 ## Halaman
 
 Publik:
