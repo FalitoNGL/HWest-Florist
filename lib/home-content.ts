@@ -17,28 +17,28 @@ export type Acara = {
 export const ACARA: Acara[] = [
     {
         label: "Pernikahan",
-        photo: "/sementara/bunga-07.jpg",
+        photo: "/sementara/bunga-08.jpg",
         caption: "Papan bunga dan rangkaian untuk hari akad dan resepsi.",
         kategori: "BOARD_FLOWER",
         cta: "Lihat papan bunga",
     },
     {
         label: "Wisuda",
-        photo: "/sementara/bunga-04.jpg",
+        photo: "/sementara/bunga-09.jpg",
         caption: "Buket bunga untuk ucapan kelulusan.",
         kategori: "BOUQUET",
         cta: "Lihat buket",
     },
     {
         label: "Peresmian",
-        photo: "/sementara/bunga-05.jpg",
+        photo: "/sementara/bunga-03.jpg",
         caption: "Papan bunga ucapan selamat untuk pembukaan usaha atau kantor.",
         kategori: "BOARD_FLOWER",
         cta: "Lihat papan bunga",
     },
     {
         label: "Duka cita",
-        photo: "/sementara/bunga-09.jpg",
+        photo: "/sementara/bunga-02.jpg",
         caption: "Papan bunga dan karangan untuk ucapan duka cita.",
         kategori: "BOARD_FLOWER",
         cta: "Lihat papan bunga",
@@ -62,13 +62,13 @@ export const PANELS: Panel[] = [
     {
         type: "BOUQUET",
         label: "Buket",
-        photo: "/sementara/bunga-06.jpg",
+        photo: "/sementara/bunga-07.jpg",
         subTypes: ["BOUQUET_MONEY", "BOUQUET_SNACK"],
     },
     {
         type: "DECORATION",
         label: "Dekorasi Bunga",
-        photo: "/sementara/bunga-08.jpg",
+        photo: "/sementara/bunga-11.jpg",
         subTypes: ["TABLE_FLOWER", "STANDING_FLOWER"],
     },
 ];
