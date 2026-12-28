@@ -35,11 +35,16 @@ export function SiteHeader() {
     return (
         <header
             className={cn(
-                "sticky top-0 z-40 border-b bg-white/95 backdrop-blur transition-shadow duration-200",
+                "sticky top-0 z-40 border-b bg-ivory/90 backdrop-blur transition-[border-color,box-shadow,background-color] duration-200",
                 scrolled ? "border-line shadow-card" : "border-transparent"
             )}
         >
-            <div className="container-page flex h-16 items-center justify-between gap-4">
+            <div
+                className={cn(
+                    "container-page flex items-center justify-between gap-4 transition-[height] duration-200",
+                    scrolled ? "h-14" : "h-16"
+                )}
+            >
                 <Link href="/" className="flex min-h-[44px] items-center gap-2" aria-label="HWest Florist, ke beranda">
                     <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-brand/10 text-brand">
                         <Flower2 className="size-5" />
@@ -86,7 +91,7 @@ export function SiteHeader() {
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: "auto", opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.22, ease: "easeOut" }}
+                        transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
                         className="overflow-hidden border-t border-line bg-white md:hidden"
                     >
                         <nav className="container-page flex flex-col gap-1 py-3" aria-label="Navigasi seluler">

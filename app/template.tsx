@@ -1,18 +1,24 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
 
-/** Transisi halaman: fade + naik halus setiap pindah rute. */
+/**
+ * Transisi halaman: fade + naik halus 200ms setiap pindah rute.
+ * Halaman admin/login tidak dianimasikan (tanpa animasi dekoratif).
+ */
 export default function Template({ children }: { children: React.ReactNode }) {
     const reduce = useReducedMotion();
+    const pathname = usePathname();
+    const isAdmin = pathname?.startsWith("/admin") || pathname === "/login";
 
-    if (reduce) return <>{children}</>;
+    if (reduce || isAdmin) return <>{children}</>;
 
     return (
         <motion.div
-            initial={{ opacity: 0, y: 12 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ ease: [0.22, 1, 0.36, 1], duration: 0.35 }}
+            transition={{ ease: [0.23, 1, 0.32, 1], duration: 0.2 }}
         >
             {children}
         </motion.div>
