@@ -16,15 +16,16 @@ import { OptionButtons } from "@/components/shop/option-buttons";
 import { ORDER_MIN_LEAD_MINUTES, validateDeliverySchedule, type ScheduleFieldErrors } from "@/lib/schedule";
 import type { PublicProduct } from "@/lib/types";
 
-const GREETING_SUGGESTIONS = [
-    "Selamat Menempuh Hidup Baru",
-    "Duka Cita Mendalam",
-    "Selamat Grand Opening",
-    "Selamat & Sukses",
-    "Happy Anniversary",
-    "Selamat Ulang Tahun",
-    "Semoga Lekas Sembuh",
+// Contoh ucapan sekali klik; dipilih menurut acara lalu tetap bisa diedit bebas.
+const GREETING_BY_EVENT: { acara: string; texts: string[] }[] = [
+    { acara: "Pernikahan", texts: ["Selamat Menempuh Hidup Baru", "Happy Anniversary"] },
+    { acara: "Duka cita", texts: ["Duka Cita Mendalam", "Turut Berduka Cita"] },
+    { acara: "Peresmian", texts: ["Selamat Grand Opening", "Selamat & Sukses"] },
+    { acara: "Wisuda", texts: ["Selamat Wisuda", "Sukses Selalu"] },
+    { acara: "Lainnya", texts: ["Selamat Ulang Tahun", "Semoga Lekas Sembuh"] },
 ];
+
+const GREETING_SUGGESTIONS = GREETING_BY_EVENT.flatMap((group) => group.texts);
 
 function todayJakarta(): string {
     return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
@@ -381,6 +382,32 @@ export function OrderForm({
                                             <option key={item} value={item} />
                                         ))}
                                     </datalist>
+                                    <div className="mt-2 space-y-2">
+                                        <p className="field-hint">Contoh ucapan, tekan untuk mengisi (bisa diedit):</p>
+                                        {GREETING_BY_EVENT.map((group) => (
+                                            <div key={group.acara} className="flex flex-wrap items-center gap-1.5">
+                                                <span className="text-xs font-semibold uppercase tracking-wide text-subtle">
+                                                    {group.acara}
+                                                </span>
+                                                {group.texts.map((text) => (
+                                                    <button
+                                                        key={text}
+                                                        type="button"
+                                                        onClick={() =>
+                                                            setValues((prev) => ({ ...prev, greetingType: text }))
+                                                        }
+                                                        aria-pressed={values.greetingType === text}
+                                                        className={cn(
+                                                            "chip h-9 min-h-0 px-3 text-sm",
+                                                            values.greetingType === text && "chip-active"
+                                                        )}
+                                                    >
+                                                        {text}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        ))}
+                                    </div>
                                     <FieldError message={errors.greetingType} />
                                 </div>
                                 <div>
