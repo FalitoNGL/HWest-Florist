@@ -129,6 +129,64 @@
     }
 }
 
+/* Hero beranda: masuk lewat CSS agar konten tampil tanpa menunggu JavaScript.
+   Total urutan: foto (0-800ms) -> judul per baris (150-710ms) -> teks (520-880ms) -> tombol (700-1020ms). */
+@keyframes hero-clip-open {
+    from { clip-path: inset(8% 10% 8% 10%); }
+    to { clip-path: inset(0% 0% 0% 0%); }
+}
+
+@keyframes hero-zoom-down {
+    from { transform: scale(1.14); }
+    to { transform: scale(1); }
+}
+
+@keyframes hero-drift {
+    from { transform: scale(1); }
+    to { transform: scale(1.12); }
+}
+
+@keyframes hero-rise {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes hero-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.hero-photo-open {
+    animation: hero-clip-open 800ms var(--ease-out) both;
+}
+
+.hero-photo-zoom {
+    animation: hero-zoom-down 1100ms var(--ease-out) both, hero-drift 16s ease-in-out 1100ms infinite alternate;
+}
+
+.hero-line {
+    animation: hero-rise 420ms var(--ease-out) both;
+}
+
+.hero-support {
+    animation: hero-rise 360ms var(--ease-out) both;
+}
+
+.hero-fade {
+    animation: hero-fade-in 300ms var(--ease-out) both;
+}
+
+/* Hover yang membesarkan foto hanya untuk perangkat berpointer presisi */
+.photo-zoom-target {
+    transition: transform 500ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .photo-zoom:hover .photo-zoom-target {
+        transform: scale(1.04);
+    }
+}
+
 /* Hormati preferensi pengguna: matikan motion yang tidak penting */
 @media (prefers-reduced-motion: reduce) {
     html {
@@ -146,6 +204,7 @@
 
     .animate-marquee,
     .animate-slow-zoom,
+    .hero-photo-zoom,
     .animate-petal-fall,
     .animate-float {
         animation: none !important;
