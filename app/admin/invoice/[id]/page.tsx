@@ -99,6 +99,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
                                             {[item.greetingType, item.targetName, item.senderName].filter(Boolean).join(" · ")}
                                         </p>
                                     )}
+                                    {item.notes && <p className="text-sm text-ink">Pilihan: {item.notes}</p>}
                                     {item.cardMessage && <p className="text-sm italic text-subtle">“{item.cardMessage}”</p>}
                                 </td>
                                 <td className="py-2.5 pr-3 text-right">{item.quantity}</td>

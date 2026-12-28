@@ -227,6 +227,9 @@ export function OrderDetailDialog({
                                                     .join(" · ")}
                                             </p>
                                         )}
+                                        {item.notes && (
+                                            <p className="mt-0.5 text-sm text-ink">Pilihan: {item.notes}</p>
+                                        )}
                                         {item.cardMessage && (
                                             <p className="mt-0.5 text-sm italic text-subtle">“{item.cardMessage}”</p>
                                         )}
