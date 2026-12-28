@@ -81,7 +81,7 @@
     }
 
     .chip-active {
-        @apply border-ink bg-ink text-white hover:border-ink;
+        @apply border-brand bg-brand text-white hover:border-brand;
     }
 
     .field-label {

@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { PRODUCT_TYPES, PRODUCT_TYPE_LABELS, BOARD_TYPES } from "@/lib/constants";
 import { formatRupiah } from "@/lib/format";
 import { computeUnitPrice, getPriceOptions, PRICE_OPTIONS_DISCLAIMER } from "@/lib/price-options";
+import { OptionButtons } from "@/components/shop/option-buttons";
 import type { PublicProduct } from "@/lib/types";
 
 const GREETING_SUGGESTIONS = [
@@ -247,44 +248,26 @@ export function OrderForm({
                     )}
 
                     {selectedProduct && priceOptions.jenis.length > 0 && (
-                        <div className="mt-4">
-                            <p className="field-label">Jenis</p>
-                            <div className="flex flex-wrap gap-2" role="group" aria-label="Jenis">
-                                {priceOptions.jenis.map((option) => (
-                                    <button
-                                        key={option.id}
-                                        type="button"
-                                        aria-pressed={effectiveJenis === option.id}
-                                        onClick={() => setJenisId(option.id)}
-                                        className={cn("chip", effectiveJenis === option.id && "chip-active")}
-                                    >
-                                        {option.label}
-                                        {option.addPrice > 0 ? ` (+${formatRupiah(option.addPrice)})` : ""}
-                                    </button>
-                                ))}
-                            </div>
-                            <input type="hidden" name="optionJenis" value={effectiveJenis} />
+                        <div>
+                            <OptionButtons
+                                title="Jenis"
+                                name="optionJenis"
+                                options={priceOptions.jenis}
+                                value={effectiveJenis}
+                                onChange={setJenisId}
+                            />
                             <FieldError message={errors.optionJenis} />
                         </div>
                     )}
                     {selectedProduct && priceOptions.ukuran.length > 0 && (
-                        <div className="mt-4">
-                            <p className="field-label">Ukuran</p>
-                            <div className="flex flex-wrap gap-2" role="group" aria-label="Ukuran">
-                                {priceOptions.ukuran.map((option) => (
-                                    <button
-                                        key={option.id}
-                                        type="button"
-                                        aria-pressed={effectiveUkuran === option.id}
-                                        onClick={() => setUkuranId(option.id)}
-                                        className={cn("chip", effectiveUkuran === option.id && "chip-active")}
-                                    >
-                                        {option.label}
-                                        {option.addPrice > 0 ? ` (+${formatRupiah(option.addPrice)})` : ""}
-                                    </button>
-                                ))}
-                            </div>
-                            <input type="hidden" name="optionUkuran" value={effectiveUkuran} />
+                        <div>
+                            <OptionButtons
+                                title="Ukuran"
+                                name="optionUkuran"
+                                options={priceOptions.ukuran}
+                                value={effectiveUkuran}
+                                onChange={setUkuranId}
+                            />
                             <FieldError message={errors.optionUkuran} />
                         </div>
                     )}

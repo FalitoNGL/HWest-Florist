@@ -9,6 +9,9 @@ import type { ProductTypeValue } from "./constants";
 export const PRICE_OPTIONS_DISCLAIMER =
     "Harga contoh, belum harga pasti. Harga akhir dikonfirmasi toko lewat WhatsApp.";
 
+/** Versi pendek bila keterangan "harga contoh" sudah tertulis di deskripsi produk. */
+export const PRICE_CONFIRMED_NOTE = "Harga akhir dikonfirmasi toko lewat WhatsApp.";
+
 export type PriceOption = {
     id: string;
     label: string;
