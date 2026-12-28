@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Clock, MapPin, MessageCircle, PackageSearch, Send } from "lucide-react";
 import { HomeHero } from "@/components/home/home-hero";
+import { UntukAcara } from "@/components/home/untuk-acara";
 import { MarqueeGallery } from "@/components/home/marquee-gallery";
 import { TiltHighlight } from "@/components/home/tilt-highlight";
 import { ProductGrid } from "@/components/shop/product-card";
@@ -49,6 +50,8 @@ export default async function HomePage() {
     return (
         <>
             <HomeHero waPhone={settings.WHATSAPP_NUMBER} />
+
+            <UntukAcara />
 
             {/* Kategori: kartu bergambar besar, bisa digeser di HP */}
             <section className="container-page pt-12 md:pt-20">
