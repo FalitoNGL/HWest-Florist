@@ -13,6 +13,7 @@ import { PRODUCT_TYPES, PRODUCT_TYPE_LABELS, BOARD_TYPES } from "@/lib/constants
 import { formatRupiah } from "@/lib/format";
 import { computeUnitPrice, getPriceOptions, PRICE_OPTIONS_DISCLAIMER } from "@/lib/price-options";
 import { OptionButtons } from "@/components/shop/option-buttons";
+import { CARD_MESSAGE_MAX, CARD_MODE_LABELS, CARD_TEMPLATES, type CardMode } from "@/lib/card-templates";
 import { ORDER_MIN_LEAD_MINUTES, validateDeliverySchedule, type ScheduleFieldErrors } from "@/lib/schedule";
 import type { PublicProduct } from "@/lib/types";
 
@@ -97,6 +98,18 @@ export function OrderForm({
     //   controlled (value + onChange) agar tidak terhapus saat server menolak pesanan.
     // - Select produk perlu dipulihkan manual lewat ref karena prop value tidak berubah.
     const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
+    // Templat tidak menimpa ketikan pelanggan tanpa konfirmasi.
+    function applyTemplate(text: string) {
+        const current = values.cardMessage.trim();
+        const isTemplate = CARD_TEMPLATES.some((t) => t.text === current);
+        if (!current || isTemplate) {
+            setValues((prev) => ({ ...prev, cardMessage: text }));
+            setPendingTemplate("");
+        } else {
+            setPendingTemplate(text);
+        }
+    }
+
     const setValue = (field: keyof FormValues) => (event: { target: { value: string } }) => {
         setValues((prev) => ({ ...prev, [field]: event.target.value }));
         if (field === "deliveryDate" || field === "deliveryTime") {
@@ -106,6 +119,9 @@ export function OrderForm({
     const [clientErrors, setClientErrors] = useState<ScheduleFieldErrors>({});
     // Contoh ucapan: acara dipilih dulu, contoh hanya untuk acara itu (hemat tinggi di HP).
     const [acaraUcapan, setAcaraUcapan] = useState("");
+    // Kartu ucapan buket: templat, tulis sendiri, atau tanpa kartu.
+    const [cardMode, setCardMode] = useState<CardMode>("sendiri");
+    const [pendingTemplate, setPendingTemplate] = useState("");
     const openedRef = useRef(false);
     const productSelectRef = useRef<HTMLSelectElement>(null);
 
@@ -458,16 +474,107 @@ export function OrderForm({
                         {showCardFields && (
                             <div className="mt-4 space-y-4">
                                 <div>
-                                    <Label htmlFor="cardMessage">Isi kartu ucapan</Label>
-                                    <Textarea
-                                        id="cardMessage"
-                                        name="cardMessage"
-                                        placeholder="Tulis pesan yang akan dicetak di kartu"
-                                        maxLength={500}
-                                        value={values.cardMessage}
-                                        onChange={setValue("cardMessage")}
-                                    />
+                                    <Label htmlFor="cardMessage">Kartu ucapan</Label>
+                                    <div className="mt-1.5 flex flex-wrap gap-2" role="group" aria-label="Jenis kartu ucapan">
+                                        {(Object.keys(CARD_MODE_LABELS) as CardMode[]).map((mode) => (
+                                            <button
+                                                key={mode}
+                                                type="button"
+                                                aria-pressed={cardMode === mode}
+                                                onClick={() => setCardMode(mode)}
+                                                className={cn("chip", cardMode === mode && "chip-active")}
+                                            >
+                                                {CARD_MODE_LABELS[mode]}
+                                            </button>
+                                        ))}
+                                    </div>
+                                    <p className="field-hint">
+                                        {cardMode === "tanpa"
+                                            ? "Buket dikirim tanpa kartu. Teks yang sudah ditulis tidak dikirim."
+                                            : cardMode === "templat"
+                                              ? "Pilih templat, lalu sunting teksnya bila perlu."
+                                              : "Tulis ucapan sendiri, maksimal 500 karakter."}
+                                    </p>
+
+                                    {cardMode === "templat" && (
+                                        <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Templat kartu">
+                                            {CARD_TEMPLATES.map((template) => (
+                                                <button
+                                                    key={template.id}
+                                                    type="button"
+                                                    aria-pressed={values.cardMessage === template.text}
+                                                    onClick={() => applyTemplate(template.text)}
+                                                    className={cn(
+                                                        "chip h-9 min-h-0 px-3 text-sm",
+                                                        values.cardMessage === template.text && "chip-active"
+                                                    )}
+                                                >
+                                                    {template.label}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    )}
+
+                                    {pendingTemplate && (
+                                        <div
+                                            role="alert"
+                                            className="mt-3 rounded-btn border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-900"
+                                        >
+                                            <p>Ganti ucapan yang sudah ditulis dengan templat ini?</p>
+                                            <div className="mt-2 flex gap-2">
+                                                <button
+                                                    type="button"
+                                                    className="chip h-9 min-h-0 px-3 text-sm chip-active"
+                                                    onClick={() => {
+                                                        setValues((prev) => ({ ...prev, cardMessage: pendingTemplate }));
+                                                        setPendingTemplate("");
+                                                    }}
+                                                >
+                                                    Ganti
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    className="chip h-9 min-h-0 px-3 text-sm"
+                                                    onClick={() => setPendingTemplate("")}
+                                                >
+                                                    Batal
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {cardMode !== "tanpa" && (
+                                        <>
+                                            <Textarea
+                                                id="cardMessage"
+                                                name="cardMessage"
+                                                placeholder="Tulis pesan yang akan dicetak di kartu"
+                                                maxLength={CARD_MESSAGE_MAX}
+                                                value={values.cardMessage}
+                                                onChange={setValue("cardMessage")}
+                                                className="mt-3"
+                                            />
+                                            <p className="field-hint text-right">
+                                                {values.cardMessage.length}/{CARD_MESSAGE_MAX}
+                                            </p>
+                                        </>
+                                    )}
+                                    {cardMode === "tanpa" && <input type="hidden" name="cardMessage" value="" />}
                                     <FieldError message={errors.cardMessage} />
+
+                                    {cardMode !== "tanpa" && (
+                                        <div className="mt-4 rounded-card border border-line bg-ivory p-5">
+                                            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand">
+                                                Pratinjau kartu
+                                            </p>
+                                            <p className="mt-2 whitespace-pre-line font-display text-xl leading-snug text-ink">
+                                                {values.cardMessage.trim() || "Teks kartu akan tampil di sini."}
+                                            </p>
+                                            {values.senderName.trim() && (
+                                                <p className="mt-3 text-sm text-subtle">— {values.senderName.trim()}</p>
+                                            )}
+                                        </div>
+                                    )}
                                 </div>
                                 <div>
                                     <Label htmlFor="senderName">Pengirim</Label>
