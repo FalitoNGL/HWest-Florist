@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useRef, useState } from "react";
+import { useActionState, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, MessageCircle, PartyPopper } from "lucide-react";
 import { createOrder, type OrderFormState } from "@/app/actions/order";
@@ -13,6 +13,7 @@ import { PRODUCT_TYPES, PRODUCT_TYPE_LABELS, BOARD_TYPES } from "@/lib/constants
 import { formatRupiah } from "@/lib/format";
 import { computeUnitPrice, getPriceOptions, PRICE_OPTIONS_DISCLAIMER } from "@/lib/price-options";
 import { OptionButtons } from "@/components/shop/option-buttons";
+import { ORDER_MIN_LEAD_MINUTES, validateDeliverySchedule, type ScheduleFieldErrors } from "@/lib/schedule";
 import type { PublicProduct } from "@/lib/types";
 
 const GREETING_SUGGESTIONS = [
@@ -95,8 +96,13 @@ export function OrderForm({
     //   controlled (value + onChange) agar tidak terhapus saat server menolak pesanan.
     // - Select produk perlu dipulihkan manual lewat ref karena prop value tidak berubah.
     const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
-    const setValue = (field: keyof FormValues) => (event: { target: { value: string } }) =>
+    const setValue = (field: keyof FormValues) => (event: { target: { value: string } }) => {
         setValues((prev) => ({ ...prev, [field]: event.target.value }));
+        if (field === "deliveryDate" || field === "deliveryTime") {
+            setClientErrors((prev) => ({ ...prev, [field]: undefined }));
+        }
+    };
+    const [clientErrors, setClientErrors] = useState<ScheduleFieldErrors>({});
     const openedRef = useRef(false);
     const productSelectRef = useRef<HTMLSelectElement>(null);
 
@@ -126,7 +132,25 @@ export function OrderForm({
     // Nomor bagian tidak boleh loncat: bagian 3 hanya muncul bila ada isinya.
     const showBagianUcapan = showTextFields || showCardFields || showCustomFields;
 
-    const errors = state && !state.success ? state.fieldErrors ?? {} : {};
+    const serverErrors = state && !state.success ? state.fieldErrors ?? {} : {};
+    const errors: Record<string, string> = { ...serverErrors, ...clientErrors };
+
+    // Validasi jadwal di client sebelum dikirim; server memeriksa ulang dengan aturan yang sama.
+    function handleSubmit(event: FormEvent<HTMLFormElement>) {
+        const scheduleErrors = validateDeliverySchedule(
+            values.deliveryDate,
+            values.deliveryTime,
+            new Date(),
+            ORDER_MIN_LEAD_MINUTES
+        );
+        const hasScheduleError = Boolean(scheduleErrors.deliveryDate || scheduleErrors.deliveryTime);
+        setClientErrors(scheduleErrors);
+        if (hasScheduleError) {
+            event.preventDefault();
+            const firstInvalid = scheduleErrors.deliveryDate ? "deliveryDate" : "deliveryTime";
+            document.getElementById(firstInvalid)?.focus();
+        }
+    }
 
     // Buka WhatsApp otomatis sekali saat pesanan berhasil disimpan.
     useEffect(() => {
@@ -177,7 +201,12 @@ export function OrderForm({
     }
 
     return (
-        <form action={formAction} className="grid gap-8 lg:grid-cols-[1fr_340px] lg:items-start" noValidate>
+        <form
+            action={formAction}
+            onSubmit={handleSubmit}
+            className="grid gap-8 lg:grid-cols-[1fr_340px] lg:items-start"
+            noValidate
+        >
             {/* Honeypot anti-spam: tersembunyi dari pengguna, hanya terisi oleh bot */}
             <div aria-hidden="true" className="pointer-events-none absolute -left-[9999px] top-auto h-px w-px overflow-hidden">
                 <label htmlFor="website">Website</label>
@@ -323,7 +352,10 @@ export function OrderForm({
                             <FieldError message={errors.quantity} />
                         </div>
                     </div>
-                    <p className="field-hint">Jam toko 08.00–22.00 WIB. Jadwal di luar jam toko akan dikonfirmasi admin.</p>
+                    <p className="field-hint">
+                        Jam toko 08.00–22.00 WIB. Tanggal lampau dan jam yang sudah lewat tidak bisa dipilih.
+                        {ORDER_MIN_LEAD_MINUTES > 0 && ` Pesanan paling cepat ${ORDER_MIN_LEAD_MINUTES} menit dari sekarang.`}
+                    </p>
                 </fieldset>
 
                 {/* 3. Ucapan / permintaan khusus (hanya untuk jenis produk tertentu) */}

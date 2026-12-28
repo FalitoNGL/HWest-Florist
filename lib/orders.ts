@@ -5,6 +5,7 @@ import { formatDateTime, formatRupiah, whatsappLink } from "./format";
 import { getSettings } from "./settings";
 import { fieldErrorsFrom, orderInputSchema } from "./validation";
 import { computeUnitPrice, resolveSelection } from "./price-options";
+import { validateDeliverySchedule } from "./schedule";
 import { notifyNewOrder } from "./notify";
 import { checkPersistentRateLimit } from "./rate-limit";
 import type { SerializedOrder, TrackOrderView } from "./types";
@@ -70,11 +71,6 @@ export function generateOrderCode(): string {
 
 export function normalizeOrderCode(value: string): string {
     return value.trim().toUpperCase();
-}
-
-function startOfTodayJakarta(): Date {
-    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
-    return new Date(`${today}T00:00:00+07:00`);
 }
 
 /** Pesan WhatsApp berisi semua isian penting + kode pesanan. */
@@ -210,20 +206,21 @@ export async function createOrderRecord(
         };
     }
 
-    // 2. Jadwal kirim (WIB, UTC+7)
+    // 2. Jadwal kirim (WIB, UTC+7) — aturan sama dengan client, lihat lib/schedule.ts
+    const scheduleErrors = validateDeliverySchedule(data.deliveryDate, data.deliveryTime);
+    if (scheduleErrors.deliveryDate || scheduleErrors.deliveryTime) {
+        return {
+            success: false,
+            error: scheduleErrors.deliveryDate ?? scheduleErrors.deliveryTime ?? "Jadwal kirim tidak valid.",
+            fieldErrors: scheduleErrors,
+        };
+    }
     const deliveryTime = new Date(`${data.deliveryDate}T${data.deliveryTime}:00+07:00`);
     if (Number.isNaN(deliveryTime.getTime())) {
         return {
             success: false,
             error: "Jadwal kirim tidak valid.",
             fieldErrors: { deliveryDate: "Tanggal/jam tidak valid" },
-        };
-    }
-    if (deliveryTime < startOfTodayJakarta()) {
-        return {
-            success: false,
-            error: "Jadwal kirim sudah lewat.",
-            fieldErrors: { deliveryDate: "Tanggal kirim sudah lewat" },
         };
     }
 
