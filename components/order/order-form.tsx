@@ -33,6 +33,40 @@ function FieldError({ message }: { message?: string }) {
     return <p className="field-error">{message}</p>;
 }
 
+type FormValues = {
+    greetingType: string;
+    targetName: string;
+    senderName: string;
+    cardMessage: string;
+    theme: string;
+    budget: string;
+    notes: string;
+    deliveryDate: string;
+    deliveryTime: string;
+    customerName: string;
+    customerPhone: string;
+    recipientName: string;
+    recipientPhone: string;
+    deliveryAddress: string;
+};
+
+const INITIAL_VALUES: FormValues = {
+    greetingType: "",
+    targetName: "",
+    senderName: "",
+    cardMessage: "",
+    theme: "",
+    budget: "",
+    notes: "",
+    deliveryDate: "",
+    deliveryTime: "10:00",
+    customerName: "",
+    customerPhone: "",
+    recipientName: "",
+    recipientPhone: "",
+    deliveryAddress: "",
+};
+
 export function OrderForm({
     products,
     initialProductId = "",
@@ -55,7 +89,23 @@ export function OrderForm({
     const [quantity, setQuantity] = useState(1);
     const [jenisId, setJenisId] = useState(initialJenis);
     const [ukuranId, setUkuranId] = useState(initialUkuran);
+    // Simpan isian form:
+    // - React 19 mereset field native setelah <form action>, jadi semua kolom teks wajib
+    //   controlled (value + onChange) agar tidak terhapus saat server menolak pesanan.
+    // - Select produk perlu dipulihkan manual lewat ref karena prop value tidak berubah.
+    const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
+    const setValue = (field: keyof FormValues) => (event: { target: { value: string } }) =>
+        setValues((prev) => ({ ...prev, [field]: event.target.value }));
     const openedRef = useRef(false);
+    const productSelectRef = useRef<HTMLSelectElement>(null);
+
+    // React 19 mengosongkan field native setelah <form action>. Select produk tidak ikut
+    // di-render ulang karena prop value tidak berubah, jadi nilainya dipulihkan manual.
+    useEffect(() => {
+        if (state && !state.success && productSelectRef.current && productSelectRef.current.value !== productId) {
+            productSelectRef.current.value = productId;
+        }
+    }, [state, productId]);
 
     const selectedProduct = useMemo(() => products.find((p) => p.id === productId) ?? null, [products, productId]);
     const priceOptions = selectedProduct ? getPriceOptions(selectedProduct.type) : { jenis: [], ukuran: [] };
@@ -150,6 +200,7 @@ export function OrderForm({
                         <select
                             id="productId"
                             name="productId"
+                            ref={productSelectRef}
                             value={productId}
                             onChange={(e) => {
                                 setProductId(e.target.value);
@@ -255,6 +306,8 @@ export function OrderForm({
                                 type="date"
                                 required
                                 min={todayJakarta()}
+                                value={values.deliveryDate}
+                                onChange={setValue("deliveryDate")}
                                 aria-invalid={Boolean(errors.deliveryDate)}
                             />
                             <FieldError message={errors.deliveryDate} />
@@ -266,7 +319,8 @@ export function OrderForm({
                                 name="deliveryTime"
                                 type="time"
                                 required
-                                defaultValue="10:00"
+                                value={values.deliveryTime}
+                                onChange={setValue("deliveryTime")}
                                 aria-invalid={Boolean(errors.deliveryTime)}
                             />
                             <FieldError message={errors.deliveryTime} />
@@ -304,6 +358,8 @@ export function OrderForm({
                                         name="greetingType"
                                         list="greeting-suggestions"
                                         placeholder="mis. Selamat Grand Opening"
+                                        value={values.greetingType}
+                                        onChange={setValue("greetingType")}
                                     />
                                     <datalist id="greeting-suggestions">
                                         {GREETING_SUGGESTIONS.map((item) => (
@@ -314,12 +370,24 @@ export function OrderForm({
                                 </div>
                                 <div>
                                     <Label htmlFor="targetName">Teks utama papan</Label>
-                                    <Input id="targetName" name="targetName" placeholder="mis. Budi & Siti / PT Maju Jaya" />
+                                    <Input
+                                        id="targetName"
+                                        name="targetName"
+                                        placeholder="mis. Budi & Siti / PT Maju Jaya"
+                                        value={values.targetName}
+                                        onChange={setValue("targetName")}
+                                    />
                                     <FieldError message={errors.targetName} />
                                 </div>
                                 <div>
                                     <Label htmlFor="senderName">Pengirim</Label>
-                                    <Input id="senderName" name="senderName" placeholder="mis. Keluarga Besar" />
+                                    <Input
+                                        id="senderName"
+                                        name="senderName"
+                                        placeholder="mis. Keluarga Besar"
+                                        value={values.senderName}
+                                        onChange={setValue("senderName")}
+                                    />
                                     <FieldError message={errors.senderName} />
                                 </div>
                             </div>
@@ -334,12 +402,20 @@ export function OrderForm({
                                         name="cardMessage"
                                         placeholder="Tulis pesan yang akan dicetak di kartu"
                                         maxLength={500}
+                                        value={values.cardMessage}
+                                        onChange={setValue("cardMessage")}
                                     />
                                     <FieldError message={errors.cardMessage} />
                                 </div>
                                 <div>
                                     <Label htmlFor="senderName">Pengirim</Label>
-                                    <Input id="senderName" name="senderName" placeholder="mis. Rina" />
+                                    <Input
+                                        id="senderName"
+                                        name="senderName"
+                                        placeholder="mis. Rina"
+                                        value={values.senderName}
+                                        onChange={setValue("senderName")}
+                                    />
                                     <FieldError message={errors.senderName} />
                                 </div>
                             </div>
@@ -350,14 +426,26 @@ export function OrderForm({
                                 {(showCustomFields || showTextFields) && (
                                     <div>
                                         <Label htmlFor="theme">Tema / warna</Label>
-                                        <Input id="theme" name="theme" placeholder="mis. putih-hijau, nuansa elegan" />
+                                        <Input
+                                            id="theme"
+                                            name="theme"
+                                            placeholder="mis. putih-hijau, nuansa elegan"
+                                            value={values.theme}
+                                            onChange={setValue("theme")}
+                                        />
                                         <FieldError message={errors.theme} />
                                     </div>
                                 )}
                                 {showCustomFields && (
                                     <div>
                                         <Label htmlFor="budget">Budget</Label>
-                                        <Input id="budget" name="budget" placeholder="mis. Rp 500.000 – 750.000" />
+                                        <Input
+                                            id="budget"
+                                            name="budget"
+                                            placeholder="mis. Rp 500.000 – 750.000"
+                                            value={values.budget}
+                                            onChange={setValue("budget")}
+                                        />
                                         <FieldError message={errors.budget} />
                                     </div>
                                 )}
@@ -371,6 +459,8 @@ export function OrderForm({
                                 name="notes"
                                 placeholder="Pantangan bunga, patokan lokasi, atau permintaan lain"
                                 maxLength={500}
+                                value={values.notes}
+                                onChange={setValue("notes")}
                             />
                             <FieldError message={errors.notes} />
                         </div>
@@ -385,7 +475,14 @@ export function OrderForm({
                     <div className="mt-4 grid gap-4 sm:grid-cols-2">
                         <div>
                             <Label htmlFor="customerName">Nama pemesan</Label>
-                            <Input id="customerName" name="customerName" required autoComplete="name" />
+                            <Input
+                                id="customerName"
+                                name="customerName"
+                                required
+                                autoComplete="name"
+                                value={values.customerName}
+                                onChange={setValue("customerName")}
+                            />
                             <FieldError message={errors.customerName} />
                         </div>
                         <div>
@@ -398,12 +495,20 @@ export function OrderForm({
                                 inputMode="tel"
                                 autoComplete="tel"
                                 placeholder="08xx xxxx xxxx"
+                                value={values.customerPhone}
+                                onChange={setValue("customerPhone")}
                             />
                             <FieldError message={errors.customerPhone} />
                         </div>
                         <div>
                             <Label htmlFor="recipientName">Nama penerima</Label>
-                            <Input id="recipientName" name="recipientName" required />
+                            <Input
+                                id="recipientName"
+                                name="recipientName"
+                                required
+                                value={values.recipientName}
+                                onChange={setValue("recipientName")}
+                            />
                             <FieldError message={errors.recipientName} />
                         </div>
                         <div>
@@ -415,6 +520,8 @@ export function OrderForm({
                                 required
                                 inputMode="tel"
                                 placeholder="08xx xxxx xxxx"
+                                value={values.recipientPhone}
+                                onChange={setValue("recipientPhone")}
                             />
                             <FieldError message={errors.recipientPhone} />
                         </div>
@@ -426,6 +533,8 @@ export function OrderForm({
                                 required
                                 placeholder="Nama jalan, nomor rumah, patokan, kelurahan, kota"
                                 minLength={10}
+                                value={values.deliveryAddress}
+                                onChange={setValue("deliveryAddress")}
                             />
                             <FieldError message={errors.deliveryAddress} />
                         </div>
