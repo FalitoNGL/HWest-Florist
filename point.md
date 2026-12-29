@@ -223,3 +223,13 @@ Selesai (logo baru pemilik + ikon tab, 29 Des 2026, branch `rebuild`):
 - Verifikasi: `npx tsc --noEmit` exit 0, `npm run lint` bersih, `npm test` 8 file/47 tes lulus, `npm run build` "Compiled successfully". Penilaian visual lewat vision: login 375 (logo rapi, proporsional, tidak gepeng), sidebar admin 1280 (logo menggantikan ikon tas, "Panel admin" utuh), header beranda 375 (logo proporsional, tidak menabrak tombol menu).
 - Belum sempat diperiksa: halaman admin versi HP (`AdminBottomNav` tidak memakai logo jadi tidak diubah), tampilan login 1280 lewat mata (hanya diukur DOM 160x106), cache gambar harus dihapus manual (`rm -rf .next/cache/images`) agar next/image memakai file logo baru — sudah dilakukan di sini, catat untuk deploy.
 - Catatan: `docs/PERBAIKAN.md`, `docs/review-shots/sesudah/*.jpg`, `docs/TAMPILAN*`, `docs/PROMPT-REDESIGN.md`, `docs/review-shots/tampilan/` masih dirty/untracked dari pekerjaan lain (tidak disentuh).
+
+Selesai (lambda + teks logo, 29 Des 2026, branch `rebuild`, commit `a798e8b`):
+- `public/brand/logo-mawar-lambang.png` (497x260) = potongan lambang HW dari `logo-mawar-navbar.png` (bbox 24..520 x 24..283) lewat sharp `.extract`, tanpa digambar ulang; dicek piksel hasil potong identik dengan area asli.
+- Navbar (`components/layout/site-header.tsx`): `Image` lambang 497x260, `h-10` (40px) HP / `md:h-11` (44px) desktop, alt kosong (dekoratif karena teks di sebelahnya), plus `<span>` "HWest Florist" `font-display text-base md:text-xl` (16px/20px) `text-brand`. Diukur 375: img 76x40, teks 16px rgb(142,47,82) bodoniModa, header 65px, link 44px, tidak tumpang tindih; 768/1280: img 84x44, teks 20px, tanpa overflow.
+- Sidebar admin (`components/admin/sidebar.tsx`): lambang 497x260 `h-8` (61x32) + teks "HWest Florist" 16px `font-display text-brand`, "Panel admin" 12px di bawahnya; diukur 1280: tanpa overlap/overflow di sidebar.
+- `public/manifest.json`: `"purpose": "any"` (sebelumnya "any maskable"), ikon tetap `/icon.png`.
+- Tanpa overflow di 24 kombinasi (9 halaman x 375/768/1280).
+- Verifikasi: tsc exit 0, lint bersih, vitest 8 file/47 tes lulus, build "Compiled successfully".
+- Belum: penilaian visual lewat vision untuk header/lambang/sidebar — API vision balas 504 tiga kali (retryable, diminta tunggu 120 dtk); sudah ditunggu dan tetap 504, jadi penilaian visual belum dilakukan. Yang terverifikasi hanya ukuran DOM dan piksel potongan.
+- Catatan: `docs/PERBAIKAN.md`, `docs/review-shots/sesudah/*.jpg`, `docs/TAMPILAN*`, `docs/PROMPT-REDESIGN.md`, `docs/review-shots/tampilan/` masih dirty/untracked dari pekerjaan lain (tidak disentuh).
