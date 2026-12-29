@@ -386,8 +386,8 @@ export function OrderForm({
                         </div>
                     </div>
                     <p className="field-hint">
-                        {MIN_LEAD_MESSAGE} Jam kirim bebas, jam berapa pun boleh. Jam toko {storeHours} WIB;
-                        bila di luar jam buka, {OUTSIDE_HOURS_NOTE.toLowerCase()}.
+                        {MIN_LEAD_MESSAGE} Jam kirim bebas, jam berapa pun boleh. Jam toko {storeHours} WIB; bila di
+                        luar jam buka, akan dikonfirmasi lewat WhatsApp.
                     </p>
                     {isOutsideStoreHours(values.deliveryTime) && (
                         <p className="mt-2 text-sm font-medium text-brand">{OUTSIDE_HOURS_NOTE}.</p>
