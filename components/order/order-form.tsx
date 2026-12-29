@@ -15,6 +15,7 @@ import { formatRupiah } from "@/lib/format";
 import { computeUnitPrice, getPriceOptions, PRICE_OPTIONS_DISCLAIMER } from "@/lib/price-options";
 import { OptionButtons } from "@/components/shop/option-buttons";
 import { CARD_MESSAGE_MAX, CARD_MODE_LABELS, CARD_TEMPLATES, type CardMode } from "@/lib/card-templates";
+import { GREETING_BY_EVENT } from "@/lib/home-content";
 import {
     earliestDeliverySlot,
     isOutsideStoreHours,
@@ -26,16 +27,8 @@ import {
 } from "@/lib/schedule";
 import type { PublicProduct } from "@/lib/types";
 
-// Contoh ucapan sekali klik; dipilih menurut acara lalu tetap bisa diedit bebas.
-const GREETING_BY_EVENT: { acara: string; texts: string[] }[] = [
-    { acara: "Pernikahan", texts: ["Selamat Menempuh Hidup Baru", "Happy Anniversary"] },
-    { acara: "Duka cita", texts: ["Duka Cita Mendalam", "Turut Berduka Cita"] },
-    { acara: "Peresmian", texts: ["Selamat Grand Opening", "Selamat & Sukses"] },
-    { acara: "Wisuda", texts: ["Selamat Wisuda", "Sukses Selalu"] },
-    { acara: "Lainnya", texts: ["Selamat Ulang Tahun", "Semoga Lekas Sembuh"] },
-];
-
-const GREETING_SUGGESTIONS = GREETING_BY_EVENT.flatMap((group) => group.texts);
+// Contoh ucapan sekali klik; acaranya sama dengan beranda (lib/home-content.ts), lalu bisa diedit bebas.
+const GREETING_SUGGESTIONS = Array.from(new Set(GREETING_BY_EVENT.flatMap((group) => group.texts)));
 
 function todayJakarta(): string {
     return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());

@@ -25,15 +25,16 @@ export function UntukAcara() {
                     <h2 className="font-display text-4xl font-medium leading-[1.05] text-ink md:text-[52px]">
                         Untuk acara apa?
                     </h2>
-                    <ul className="mt-6 flex flex-col">
+                    {/* HP: 2 kolom agar delapan acara tidak terlalu panjang; desktop: satu kolom serif besar */}
+                    <ul className="mt-6 grid grid-cols-2 gap-x-3 md:flex md:flex-col">
                         {ACARA.map((item, index) => {
                             const aktifItem = aktif === index;
                             return (
-                                <li key={item.label}>
+                                <li key={item.label} className="min-w-0">
                                     <button
                                         type="button"
                                         aria-pressed={aktifItem}
-                                        className={`inline-flex min-h-[56px] w-full items-center gap-4 border-b border-line py-3 text-left font-display text-[34px] leading-none transition-colors duration-200 md:min-h-[72px] md:text-[52px] ${
+                                        className={`flex min-h-[56px] w-full items-center gap-2 border-b border-line py-3 text-left font-display text-xl leading-tight transition-colors duration-200 md:min-h-[72px] md:gap-4 md:text-[52px] md:leading-none ${
                                             aktifItem ? "text-brand" : "text-ink/55 hover:text-ink"
                                         }`}
                                         onPointerEnter={() => pilih(index)}
@@ -43,7 +44,7 @@ export function UntukAcara() {
                                         <span className="min-w-0">{item.label}</span>
                                         <ArrowRight
                                             aria-hidden
-                                            className={`ml-auto size-6 shrink-0 transition-opacity duration-200 ${
+                                            className={`ml-auto hidden size-6 shrink-0 transition-opacity duration-200 md:block ${
                                                 aktifItem ? "opacity-100" : "opacity-0"
                                             }`}
                                         />
