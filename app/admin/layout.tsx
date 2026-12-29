@@ -6,6 +6,9 @@ import { isAdmin } from "@/lib/session";
 export const metadata = {
     title: "Admin",
     robots: { index: false, follow: false },
+    // Panel admin bisa dipasang sebagai aplikasi (PWA).
+    manifest: "/manifest-admin.json",
+    appleWebApp: { capable: true, title: "HWest Admin", statusBarStyle: "default" },
 };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {

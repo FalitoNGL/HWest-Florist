@@ -1,0 +1,21 @@
+{
+    "name": "HWest Florist Admin",
+    "short_name": "HWest Admin",
+    "description": "Panel admin HWest Florist: pesanan, produk, pengaturan.",
+    "start_url": "/admin/dashboard",
+    "scope": "/admin",
+    "display": "standalone",
+    "background_color": "#FBF1EF",
+    "theme_color": "#8E2F52",
+    "orientation": "portrait-primary",
+    "icons": [
+        {
+            "src": "/icon.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        }
+    ],
+    "lang": "id",
+    "dir": "ltr"
+}

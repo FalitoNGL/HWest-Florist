@@ -33,6 +33,8 @@ seed_error*.log
 
 # env files (can opt-in for committing if needed)
 .env*
+# contoh env (hanya placeholder kosong, tanpa rahasia) boleh di-commit
+!.env.example
 
 # vercel
 .vercel

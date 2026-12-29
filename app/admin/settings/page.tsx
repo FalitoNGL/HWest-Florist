@@ -2,6 +2,8 @@ import { SettingsForms } from "@/components/admin/settings-forms";
 import { ClosedDatesForm } from "@/components/admin/closed-dates-form";
 import { getSettings } from "@/lib/settings";
 import { getClosedDates } from "@/lib/closed-dates";
+import { pushPublicKey } from "@/lib/push";
+import { PushToggle } from "@/components/admin/push-toggle";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +24,14 @@ export default async function AdminSettingsPage() {
             <div className="mt-6">
                 <ClosedDatesForm closedDates={closedDates} />
             </div>
+            <section className="surface-card mt-6 space-y-3 p-5 md:p-6">
+                <h2 className="text-xl font-bold">Notifikasi admin</h2>
+                <p className="text-base text-subtle">
+                    Aktifkan notifikasi di perangkat ini agar pesanan baru langsung masuk, termasuk saat panel admin
+                    dipasang sebagai aplikasi.
+                </p>
+                <PushToggle vapidPublicKey={pushPublicKey()} />
+            </section>
         </div>
     );
 }

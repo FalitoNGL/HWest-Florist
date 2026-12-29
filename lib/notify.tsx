@@ -1,6 +1,7 @@
 import { Resend } from "resend";
 import OrderEmail from "@/components/emails/order-email";
 import { formatDateTime, formatRupiah } from "./format";
+import { sendAdminPush } from "./push";
 import type { SerializedOrder } from "./types";
 
 /**
@@ -37,6 +38,13 @@ export async function notifyNewOrder(order: SerializedOrder): Promise<void> {
         } catch (error) {
             console.error("Email notifikasi gagal:", error instanceof Error ? error.message : error);
         }
+    }
+
+    // Notifikasi Web Push ke perangkat admin; gagal kirim tidak menggagalkan pesanan.
+    try {
+        await sendAdminPush(order);
+    } catch (error) {
+        console.error("Notifikasi push gagal:", error instanceof Error ? error.message : error);
     }
 
     const webhookUrl = process.env.N8N_WEBHOOK_URL;

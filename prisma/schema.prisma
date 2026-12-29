@@ -186,6 +186,15 @@ model ClosedDate {
   createdAt DateTime @default(now())
 }
 
+/// Perangkat admin yang terdaftar untuk notifikasi Web Push.
+model PushSubscription {
+  id        String   @id @default(uuid())
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+}
+
 /// Pembatas frekuensi publik (form pesanan) yang bertahan di serverless.
 model RateLimit {
   key       String   @id
