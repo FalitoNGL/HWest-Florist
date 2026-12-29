@@ -39,5 +39,4 @@ Daftar semua yang masih **contoh** atau **butuh keputusan/data HWest Florist** s
 
 ## 6. Temuan yang belum diperbaiki
 
-- `GET /api/admin/pending-count` belum memeriksa sesi admin (temuan review lama, lihat `point.md`). Perbaiki sebelum produksi.
 - Galeri memakai foto produk berlabel "Foto contoh" selama `public/karya/` kosong — bukan testimoni, tapi tetap bukan karya asli.
