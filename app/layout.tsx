@@ -50,6 +50,21 @@ export const metadata: Metadata = {
         title: "HWest Florist | Papan Bunga & Buket Bunga Sagulung, Batam",
         description:
             "Papan bunga, buket, dan dekorasi bunga di Sagulung, Batam. Pesan lewat website, konfirmasi lewat WhatsApp.",
+        images: [
+            {
+                url: "/og-image.jpg",
+                width: 1200,
+                height: 630,
+                alt: "HWest Florist, papan bunga dan buket di Sagulung, Batam",
+            },
+        ],
+    },
+    twitter: {
+        card: "summary_large_image",
+        title: "HWest Florist | Papan Bunga & Buket Bunga Sagulung, Batam",
+        description:
+            "Papan bunga, buket, dan dekorasi bunga di Sagulung, Batam. Pesan lewat website, konfirmasi lewat WhatsApp.",
+        images: ["/og-image.jpg"],
     },
     manifest: "/manifest.json",
     // Ikon tab memakai file app/icon.png (konvensi Next.js) dan apple-icon.png;
