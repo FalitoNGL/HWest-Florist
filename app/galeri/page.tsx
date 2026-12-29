@@ -43,14 +43,14 @@ export default async function GaleriPage() {
                     <h1 className="text-[32px] font-bold leading-tight md:text-5xl">Galeri karya</h1>
                     <p className="mt-2 text-base text-subtle">
                         {isSample
-                            ? "Foto karya HWest Florist belum diunggah. Sementara ini, foto contoh di bawah ini adalah foto produk."
+                            ? "Galeri karya HWest Florist sedang disiapkan. Sementara ini, foto contoh di bawah ini bukan hasil karya kami."
                             : "Kumpulan karya HWest Florist. Klik foto untuk melihat lebih besar."}
                     </p>
                 </header>
 
                 {isSample && (
                     <p className="mt-4 text-sm text-subtle">
-                        Berlabel <strong>Foto contoh</strong> — bukan karya HWest Florist.
+                        Foto contoh, bukan hasil karya kami.
                     </p>
                 )}
 

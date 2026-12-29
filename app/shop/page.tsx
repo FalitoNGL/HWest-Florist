@@ -45,8 +45,7 @@ export default async function ShopPage({
             </div>
 
             <p className="mt-8 text-sm text-subtle">
-                Foto bertanda “Foto contoh” adalah foto sementara untuk development, bukan karya HWest Florist.
-                Harga bertanda contoh belum final.
+                Foto contoh, bukan hasil karya kami. Harga bertanda contoh belum final.
             </p>
         </div>
     );

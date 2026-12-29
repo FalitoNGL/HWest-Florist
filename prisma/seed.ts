@@ -16,7 +16,7 @@ const prisma = new PrismaClient({ adapter });
  * - Foto: public/sementara (Unsplash, lihat SUMBER.md) — berlabel "Foto contoh" di UI.
  * - Harga & deskripsi: CONTOH, harus diganti pemilik sebelum produksi.
  */
-const SAMPLE_NOTE = "Harga dan foto masih contoh (belum harga resmi). ";
+const SAMPLE_NOTE = "Harga dan foto contoh; harga akhir dikonfirmasi lewat WhatsApp. ";
 
 const products: {
     name: string;

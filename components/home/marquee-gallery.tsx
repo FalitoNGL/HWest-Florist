@@ -44,7 +44,7 @@ export function MarqueeGallery({ images = GALLERY_IMAGES }: { images?: string[] 
                 </div>
             </div>
             <p className="container-page mt-4 text-sm text-subtle">
-                Foto contoh untuk development, bukan karya HWest Florist.
+                Foto contoh, bukan hasil karya kami.
             </p>
         </section>
     );
