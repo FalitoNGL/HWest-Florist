@@ -17,12 +17,16 @@ import { OptionButtons } from "@/components/shop/option-buttons";
 import { CARD_MESSAGE_MAX, CARD_MODE_LABELS, CARD_TEMPLATES, type CardMode } from "@/lib/card-templates";
 import { GREETING_BY_EVENT } from "@/lib/home-content";
 import {
+    earliestDate,
     earliestDeliverySlot,
     isOutsideStoreHours,
-    MIN_LEAD_MESSAGE,
-    ORDER_MIN_LEAD_MINUTES,
+    leadGroupOf,
+    leadMessage,
     OUTSIDE_HOURS_NOTE,
+    STOCK_NOTE,
+    URGENT_NOTE,
     validateDeliverySchedule,
+    type LeadGroup,
     type ScheduleFieldErrors,
 } from "@/lib/schedule";
 import type { PublicProduct } from "@/lib/types";
@@ -79,12 +83,16 @@ export function OrderForm({
     initialCategory = "",
     initialUkuran = "",
     storeHours = "08.00–22.00",
+    cutoffTime = "22:00",
+    waPhone = "",
 }: {
     products: PublicProduct[];
     initialProductId?: string;
     initialCategory?: string;
     initialUkuran?: string;
     storeHours?: string;
+    cutoffTime?: string;
+    waPhone?: string;
 }) {
     const [state, formAction, pending] = useActionState<OrderFormState, FormData>(createOrder, null);
     const [productId, setProductId] = useState(() => products.find((p) => p.id === initialProductId)?.id ?? "");
@@ -99,8 +107,8 @@ export function OrderForm({
     //   controlled (value + onChange) agar tidak terhapus saat server menolak pesanan.
     // - Select produk perlu dipulihkan manual lewat ref karena prop value tidak berubah.
     const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
-    // Isi otomatis tanggal/jam dengan jadwal tercepat yang sah (sekarang + 8 jam), sekali saat form dibuka.
-    const [autoSchedule] = useState(() => earliestDeliverySlot());
+    // Jadwal tercepat yang sah diisi otomatis dan mengikuti aturan produk yang dipilih.
+    const [scheduleTouched, setScheduleTouched] = useState(false);
     // Templat tidak menimpa ketikan pelanggan tanpa konfirmasi.
     function applyTemplate(text: string) {
         const current = values.cardMessage.trim();
@@ -116,6 +124,7 @@ export function OrderForm({
     const setValue = (field: keyof FormValues) => (event: { target: { value: string } }) => {
         setValues((prev) => ({ ...prev, [field]: event.target.value }));
         if (field === "deliveryDate" || field === "deliveryTime") {
+            setScheduleTouched(true);
             setClientErrors((prev) => ({ ...prev, [field]: undefined }));
         }
     };
@@ -136,17 +145,23 @@ export function OrderForm({
         }
     }, [state, productId]);
 
-    // Isi otomatis tanggal/jam dengan jadwal tercepat yang sah, sekali saat form dibuka.
+    const selectedProduct = useMemo(() => products.find((p) => p.id === productId) ?? null, [products, productId]);
+    // Kelompok aturan waktu mengikuti produk/kategori yang dipilih (bawaan H-1 / custom).
+    const leadGroup: LeadGroup = leadGroupOf(selectedProduct?.type ?? (category as never)) ?? "H1";
+    const isStockGroup = leadGroup === "HOURS3";
+
+    // Isi otomatis tanggal/jam dengan jadwal tercepat yang sah, selama pelanggan belum mengubahnya.
     // Dijalankan di effect (bukan saat render) agar nilai dari server dan klien tidak berbeda.
     useEffect(() => {
+        if (scheduleTouched) return;
+        const slot = earliestDeliverySlot(new Date(), leadGroup, cutoffTime);
         // eslint-disable-next-line react-hooks/set-state-in-effect
-        setValues((prev) => {
-            if (prev.deliveryDate || prev.deliveryTime !== INITIAL_VALUES.deliveryTime) return prev;
-            return { ...prev, deliveryDate: autoSchedule.date, deliveryTime: autoSchedule.time };
-        });
-    }, [autoSchedule]);
-
-    const selectedProduct = useMemo(() => products.find((p) => p.id === productId) ?? null, [products, productId]);
+        setValues((prev) =>
+            prev.deliveryDate === slot.date && prev.deliveryTime === slot.time
+                ? prev
+                : { ...prev, deliveryDate: slot.date, deliveryTime: slot.time }
+        );
+    }, [leadGroup, cutoffTime, scheduleTouched]);
     const contohUcapan = GREETING_BY_EVENT.find((group) => group.acara === acaraUcapan)?.texts ?? [];
     const priceOptions = selectedProduct ? getPriceOptions(selectedProduct.type) : { ukuran: [], mulai: false };
     const effectiveUkuran = priceOptions.ukuran.some((o) => o.id === ukuranId) ? ukuranId : priceOptions.ukuran[0]?.id ?? "";
@@ -169,12 +184,10 @@ export function OrderForm({
 
     // Validasi jadwal di client sebelum dikirim; server memeriksa ulang dengan aturan yang sama.
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
-        const scheduleErrors = validateDeliverySchedule(
-            values.deliveryDate,
-            values.deliveryTime,
-            new Date(),
-            ORDER_MIN_LEAD_MINUTES
-        );
+        const scheduleErrors = validateDeliverySchedule(values.deliveryDate, values.deliveryTime, new Date(), {
+            group: leadGroup,
+            cutoffTime,
+        });
         const hasScheduleError = Boolean(scheduleErrors.deliveryDate || scheduleErrors.deliveryTime);
         setClientErrors(scheduleErrors);
         if (hasScheduleError) {
@@ -335,7 +348,7 @@ export function OrderForm({
                                 name="deliveryDate"
                                 type="date"
                                 required
-                                min={todayJakarta()}
+                                min={isStockGroup ? todayJakarta() : earliestDate(new Date(), leadGroup, cutoffTime)}
                                 value={values.deliveryDate}
                                 onChange={setValue("deliveryDate")}
                                 aria-invalid={Boolean(errors.deliveryDate)}
@@ -371,12 +384,25 @@ export function OrderForm({
                         </div>
                     </div>
                     <p className="field-hint">
-                        {MIN_LEAD_MESSAGE} Jam kirim bebas, jam berapa pun boleh. Jam toko {storeHours} WIB; bila di
+                        {leadMessage(leadGroup, cutoffTime)} Jam antar bebas 24 jam. Jam toko {storeHours} WIB; bila di
                         luar jam buka, akan dikonfirmasi lewat WhatsApp.
                     </p>
                     {isOutsideStoreHours(values.deliveryTime) && (
                         <p className="mt-2 text-sm font-medium text-brand">{OUTSIDE_HOURS_NOTE}.</p>
                     )}
+                    <p className="mt-2 text-sm font-semibold text-ink">
+                        {URGENT_NOTE}{" "}
+                        <a
+                            href={`https://wa.me/${waPhone}?text=${encodeURIComponent(
+                                `Halo HWest Florist, saya butuh segera${selectedProduct ? `: ${selectedProduct.name}` : ""}.`
+                            )}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex min-h-[32px] items-center gap-1 font-semibold text-wa underline-offset-2 hover:underline"
+                        >
+                            <WhatsAppIcon className="size-4" /> Chat sekarang
+                        </a>
+                    </p>
                 </fieldset>
 
                 {/* 3. Ucapan / permintaan khusus (hanya untuk jenis produk tertentu) */}

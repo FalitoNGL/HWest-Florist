@@ -9,6 +9,8 @@ import { formatRupiah } from "@/lib/format";
 import { computeUnitPrice, getPriceOptions, hasPriceOptions, isPriceFrom } from "@/lib/price-options";
 import { OptionButtons } from "@/components/shop/option-buttons";
 import { DELIVERY_NOTE } from "@/lib/constants";
+import { leadGroupOf, leadMessage, STOCK_NOTE, URGENT_NOTE } from "@/lib/schedule";
+import { WhatsAppIcon as WaIcon } from "@/components/icons/social";
 import type { PublicProduct } from "@/lib/types";
 
 /**
@@ -69,6 +71,18 @@ export function ProductOptions({
                 <p className="mt-1 text-sm text-subtle">Belum termasuk uang yang dirangkai.</p>
             )}
             <p className="mt-3 text-base font-semibold text-ink">{DELIVERY_NOTE}</p>
+            <p className="mt-2 text-sm text-subtle">{leadMessage(leadGroupOf(product.type) ?? "H1")}</p>
+            <p className="mt-2 text-sm text-subtle">
+                {URGENT_NOTE}{" "}
+                <a
+                    href={waHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[32px] items-center gap-1 font-semibold text-wa underline-offset-2 hover:underline"
+                >
+                    <WaIcon className="size-4" /> Chat sekarang
+                </a>
+            </p>
 
             <div className="mt-6 flex flex-col gap-3 lg:flex-row">
                 {product.isAvailable ? (

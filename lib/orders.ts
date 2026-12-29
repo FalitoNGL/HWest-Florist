@@ -5,7 +5,13 @@ import { formatDateTime, formatRupiah, whatsappLink } from "./format";
 import { getSettings } from "./settings";
 import { fieldErrorsFrom, orderInputSchema } from "./validation";
 import { computeUnitPrice, resolveSelection } from "./price-options";
-import { isOutsideStoreHours, jakartaTimeString, OUTSIDE_HOURS_NOTE, validateDeliverySchedule } from "./schedule";
+import {
+    isOutsideStoreHours,
+    jakartaTimeString,
+    leadGroupOf,
+    OUTSIDE_HOURS_NOTE,
+    validateDeliverySchedule,
+} from "./schedule";
 import { notifyNewOrder } from "./notify";
 import { checkPersistentRateLimit } from "./rate-limit";
 import type { SerializedOrder, TrackOrderView } from "./types";
@@ -225,7 +231,11 @@ export async function createOrderRecord(
     }
 
     // 2. Jadwal kirim (WIB, UTC+7) — aturan sama dengan client, lihat lib/schedule.ts
-    const scheduleErrors = validateDeliverySchedule(data.deliveryDate, data.deliveryTime);
+    const scheduleSettings = await getSettings();
+    const scheduleErrors = validateDeliverySchedule(data.deliveryDate, data.deliveryTime, new Date(), {
+        group: leadGroupOf(category) ?? "H1",
+        cutoffTime: scheduleSettings.ORDER_CUTOFF_TIME,
+    });
     if (scheduleErrors.deliveryDate || scheduleErrors.deliveryTime) {
         return {
             success: false,
@@ -254,7 +264,10 @@ export async function createOrderRecord(
             fieldErrors: { [selection.field]: selection.error },
         };
     }
-    const optionText = selection?.ok && selection.ukuran ? `Ukuran: ${selection.ukuran.label}` : "";
+    const optionParts: string[] = [];
+    if (selection?.ok && selection.ukuran) optionParts.push(`Ukuran: ${selection.ukuran.label}`);
+    if (leadGroupOf(productType ?? category) === "HOURS3") optionParts.push("Tergantung stok");
+    const optionText = optionParts.join("; ");
     const unitPrice =
         product && productType
             ? computeUnitPrice(Number(product.price), productType, data.optionUkuran)
@@ -316,8 +329,7 @@ export async function createOrderRecord(
     const order = serializeOrder(created);
     await notifyNewOrder(order);
 
-    const settings = await getSettings();
-    const waUrl = whatsappLink(settings.WHATSAPP_NUMBER, buildOrderMessage(order));
+    const waUrl = whatsappLink(scheduleSettings.WHATSAPP_NUMBER, buildOrderMessage(order));
     return { success: true, orderId: order.id, orderCode: order.orderCode ?? "", waUrl, order };
 }
 

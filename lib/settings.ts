@@ -15,6 +15,7 @@ export const DEFAULT_SETTINGS: StoreSettings = {
     STORE_NAME,
     STORE_ADDRESS,
     OPERATING_HOURS: STORE_HOURS,
+    ORDER_CUTOFF_TIME: "22:00",
     BUSINESS_EMAIL: "",
     WHATSAPP_NUMBER: process.env.NEXT_PUBLIC_WA_PHONE || DEFAULT_WA_NUMBER,
     INSTAGRAM_URL: "https://www.instagram.com/hwest_florist/",
@@ -64,6 +65,9 @@ export async function updateSettings(
             if (!/^62\d{8,15}$/.test(value)) {
                 return { ok: false, error: "Nomor WhatsApp harus diawali 62 dan berisi 10-17 digit." };
             }
+        }
+        if (key === "ORDER_CUTOFF_TIME" && !/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) {
+            return { ok: false, error: "Jam batas pemesanan harus format HH:MM, mis. 22:00." };
         }
         if (key.endsWith("_URL") && value && !/^https?:\/\//.test(value)) {
             return { ok: false, error: `${SETTING_LABELS[key]} harus diawali http:// atau https://` };

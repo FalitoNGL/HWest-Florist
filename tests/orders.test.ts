@@ -136,8 +136,9 @@ describe("pembuatan pesanan", () => {
         });
         expect(Number(saved?.items[0].price)).toBe(123000 + 100000);
         expect(Number(saved?.totalAmount)).toBe(123000 + 100000);
-        expect(saved?.items[0].notes).toBe("Ukuran: Besar");
-        expect(decodeURIComponent(result.waUrl)).toContain("Pilihan: Ukuran: Besar");
+        // BOUQUET termasuk kelompok "tergantung stok".
+        expect(saved?.items[0].notes).toBe("Ukuran: Besar; Tergantung stok");
+        expect(decodeURIComponent(result.waUrl)).toContain("Pilihan: Ukuran: Besar; Tergantung stok");
     });
 
     it("menolak pilihan ukuran yang tidak dikenal tanpa menyimpan", async () => {

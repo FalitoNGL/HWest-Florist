@@ -44,6 +44,8 @@ export default async function OrderPage({
                     initialCategory={initialCategory}
                     initialUkuran={params.ukuran ?? ""}
                     storeHours={settings.OPERATING_HOURS}
+                    cutoffTime={settings.ORDER_CUTOFF_TIME}
+                    waPhone={settings.WHATSAPP_NUMBER}
                 />
             </div>
         </div>
