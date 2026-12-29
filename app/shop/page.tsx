@@ -45,7 +45,7 @@ export default async function ShopPage({
             </div>
 
             <p className="mt-8 text-sm text-subtle">
-                Foto contoh, bukan hasil karya kami. Harga bertanda contoh belum final.
+                Foto contoh, bukan hasil karya kami.
             </p>
         </div>
     );

@@ -4,8 +4,8 @@ import type { PriceOption } from "@/lib/price-options";
 import { formatRupiah } from "@/lib/format";
 
 /**
- * Satu komponen tombol pilihan Jenis/Ukuran, dipakai di halaman produk dan form pesanan.
- * Warna aktif memakai .chip-active (merah anggur / brand).
+ * Tombol pilihan ukuran, dipakai di halaman produk dan form pesanan.
+ * Warna aktif memakai .chip-active (merah anggur / brand). Harga tetap per pilihan.
  */
 export function OptionButtons({
     title,
@@ -39,11 +39,9 @@ export function OptionButtons({
                             className={`chip${active ? " chip-active" : ""}`}
                         >
                             <span>{option.label}</span>
-                            {option.addPrice > 0 && (
-                                <span className={`text-xs ${active ? "text-white/80" : "text-subtle"}`}>
-                                    +{formatRupiah(option.addPrice)}
-                                </span>
-                            )}
+                            <span className={`text-xs ${active ? "text-white/80" : "text-subtle"}`}>
+                                {formatRupiah(option.price)}
+                            </span>
                         </button>
                     );
                 })}

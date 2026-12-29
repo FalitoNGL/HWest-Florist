@@ -9,6 +9,7 @@ export type PublicProduct = {
     type: ProductTypeValue;
     isAvailable: boolean;
     stock: number;
+    outOfStock: boolean;
     createdAt: string;
     isSamplePhoto: boolean;
 };

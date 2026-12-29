@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { PRODUCT_TYPES, PRODUCT_TYPE_LABELS, BOARD_TYPES, DELIVERY_NOTE } from "@/lib/constants";
 import { formatRupiah } from "@/lib/format";
-import { computeUnitPrice, getPriceOptions, PRICE_OPTIONS_DISCLAIMER } from "@/lib/price-options";
+import { computeUnitPrice, getPriceOptions } from "@/lib/price-options";
 import { OptionButtons } from "@/components/shop/option-buttons";
 import { CARD_MESSAGE_MAX, CARD_MODE_LABELS, CARD_TEMPLATES, type CardMode } from "@/lib/card-templates";
 import { GREETING_BY_EVENT } from "@/lib/home-content";
@@ -77,14 +77,12 @@ export function OrderForm({
     products,
     initialProductId = "",
     initialCategory = "",
-    initialJenis = "",
     initialUkuran = "",
     storeHours = "08.00–22.00",
 }: {
     products: PublicProduct[];
     initialProductId?: string;
     initialCategory?: string;
-    initialJenis?: string;
     initialUkuran?: string;
     storeHours?: string;
 }) {
@@ -95,7 +93,6 @@ export function OrderForm({
         return (PRODUCT_TYPES as readonly string[]).includes(initialCategory) ? initialCategory : "";
     });
     const [quantity, setQuantity] = useState(1);
-    const [jenisId, setJenisId] = useState(initialJenis);
     const [ukuranId, setUkuranId] = useState(initialUkuran);
     // Simpan isian form:
     // - React 19 mereset field native setelah <form action>, jadi semua kolom teks wajib
@@ -151,11 +148,10 @@ export function OrderForm({
 
     const selectedProduct = useMemo(() => products.find((p) => p.id === productId) ?? null, [products, productId]);
     const contohUcapan = GREETING_BY_EVENT.find((group) => group.acara === acaraUcapan)?.texts ?? [];
-    const priceOptions = selectedProduct ? getPriceOptions(selectedProduct.type) : { jenis: [], ukuran: [] };
-    const effectiveJenis = priceOptions.jenis.some((o) => o.id === jenisId) ? jenisId : priceOptions.jenis[0]?.id ?? "";
+    const priceOptions = selectedProduct ? getPriceOptions(selectedProduct.type) : { ukuran: [], mulai: false };
     const effectiveUkuran = priceOptions.ukuran.some((o) => o.id === ukuranId) ? ukuranId : priceOptions.ukuran[0]?.id ?? "";
     const unitPrice = selectedProduct
-        ? computeUnitPrice(selectedProduct.price, selectedProduct.type, effectiveJenis, effectiveUkuran)
+        ? computeUnitPrice(selectedProduct.price, selectedProduct.type, effectiveUkuran)
         : 0;
     const effectiveType = selectedProduct?.type ?? (productId ? null : category || null);
 
@@ -267,7 +263,6 @@ export function OrderForm({
                             value={productId}
                             onChange={(e) => {
                                 setProductId(e.target.value);
-                                setJenisId("");
                                 setUkuranId("");
                             }}
                             className="h-11 w-full rounded-btn border border-line bg-white px-3.5 text-base text-ink outline-none focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/25"
@@ -309,17 +304,10 @@ export function OrderForm({
                         <input type="hidden" name="category" value={selectedProduct.type} />
                     )}
 
-                    {selectedProduct && priceOptions.jenis.length > 0 && (
-                        <div>
-                            <OptionButtons
-                                title="Jenis"
-                                name="optionJenis"
-                                options={priceOptions.jenis}
-                                value={effectiveJenis}
-                                onChange={setJenisId}
-                            />
-                            <FieldError message={errors.optionJenis} />
-                        </div>
+                    {selectedProduct?.outOfStock && (
+                        <p className="mt-3 rounded-btn border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-900">
+                            Stok sedang habis. Tergantung stok, kami pastikan lewat WhatsApp.
+                        </p>
                     )}
                     {selectedProduct && priceOptions.ukuran.length > 0 && (
                         <div>
@@ -332,9 +320,6 @@ export function OrderForm({
                             />
                             <FieldError message={errors.optionUkuran} />
                         </div>
-                    )}
-                    {selectedProduct && (priceOptions.jenis.length > 0 || priceOptions.ukuran.length > 0) && (
-                        <p className="field-hint mt-3">{PRICE_OPTIONS_DISCLAIMER}</p>
                     )}
                 </fieldset>
 
@@ -741,16 +726,11 @@ export function OrderForm({
                                   : "Belum dipilih"}
                         </dd>
                     </div>
-                    {selectedProduct && (effectiveJenis || effectiveUkuran) && (
+                    {selectedProduct && effectiveUkuran && (
                         <div className="flex justify-between gap-3">
                             <dt className="text-subtle">Pilihan</dt>
                             <dd className="text-right font-semibold">
-                                {[
-                                    priceOptions.jenis.find((o) => o.id === effectiveJenis)?.label,
-                                    priceOptions.ukuran.find((o) => o.id === effectiveUkuran)?.label,
-                                ]
-                                    .filter(Boolean)
-                                    .join(", ")}
+                                {priceOptions.ukuran.find((o) => o.id === effectiveUkuran)?.label}
                             </dd>
                         </div>
                     )}
@@ -775,7 +755,7 @@ export function OrderForm({
                     </div>
                 </dl>
                 <p className="mt-2 text-sm text-subtle">
-                    Estimasi memakai harga contoh dan dikonfirmasi ulang oleh admin lewat WhatsApp.
+                    Harga akhir dikonfirmasi toko lewat WhatsApp.
                 </p>
                 {isBoard && <p className="mt-2 text-sm font-semibold text-ink">{DELIVERY_NOTE}</p>}
 

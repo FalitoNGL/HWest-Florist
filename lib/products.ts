@@ -23,6 +23,7 @@ export function serializeProduct(product: Product): PublicProduct {
         type: product.type as ProductTypeValue,
         isAvailable: product.isAvailable,
         stock: product.stock,
+        outOfStock: product.outOfStock,
         createdAt: product.createdAt.toISOString(),
         isSamplePhoto: isSamplePhotoUrl(product.image),
     };

@@ -36,12 +36,20 @@ enum ProductType {
   BOARD_FLOWER     // Papan Bunga
   BOARD_RUSTIC     // Papan Bunga Rustik
   BOARD_ACRYLIC    // Papan Bunga Akrilik
-  BOUQUET          // Buket Bunga
+  BOUQUET          // Buket Bunga Segar
+  BOUQUET_ARTIFICIAL // Buket Bunga Artifisial
+  BOUQUET_GRADUATION // Buket Wisuda (artifisial)
   BOUQUET_MONEY    // Buket Uang
   BOUQUET_SNACK    // Buket Snack
+  BOUQUET_DOLL     // Buket Boneka
   TABLE_FLOWER     // Bunga Meja
+  BUNGA_BOX        // Bunga Box
   STANDING_FLOWER  // Standing Flower
+  HAND_BOUQUET     // Hand Bouquet Pengantin (artifisial)
   DECORATION       // Dekorasi Bunga
+  BALLOON_DECORATION // Dekorasi Bunga Balon
+  CROSS_ARTIFICIAL // Salib Bunga Artifisial
+  CROSS_FRESH      // Salib Bunga Segar
   CUSTOM           // Custom Order
 }
 
@@ -67,6 +75,10 @@ model Product {
   type        ProductType 
   isAvailable Boolean     @default(true)
   stock       Int         @default(0)
+  /// Dibuat oleh seed (produk contoh), dipakai seed untuk menyembunyikan yang tidak ada di daftar katalog.
+  isSample    Boolean     @default(false)
+  /// Ditandai admin saat stok sedang habis.
+  outOfStock  Boolean     @default(false)
   orderItems  OrderItem[]
   createdAt   DateTime    @default(now())
 }

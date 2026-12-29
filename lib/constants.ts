@@ -3,11 +3,19 @@ export const PRODUCT_TYPES = [
     "BOARD_RUSTIC",
     "BOARD_ACRYLIC",
     "BOUQUET",
+    "BOUQUET_ARTIFICIAL",
+    "BOUQUET_GRADUATION",
     "BOUQUET_MONEY",
     "BOUQUET_SNACK",
+    "BOUQUET_DOLL",
     "TABLE_FLOWER",
+    "BUNGA_BOX",
     "STANDING_FLOWER",
+    "HAND_BOUQUET",
     "DECORATION",
+    "BALLOON_DECORATION",
+    "CROSS_ARTIFICIAL",
+    "CROSS_FRESH",
     "CUSTOM",
 ] as const;
 
@@ -17,28 +25,44 @@ export const PRODUCT_TYPE_LABELS: Record<ProductTypeValue, string> = {
     BOARD_FLOWER: "Papan Bunga",
     BOARD_RUSTIC: "Papan Bunga Rustik",
     BOARD_ACRYLIC: "Papan Bunga Akrilik",
-    BOUQUET: "Buket Bunga",
+    BOUQUET: "Buket Bunga Segar",
+    BOUQUET_ARTIFICIAL: "Buket Bunga Artifisial",
+    BOUQUET_GRADUATION: "Buket Wisuda",
     BOUQUET_MONEY: "Buket Uang",
     BOUQUET_SNACK: "Buket Snack",
+    BOUQUET_DOLL: "Buket Boneka",
     TABLE_FLOWER: "Bunga Meja",
+    BUNGA_BOX: "Bunga Box",
     STANDING_FLOWER: "Standing Flower",
+    HAND_BOUQUET: "Hand Bouquet Pengantin",
     DECORATION: "Dekorasi Bunga",
+    BALLOON_DECORATION: "Dekorasi Bunga Balon",
+    CROSS_ARTIFICIAL: "Salib Bunga Artifisial",
+    CROSS_FRESH: "Salib Bunga Segar",
     CUSTOM: "Custom",
 };
 
 export const BOARD_TYPES: ProductTypeValue[] = ["BOARD_FLOWER", "BOARD_RUSTIC", "BOARD_ACRYLIC"];
 
-/** Urutan filter katalog dan galeri: Semua, Papan Bunga, Papan Rustik, Papan Akrilik, Buket, lalu lainnya. */
+/** Urutan filter katalog dan galeri: papan bunga, lalu buket, lalu lainnya. */
 export const CATEGORY_ORDER: ProductTypeValue[] = [
     "BOARD_FLOWER",
     "BOARD_RUSTIC",
     "BOARD_ACRYLIC",
     "BOUQUET",
+    "BOUQUET_ARTIFICIAL",
+    "BOUQUET_GRADUATION",
     "BOUQUET_MONEY",
     "BOUQUET_SNACK",
+    "BOUQUET_DOLL",
     "TABLE_FLOWER",
+    "BUNGA_BOX",
     "STANDING_FLOWER",
+    "HAND_BOUQUET",
     "DECORATION",
+    "BALLOON_DECORATION",
+    "CROSS_ARTIFICIAL",
+    "CROSS_FRESH",
     "CUSTOM",
 ];
 

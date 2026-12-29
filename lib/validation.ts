@@ -42,7 +42,6 @@ export const orderInputSchema = z.object({
     senderName: optionalText(150),
     cardMessage: optionalText(500),
     notes: optionalText(500),
-    optionJenis: optionalText(50),
     optionUkuran: optionalText(50),
 });
 
@@ -59,6 +58,7 @@ export const productInputSchema = z.object({
     image: z.string().trim().max(500).optional().default(""),
     type: z.enum(PRODUCT_TYPES, { message: "Kategori tidak valid" }),
     isAvailable: z.preprocess((value) => value === "on" || value === "true" || value === true, z.boolean()),
+    outOfStock: z.preprocess((value) => value === "on" || value === "true" || value === true, z.boolean()),
     stock: z.preprocess(
         (value) => (value === "" || value === null || value === undefined ? 0 : value),
         z.coerce.number().int().min(0).max(100000)

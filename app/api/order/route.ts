@@ -36,7 +36,6 @@ export async function POST(request: Request) {
         senderName: data.senderName ?? "",
         cardMessage: data.cardMessage ?? data.message ?? "",
         notes: data.notes ?? "",
-        optionJenis: data.optionJenis ?? "",
         optionUkuran: data.optionUkuran ?? "",
         website: data.website ?? data.honeypot ?? "",
     };

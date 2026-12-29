@@ -6,70 +6,47 @@ import { ArrowRight } from "lucide-react";
 import { WhatsAppIcon } from "@/components/icons/social";
 import { Button } from "@/components/ui/button";
 import { formatRupiah } from "@/lib/format";
-import {
-    computeUnitPrice,
-    getPriceOptions,
-    hasPriceOptions,
-    PRICE_OPTIONS_DISCLAIMER,
-    PRICE_CONFIRMED_NOTE,
-} from "@/lib/price-options";
+import { computeUnitPrice, getPriceOptions, hasPriceOptions, isPriceFrom } from "@/lib/price-options";
 import { OptionButtons } from "@/components/shop/option-buttons";
+import { DELIVERY_NOTE } from "@/lib/constants";
 import type { PublicProduct } from "@/lib/types";
 
 /**
- * Panel pembelian halaman produk: pilih jenis dan ukuran, harga berubah.
- * Semua angka berasal dari lib/price-options.ts (contoh, bukan harga pasti).
- * Pilihan dibawa ke form pesanan lewat query string dan dihitung ulang di server.
+ * Panel pembelian halaman produk: pilih ukuran (bila ada), harga berubah.
+ * Harga tetap dari lib/price-options.ts, dihitung ulang di server.
+ * Pilihan dibawa ke form pesanan lewat query string.
  */
 export function ProductOptions({
     product,
     waPhone,
-    initialJenis = "",
     initialUkuran = "",
 }: {
     product: PublicProduct;
     waPhone: string;
-    initialJenis?: string;
     initialUkuran?: string;
 }) {
     const options = getPriceOptions(product.type);
-    const [jenisId, setJenisId] = useState(() =>
-        options.jenis.some((o) => o.id === initialJenis) ? initialJenis : options.jenis[0]?.id ?? ""
-    );
     const [ukuranId, setUkuranId] = useState(() =>
         options.ukuran.some((o) => o.id === initialUkuran) ? initialUkuran : options.ukuran[0]?.id ?? ""
     );
 
-    const unitPrice = computeUnitPrice(product.price, product.type, jenisId, ukuranId);
-    // Deskripsi dari seed sudah menyebut "harga contoh"; jangan diulang dua kali di halaman.
-    const descriptionHasSampleNote = /harga (dan foto )?masih contoh|harga contoh/i.test(product.description ?? "");
+    const unitPrice = computeUnitPrice(product.price, product.type, ukuranId);
     const waHref = `https://wa.me/${waPhone}?text=${encodeURIComponent(
         `Halo HWest Florist, saya mau tanya tentang ${product.name}.`
     )}`;
-    const orderHref = `/order?produk=${encodeURIComponent(product.id)}${jenisId ? `&jenis=${encodeURIComponent(jenisId)}` : ""}${
+    const orderHref = `/order?produk=${encodeURIComponent(product.id)}${
         ukuranId ? `&ukuran=${encodeURIComponent(ukuranId)}` : ""
     }`;
 
     return (
         <div className="mt-4">
             <p className="flex flex-wrap items-baseline gap-x-2 text-2xl font-bold text-ink">
-                <span className="whitespace-nowrap">{formatRupiah(unitPrice)}</span>
-                {hasPriceOptions(product.type) && (
-                    <span className="text-sm font-medium text-subtle">sesuai pilihan</span>
+                {isPriceFrom(product.type) && (
+                    <span className="text-sm font-medium text-subtle">Mulai</span>
                 )}
-            </p>
-            <p className="mt-1 text-sm text-subtle">
-                {hasPriceOptions(product.type) && `Harga dasar ${formatRupiah(product.price)} + tambahan pilihan. `}
-                {descriptionHasSampleNote ? PRICE_CONFIRMED_NOTE : PRICE_OPTIONS_DISCLAIMER}
+                <span className="whitespace-nowrap">{formatRupiah(unitPrice)}</span>
             </p>
 
-            <OptionButtons
-                title="Jenis"
-                name="optionJenis"
-                options={options.jenis}
-                value={jenisId}
-                onChange={setJenisId}
-            />
             <OptionButtons
                 title="Ukuran"
                 name="optionUkuran"
@@ -77,6 +54,21 @@ export function ProductOptions({
                 value={ukuranId}
                 onChange={setUkuranId}
             />
+
+            {hasPriceOptions(product.type) && (
+                <p className="mt-3 text-sm text-subtle">
+                    Harga {formatRupiah(options.ukuran[0].price)} untuk {options.ukuran[0].label.toLowerCase()}.
+                </p>
+            )}
+            {product.outOfStock && (
+                <p className="mt-3 rounded-btn border border-amber-200 bg-amber-50 px-4 py-3 text-base text-amber-900">
+                    Stok sedang habis. Tergantung stok, kami pastikan lewat WhatsApp.
+                </p>
+            )}
+            {!hasPriceOptions(product.type) && product.type === "BOUQUET_MONEY" && (
+                <p className="mt-1 text-sm text-subtle">Belum termasuk uang yang dirangkai.</p>
+            )}
+            <p className="mt-3 text-base font-semibold text-ink">{DELIVERY_NOTE}</p>
 
             <div className="mt-6 flex flex-col gap-3 lg:flex-row">
                 {product.isAvailable ? (

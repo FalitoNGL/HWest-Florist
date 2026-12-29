@@ -17,6 +17,7 @@ function formDataToObject(formData: FormData): Record<string, string> {
         if (typeof value === "string") out[key] = value;
     });
     out.isAvailable = formData.get("isAvailable") === null ? "false" : "true";
+    out.outOfStock = formData.get("outOfStock") === null ? "false" : "true";
     return out;
 }
 
@@ -37,6 +38,7 @@ export async function saveProduct(
         image: data.image || null,
         type: data.type,
         isAvailable: data.isAvailable,
+        outOfStock: data.outOfStock,
         stock: data.stock,
     };
 
@@ -86,6 +88,7 @@ export async function duplicateProduct(id: string): Promise<AdminActionResult> {
                 image: original.image,
                 type: original.type,
                 isAvailable: original.isAvailable,
+                outOfStock: original.outOfStock,
                 stock: original.stock,
             },
         });

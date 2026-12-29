@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 
 type Params = {
     params: Promise<{ id: string }>;
-    searchParams: Promise<{ jenis?: string; ukuran?: string }>;
+    searchParams: Promise<{ ukuran?: string }>;
 };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
@@ -63,7 +63,6 @@ export default async function ProductPage({ params, searchParams }: Params) {
                     <ProductOptions
                         product={product}
                         waPhone={settings.WHATSAPP_NUMBER}
-                        initialJenis={query.jenis ?? ""}
                         initialUkuran={query.ukuran ?? ""}
                     />
 

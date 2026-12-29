@@ -120,34 +120,34 @@ describe("pembuatan pesanan", () => {
         expect(saved?.items[0].cardMessage).toBe("Selamat ya");
     });
 
-    it("menghitung ulang harga dari pilihan jenis dan ukuran di server", async () => {
+    it("menghitung ulang harga dari pilihan ukuran di server", async () => {
         const result = await createOrderRecord(
-            { ...validInput(), quantity: 1, optionJenis: "mawar", optionUkuran: "besar" },
+            { ...validInput(), quantity: 1, optionUkuran: "besar" },
             { ip: uniqueIp() }
         );
         expect(result.success).toBe(true);
         if (!result.success) return;
         createdOrderIds.push(result.orderId);
 
-        // Produk tes bertipe BOUQUET: mawar +75.000, besar +200.000 (contoh).
+        // Produk tes bertipe BOUQUET (harga katalog 123.000): ukuran besar +100.000.
         const saved = await prisma.order.findUnique({
             where: { id: result.orderId },
             include: { items: true },
         });
-        expect(Number(saved?.items[0].price)).toBe(123000 + 75000 + 200000);
-        expect(Number(saved?.totalAmount)).toBe(123000 + 75000 + 200000);
-        expect(saved?.items[0].notes).toBe("Jenis: Mawar; Ukuran: Besar");
-        expect(decodeURIComponent(result.waUrl)).toContain("Pilihan: Jenis: Mawar; Ukuran: Besar");
+        expect(Number(saved?.items[0].price)).toBe(123000 + 100000);
+        expect(Number(saved?.totalAmount)).toBe(123000 + 100000);
+        expect(saved?.items[0].notes).toBe("Ukuran: Besar");
+        expect(decodeURIComponent(result.waUrl)).toContain("Pilihan: Ukuran: Besar");
     });
 
-    it("menolak pilihan yang tidak dikenal tanpa menyimpan", async () => {
+    it("menolak pilihan ukuran yang tidak dikenal tanpa menyimpan", async () => {
         const before = await prisma.order.count();
         const result = await createOrderRecord(
-            { ...validInput(), optionJenis: "tidak-ada" },
+            { ...validInput(), optionUkuran: "tidak-ada" },
             { ip: uniqueIp() }
         );
         expect(result.success).toBe(false);
-        if (!result.success) expect(result.fieldErrors?.jenis).toBeTruthy();
+        if (!result.success) expect(result.fieldErrors?.ukuran).toBeTruthy();
         expect(await prisma.order.count()).toBe(before);
     });
 

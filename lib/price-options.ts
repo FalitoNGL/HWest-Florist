@@ -1,166 +1,112 @@
 import type { ProductTypeValue } from "./constants";
 
 /**
- * Daftar pilihan jenis dan ukuran beserta tambahan harga.
- * SEMUA ANGKA DI FILE INI CONTOH (bukan harga pasti). Harga asli belum ada;
- * harga akhir selalu dikonfirmasi toko lewat WhatsApp. Ganti angka di sini saja
- * agar halaman produk, form pesanan, dan perhitungan server tetap konsisten.
+ * Harga tetap dan pilihan ukuran per jenis produk (rupiah).
+ *
+ * Harga produk di katalog (Product.price) = harga pilihan pertama. Bila produk
+ * punya beberapa ukuran, harga tiap pilihan mengikuti daftar di sini dengan
+ * selisih tetap terhadap harga dasar, sehingga mengubah harga dasar di admin
+ * menggeser semua ukuran dengan selisih yang sama.
+ *
+ * Dipakai halaman produk, form pesanan, dan perhitungan server agar konsisten.
  */
-export const PRICE_OPTIONS_DISCLAIMER =
-    "Harga contoh, belum harga pasti. Harga akhir dikonfirmasi toko lewat WhatsApp.";
-
-/** Versi pendek bila keterangan "harga contoh" sudah tertulis di deskripsi produk. */
-export const PRICE_CONFIRMED_NOTE = "Harga akhir dikonfirmasi toko lewat WhatsApp.";
-
 export type PriceOption = {
     id: string;
     label: string;
-    /** Tambahan harga contoh dalam rupiah; 0 berarti harga dasar produk. */
-    addPrice: number;
+    /** Harga tetap pilihan ini dalam rupiah. */
+    price: number;
 };
 
 export type ProductPriceOptions = {
-    jenis: PriceOption[];
     ukuran: PriceOption[];
+    /** true bila harga katalog adalah "mulai dari" (harga akhir bisa lebih tinggi). */
+    mulai: boolean;
 };
 
-const BOARD_SIZES: PriceOption[] = [
-    { id: "100x150", label: "1 × 1,5 m", addPrice: 0 },
-    { id: "150x200", label: "1,5 × 2 m", addPrice: 150_000 },
-    { id: "200x250", label: "2 × 2,5 m", addPrice: 350_000 },
-];
-
-/**
- * Papan bunga biasa (Ucapan Selamat, Duka Cita, Grand Opening):
- * 1 papan Rp150.000, 1 gandeng (2 papan) Rp250.000. Tanpa pilihan jenis.
- */
 const BOARD_FLOWER_SIZES: PriceOption[] = [
-    { id: "1-papan", label: "1 papan", addPrice: 0 },
-    { id: "1-gandeng", label: "1 gandeng (2 papan)", addPrice: 100_000 },
+    { id: "1-papan", label: "1 papan", price: 150_000 },
+    { id: "1-gandeng", label: "1 gandeng (2 papan)", price: 250_000 },
 ];
 
-const BOARD_JENIS: PriceOption[] = [
-    { id: "standar", label: "Rangkaian standar", addPrice: 0 },
-    { id: "premium", label: "Rangkaian premium", addPrice: 200_000 },
-    { id: "mewah", label: "Rangkaian mewah", addPrice: 450_000 },
+const BOARD_RUSTIC_SIZES: PriceOption[] = [
+    { id: "1-papan", label: "1 papan", price: 180_000 },
+    { id: "2-papan", label: "2 papan", price: 280_000 },
 ];
 
 const BOUQUET_SIZES: PriceOption[] = [
-    { id: "kecil", label: "Kecil", addPrice: 0 },
-    { id: "sedang", label: "Sedang", addPrice: 100_000 },
-    { id: "besar", label: "Besar", addPrice: 200_000 },
+    { id: "kecil", label: "Kecil", price: 100_000 },
+    { id: "sedang", label: "Sedang", price: 150_000 },
+    { id: "besar", label: "Besar", price: 200_000 },
 ];
 
 export const PRICE_OPTIONS: Record<ProductTypeValue, ProductPriceOptions> = {
-    BOARD_FLOWER: { jenis: [], ukuran: BOARD_FLOWER_SIZES },
-    BOARD_RUSTIC: { jenis: BOARD_JENIS, ukuran: BOARD_SIZES },
-    BOARD_ACRYLIC: { jenis: BOARD_JENIS, ukuran: BOARD_SIZES },
-    BOUQUET: {
-        jenis: [
-            { id: "campur", label: "Bunga campur", addPrice: 0 },
-            { id: "mawar", label: "Mawar", addPrice: 75_000 },
-            { id: "premium", label: "Campur premium", addPrice: 150_000 },
-        ],
-        ukuran: BOUQUET_SIZES,
-    },
-    BOUQUET_MONEY: {
-        jenis: [
-            { id: "lipat", label: "Lipatan standar", addPrice: 0 },
-            { id: "hati", label: "Bentuk hati", addPrice: 50_000 },
-        ],
-        ukuran: BOUQUET_SIZES,
-    },
-    BOUQUET_SNACK: {
-        jenis: [
-            { id: "cokelat", label: "Cokelat", addPrice: 0 },
-            { id: "campur", label: "Cokelat & snack campur", addPrice: 50_000 },
-        ],
-        ukuran: BOUQUET_SIZES,
-    },
-    TABLE_FLOWER: {
-        jenis: [
-            { id: "standar", label: "Rangkaian standar", addPrice: 0 },
-            { id: "premium", label: "Rangkaian premium", addPrice: 150_000 },
-        ],
-        ukuran: BOUQUET_SIZES,
-    },
-    STANDING_FLOWER: {
-        jenis: [
-            { id: "standar", label: "Rangkaian standar", addPrice: 0 },
-            { id: "premium", label: "Rangkaian premium", addPrice: 250_000 },
-        ],
-        ukuran: [
-            { id: "1-lapis", label: "1 lapis", addPrice: 0 },
-            { id: "2-lapis", label: "2 lapis", addPrice: 200_000 },
-            { id: "3-lapis", label: "3 lapis", addPrice: 400_000 },
-        ],
-    },
-    DECORATION: {
-        jenis: [
-            { id: "standar", label: "Dekorasi standar", addPrice: 0 },
-            { id: "premium", label: "Dekorasi premium", addPrice: 500_000 },
-        ],
-        ukuran: [
-            { id: "meja", label: "Meja", addPrice: 0 },
-            { id: "panggung", label: "Panggung", addPrice: 750_000 },
-        ],
-    },
-    // Permintaan custom memakai budget, bukan pilihan jenis/ukuran.
-    CUSTOM: { jenis: [], ukuran: [] },
+    BOARD_FLOWER: { ukuran: BOARD_FLOWER_SIZES, mulai: false },
+    BOARD_RUSTIC: { ukuran: BOARD_RUSTIC_SIZES, mulai: false },
+    BOARD_ACRYLIC: { ukuran: [], mulai: false },
+    BOUQUET: { ukuran: BOUQUET_SIZES, mulai: false },
+    BOUQUET_ARTIFICIAL: { ukuran: [], mulai: false },
+    BOUQUET_GRADUATION: { ukuran: [], mulai: false },
+    BOUQUET_MONEY: { ukuran: [], mulai: true },
+    BOUQUET_SNACK: { ukuran: [], mulai: false },
+    BOUQUET_DOLL: { ukuran: [], mulai: false },
+    TABLE_FLOWER: { ukuran: [], mulai: false },
+    BUNGA_BOX: { ukuran: [], mulai: false },
+    STANDING_FLOWER: { ukuran: [], mulai: false },
+    HAND_BOUQUET: { ukuran: [], mulai: false },
+    DECORATION: { ukuran: [], mulai: true },
+    BALLOON_DECORATION: { ukuran: [], mulai: true },
+    CROSS_ARTIFICIAL: { ukuran: [], mulai: false },
+    CROSS_FRESH: { ukuran: [], mulai: false },
+    // Permintaan custom memakai budget, bukan pilihan ukuran.
+    CUSTOM: { ukuran: [], mulai: true },
 };
 
 export function getPriceOptions(type: ProductTypeValue): ProductPriceOptions {
-    return PRICE_OPTIONS[type] ?? { jenis: [], ukuran: [] };
+    return PRICE_OPTIONS[type] ?? { ukuran: [], mulai: false };
 }
 
 export function hasPriceOptions(type: ProductTypeValue): boolean {
-    const options = getPriceOptions(type);
-    return options.jenis.length > 0 || options.ukuran.length > 0;
+    return getPriceOptions(type).ukuran.length > 0;
 }
 
 export type SelectionResult =
-    | { ok: true; jenis: PriceOption | null; ukuran: PriceOption | null }
-    | { ok: false; field: "jenis" | "ukuran"; error: string };
+    | { ok: true; ukuran: PriceOption | null }
+    | { ok: false; field: "ukuran"; error: string };
 
 /**
- * Cocokkan id pilihan dengan daftar milik jenis produk.
- * Kosong = pilihan pertama (tambahan 0). Id yang tidak dikenal ditolak.
+ * Cocokkan id ukuran dengan daftar milik jenis produk.
+ * Kosong = pilihan pertama. Id yang tidak dikenal ditolak.
  */
 export function resolveSelection(
     type: ProductTypeValue,
-    jenisId: string | null | undefined,
     ukuranId: string | null | undefined
 ): SelectionResult {
     const options = getPriceOptions(type);
-    let jenis: PriceOption | null = null;
-    let ukuran: PriceOption | null = null;
-
-    if (options.jenis.length > 0) {
-        if (!jenisId) jenis = options.jenis[0];
-        else {
-            jenis = options.jenis.find((option) => option.id === jenisId) ?? null;
-            if (!jenis) return { ok: false, field: "jenis", error: "Pilihan jenis tidak dikenal" };
-        }
-    }
-    if (options.ukuran.length > 0) {
-        if (!ukuranId) ukuran = options.ukuran[0];
-        else {
-            ukuran = options.ukuran.find((option) => option.id === ukuranId) ?? null;
-            if (!ukuran) return { ok: false, field: "ukuran", error: "Pilihan ukuran tidak dikenal" };
-        }
-    }
-    return { ok: true, jenis, ukuran };
+    if (options.ukuran.length === 0) return { ok: true, ukuran: null };
+    if (!ukuranId) return { ok: true, ukuran: options.ukuran[0] };
+    const ukuran = options.ukuran.find((option) => option.id === ukuranId) ?? null;
+    if (!ukuran) return { ok: false, field: "ukuran", error: "Pilihan ukuran tidak dikenal" };
+    return { ok: true, ukuran };
 }
 
-/** Harga satuan = harga dasar produk + tambahan jenis + tambahan ukuran (contoh). */
+/**
+ * Harga satuan = harga dasar produk + selisih ukuran terhadap pilihan pertama.
+ * Produk tanpa pilihan ukuran memakai harga dasarnya.
+ */
 export function computeUnitPrice(
     basePrice: number,
     type: ProductTypeValue,
-    jenisId?: string | null,
     ukuranId?: string | null
 ): number {
     const base = Number.isFinite(basePrice) && basePrice > 0 ? basePrice : 0;
-    const selection = resolveSelection(type, jenisId, ukuranId);
-    if (!selection.ok) return base;
-    return base + (selection.jenis?.addPrice ?? 0) + (selection.ukuran?.addPrice ?? 0);
+    const options = getPriceOptions(type);
+    if (options.ukuran.length === 0) return base;
+    const selection = resolveSelection(type, ukuranId);
+    if (!selection.ok || !selection.ukuran) return base;
+    return base + (selection.ukuran.price - options.ukuran[0].price);
+}
+
+/** Label harga di kartu katalog: "Mulai" hanya untuk produk yang harganya mulai dari. */
+export function isPriceFrom(type: ProductTypeValue): boolean {
+    return getPriceOptions(type).mulai;
 }

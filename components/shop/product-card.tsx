@@ -6,6 +6,7 @@ import { ArrowUpRight } from "lucide-react";
 import { BlurImage } from "@/components/ui/blur-image";
 import { SmartImage } from "@/components/ui/smart-image";
 import { formatRupiah } from "@/lib/format";
+import { isPriceFrom } from "@/lib/price-options";
 import { PRODUCT_TYPE_LABELS, type ProductTypeValue } from "@/lib/constants";
 import type { PublicProduct } from "@/lib/types";
 
@@ -80,7 +81,9 @@ export function ProductCard({
                     <h3 className="line-clamp-2 text-base font-semibold leading-snug text-ink">{product.name}</h3>
                     <p className="mt-auto flex items-center justify-between gap-2 pt-2 text-base font-bold text-ink">
                         <span className="flex flex-col md:block">
-                            <span className="text-sm font-medium text-subtle">Mulai </span>
+                            {isPriceFrom(product.type) && (
+                                <span className="text-sm font-medium text-subtle">Mulai </span>
+                            )}
                             <span className="whitespace-nowrap">{formatRupiah(product.price)}</span>
                         </span>
                         <ArrowUpRight className="hidden size-4 shrink-0 text-brand transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 sm:block" />

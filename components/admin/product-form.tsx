@@ -141,9 +141,18 @@ export function ProductForm({
                             type="checkbox"
                             name="isAvailable"
                             defaultChecked={initial?.isAvailable ?? true}
-                            className="size-5 accent-[#D81B72]"
+                            className="size-5 accent-[#8E2F52]"
                         />
                         Produk tersedia di katalog (hapus centang untuk menyembunyikan)
+                    </label>
+                    <label className="flex min-h-[44px] items-center gap-3 text-base font-medium">
+                        <input
+                            type="checkbox"
+                            name="outOfStock"
+                            defaultChecked={initial?.outOfStock ?? false}
+                            className="size-5 accent-[#8E2F52]"
+                        />
+                        Tandai stok habis
                     </label>
                 </section>
             </div>
@@ -156,7 +165,7 @@ export function ProductForm({
                     </div>
                     <p className="text-base font-semibold">{name || "Nama produk"}</p>
                     <p className="text-base text-subtle">
-                        Mulai <span className="font-bold text-ink">{formatRupiah(Number(price) || 0)}</span> ·{" "}
+                        <span className="font-bold text-ink">{formatRupiah(Number(price) || 0)}</span> ·{" "}
                         {PRODUCT_TYPE_LABELS[type as keyof typeof PRODUCT_TYPE_LABELS] ?? type}
                     </p>
                 </section>

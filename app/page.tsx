@@ -96,8 +96,7 @@ export default async function HomePage() {
                 )}
 
                 <p className="mt-4 text-sm text-subtle">
-                    Foto contoh, bukan hasil karya kami. Harga masih contoh dan belum final; harga akhir dikonfirmasi
-                    toko lewat WhatsApp.
+                    Foto contoh, bukan hasil karya kami.
                 </p>
             </section>
 

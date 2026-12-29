@@ -42,7 +42,6 @@ export default async function OrderPage({
                     products={products}
                     initialProductId={params.produk ?? ""}
                     initialCategory={initialCategory}
-                    initialJenis={params.jenis ?? ""}
                     initialUkuran={params.ukuran ?? ""}
                     storeHours={settings.OPERATING_HOURS}
                 />

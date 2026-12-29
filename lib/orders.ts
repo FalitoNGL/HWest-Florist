@@ -168,11 +168,18 @@ export async function createOrderRecord(
     const data = parsed.data;
 
     // 1. Produk / kategori
-    let product: { id: string; name: string; price: Prisma.Decimal; type: string; isAvailable: boolean } | null = null;
+    let product: {
+        id: string;
+        name: string;
+        price: Prisma.Decimal;
+        type: string;
+        isAvailable: boolean;
+        outOfStock: boolean;
+    } | null = null;
     if (data.productId) {
         product = await prisma.product.findUnique({
             where: { id: data.productId },
-            select: { id: true, name: true, price: true, type: true, isAvailable: true },
+            select: { id: true, name: true, price: true, type: true, isAvailable: true, outOfStock: true },
         });
         if (!product) {
             return {
@@ -186,6 +193,13 @@ export async function createOrderRecord(
                 success: false,
                 error: "Produk sedang tidak tersedia.",
                 fieldErrors: { productId: "Produk sedang tidak tersedia" },
+            };
+        }
+        if (product.outOfStock) {
+            return {
+                success: false,
+                error: "Stok produk sedang habis. Tergantung stok, kami pastikan lewat WhatsApp.",
+                fieldErrors: { productId: "Stok sedang habis, hubungi kami lewat WhatsApp" },
             };
         }
     }
@@ -230,25 +244,20 @@ export async function createOrderRecord(
 
     const quantity = data.quantity;
 
-    // Pilihan jenis/ukuran (harga contoh dari lib/price-options.ts), dihitung ulang di server.
+    // Pilihan ukuran (harga tetap dari lib/price-options.ts), dihitung ulang di server.
     const productType = product ? (product.type as ProductTypeValue) : null;
-    const selection = productType ? resolveSelection(productType, data.optionJenis, data.optionUkuran) : null;
+    const selection = productType ? resolveSelection(productType, data.optionUkuran) : null;
     if (selection && !selection.ok) {
         return {
             success: false,
-            error: "Pilihan jenis atau ukuran tidak dikenal.",
+            error: "Pilihan ukuran tidak dikenal.",
             fieldErrors: { [selection.field]: selection.error },
         };
     }
-    const optionParts: string[] = [];
-    if (selection?.ok) {
-        if (selection.jenis) optionParts.push(`Jenis: ${selection.jenis.label}`);
-        if (selection.ukuran) optionParts.push(`Ukuran: ${selection.ukuran.label}`);
-    }
-    const optionText = optionParts.join("; ");
+    const optionText = selection?.ok && selection.ukuran ? `Ukuran: ${selection.ukuran.label}` : "";
     const unitPrice =
         product && productType
-            ? computeUnitPrice(Number(product.price), productType, data.optionJenis, data.optionUkuran)
+            ? computeUnitPrice(Number(product.price), productType, data.optionUkuran)
             : 0;
     const totalAmount = unitPrice * quantity;
     const itemName = product ? product.name : `Permintaan ${PRODUCT_TYPE_LABELS[category]}`;
