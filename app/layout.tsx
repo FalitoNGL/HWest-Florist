@@ -52,10 +52,8 @@ export const metadata: Metadata = {
             "Papan bunga, buket, dan dekorasi bunga di Sagulung, Batam. Pesan lewat website, konfirmasi lewat WhatsApp.",
     },
     manifest: "/manifest.json",
-    icons: {
-        icon: "/icon.png",
-        apple: "/apple-icon.png",
-    },
+    // Ikon tab memakai file app/icon.png (konvensi Next.js) dan apple-icon.png;
+    // rujukan ikon lama (icon-192/512, logo-icon) sudah dibuang.
 };
 
 export const viewport: Viewport = {

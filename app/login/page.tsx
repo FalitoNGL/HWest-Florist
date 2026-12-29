@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import Image from "next/image";
 import { Loader2, LockKeyhole } from "lucide-react";
 import { loginAdmin, type LoginState } from "@/app/actions/auth";
 import { Button } from "@/components/ui/button";
@@ -13,9 +14,16 @@ export default function LoginPage() {
     return (
         <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-10">
             <div className="w-full max-w-sm">
-                <div className="mb-6 text-center">
-                    <h1 className="text-2xl font-bold">Masuk admin</h1>
-                    <p className="mt-1 text-base text-subtle">HWest Florist</p>
+                <div className="mb-6 flex flex-col items-center text-center">
+                    <Image
+                        src="/brand/logo-mawar-lengkap.png"
+                        alt="HWest Florist"
+                        width={860}
+                        height={568}
+                        priority
+                        className="h-auto w-40 object-contain"
+                    />
+                    <h1 className="mt-3 text-2xl font-bold">Masuk admin</h1>
                 </div>
 
                 <form action={formAction} className="surface-card p-5 md:p-6">

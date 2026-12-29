@@ -50,8 +50,8 @@ export function SiteHeader() {
                     <Image
                         src="/brand/logo-mawar-navbar.png"
                         alt="HWest Florist"
-                        width={855}
-                        height={240}
+                        width={997}
+                        height={308}
                         priority
                         className="h-10 w-auto object-contain md:h-12"
                     />

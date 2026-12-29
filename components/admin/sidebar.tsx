@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ExternalLink, LayoutDashboard, LogOut, Package, Settings, ShoppingBag } from "lucide-react";
@@ -41,13 +42,15 @@ export function AdminSidebar() {
     return (
         <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-white md:flex">
             <div className="flex h-16 items-center gap-2 border-b border-line px-5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand text-white">
-                    <ShoppingBag className="size-5" />
-                </span>
-                <div className="leading-tight">
-                    <p className="text-base font-extrabold">HWest</p>
-                    <p className="text-xs text-subtle">Panel admin</p>
-                </div>
+                <Image
+                    src="/brand/logo-mawar-navbar.png"
+                    alt="HWest Florist"
+                    width={997}
+                    height={308}
+                    priority
+                    className="h-9 w-auto object-contain"
+                />
+                <span className="text-xs text-subtle">Panel admin</span>
             </div>
 
             <nav className="flex-1 space-y-1 p-3" aria-label="Navigasi admin">
