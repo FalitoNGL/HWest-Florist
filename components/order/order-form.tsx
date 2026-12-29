@@ -272,7 +272,7 @@ export function OrderForm({
                             }}
                             className="h-11 w-full rounded-btn border border-line bg-white px-3.5 text-base text-ink outline-none focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/25"
                         >
-                            <option value="">— Permintaan custom / pilih kategori —</option>
+                            <option value="">— Permintaan custom —</option>
                             {products
                                 .filter((p) => p.isAvailable)
                                 .map((product) => (
