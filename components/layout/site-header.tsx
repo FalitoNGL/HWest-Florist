@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Flower2, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -45,13 +46,15 @@ export function SiteHeader() {
                     scrolled ? "h-14" : "h-16"
                 )}
             >
-                <Link href="/" className="flex min-h-[44px] shrink-0 items-center gap-2" aria-label="HWest Florist, ke beranda">
-                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-brand/10 text-brand">
-                        <Flower2 className="size-5" />
-                    </span>
-                    <span className="whitespace-nowrap text-xl font-extrabold tracking-tight text-ink">
-                        HWest<span className="font-medium text-subtle"> Florist</span>
-                    </span>
+                <Link href="/" className="flex min-h-[44px] shrink-0 items-center" aria-label="HWest Florist, ke beranda">
+                    <Image
+                        src="/brand/logo-mawar-navbar.png"
+                        alt="HWest Florist"
+                        width={855}
+                        height={240}
+                        priority
+                        className="h-10 w-auto object-contain md:h-12"
+                    />
                 </Link>
 
                 <nav className="hidden min-w-0 items-center md:flex md:gap-0.5 lg:gap-1" aria-label="Navigasi utama">

@@ -53,8 +53,8 @@ export const metadata: Metadata = {
     },
     manifest: "/manifest.json",
     icons: {
-        icon: "/icon-192.png",
-        apple: "/apple-icon.jpg",
+        icon: "/icon.png",
+        apple: "/apple-icon.png",
     },
 };
 

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Clock, Instagram, MapPin, MessageCircle, Phone } from "lucide-react";
 import type { StoreSettings } from "@/lib/settings";
@@ -17,9 +18,13 @@ export function SiteFooter({ settings }: { settings: StoreSettings }) {
         <footer className="border-t border-line bg-surface pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] md:pb-0">
             <div className="container-page grid gap-10 py-12 md:grid-cols-4">
                 <div className="md:col-span-1">
-                    <p className="text-xl font-extrabold tracking-tight text-ink">
-                        HWest<span className="font-medium text-subtle"> Florist</span>
-                    </p>
+                    <Image
+                        src="/brand/logo-mawar-lengkap.png"
+                        alt="HWest Florist"
+                        width={860}
+                        height={568}
+                        className="h-auto w-44 object-contain"
+                    />
                     <p className="mt-3 text-base text-subtle">
                         Toko bunga di Sagulung, Batam. Papan bunga, buket, dan dekorasi bunga untuk setiap acara.
                     </p>
