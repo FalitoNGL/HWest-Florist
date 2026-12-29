@@ -4,7 +4,7 @@ import { MarqueeGallery } from "@/components/home/marquee-gallery";
 import { GaleriClient } from "@/components/galeri/galeri-client";
 import { getPublicProducts } from "@/lib/products";
 import { getKarya, KARYA_KATEGORI } from "@/lib/karya";
-import { PRODUCT_TYPE_LABELS } from "@/lib/constants";
+import { CATEGORY_ORDER, PRODUCT_TYPE_LABELS } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +31,9 @@ export default async function GaleriPage() {
         : karya.map((entry) => ({ ...entry, isSample: false }));
 
     const categories = isSample
-        ? Array.from(new Set(items.map((item) => item.kategori)))
+        ? CATEGORY_ORDER.map((type) => PRODUCT_TYPE_LABELS[type]).filter((label) =>
+              items.some((item) => item.kategori === label)
+          )
         : KARYA_KATEGORI.filter((name) => karya.some((entry) => entry.kategori === name));
 
     return (

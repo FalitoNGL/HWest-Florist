@@ -28,6 +28,26 @@ export const PRODUCT_TYPE_LABELS: Record<ProductTypeValue, string> = {
 
 export const BOARD_TYPES: ProductTypeValue[] = ["BOARD_FLOWER", "BOARD_RUSTIC", "BOARD_ACRYLIC"];
 
+/** Urutan filter katalog dan galeri: Semua, Papan Bunga, Papan Rustik, Papan Akrilik, Buket, lalu lainnya. */
+export const CATEGORY_ORDER: ProductTypeValue[] = [
+    "BOARD_FLOWER",
+    "BOARD_RUSTIC",
+    "BOARD_ACRYLIC",
+    "BOUQUET",
+    "BOUQUET_MONEY",
+    "BOUQUET_SNACK",
+    "TABLE_FLOWER",
+    "STANDING_FLOWER",
+    "DECORATION",
+    "CUSTOM",
+];
+
+/** Urutan default produk: papan bunga dulu, lalu buket, lalu lainnya. */
+export function productTypeRank(type: string): number {
+    const index = CATEGORY_ORDER.indexOf(type as ProductTypeValue);
+    return index === -1 ? CATEGORY_ORDER.length : index;
+}
+
 /** Teks ongkir. Hanya berlaku untuk papan bunga; jangan dipakai untuk produk lain. */
 export const DELIVERY_NOTE = "Antar ke seluruh Batam. Gratis ongkir untuk papan bunga.";
 

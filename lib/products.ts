@@ -1,6 +1,6 @@
 import type { Product } from "@prisma/client";
 import { prisma } from "./prisma";
-import type { ProductTypeValue } from "./constants";
+import { productTypeRank, type ProductTypeValue } from "./constants";
 import type { PublicProduct } from "./types";
 
 /** Foto contoh (Unsplash/placeholder) wajib diberi label di tampilan. */
@@ -28,12 +28,17 @@ export function serializeProduct(product: Product): PublicProduct {
     };
 }
 
+/** Urutan default: papan bunga dulu, lalu buket, lalu lainnya. */
+function sortByCategory(rows: PublicProduct[]): PublicProduct[] {
+    return [...rows].sort((a, b) => productTypeRank(a.type) - productTypeRank(b.type));
+}
+
 export async function getPublicProducts(): Promise<PublicProduct[]> {
     const rows = await prisma.product.findMany({
         where: { isAvailable: true },
         orderBy: [{ createdAt: "desc" }, { name: "asc" }],
     });
-    return rows.map(serializeProduct);
+    return sortByCategory(rows.map(serializeProduct));
 }
 
 export async function getAllProducts(): Promise<PublicProduct[]> {

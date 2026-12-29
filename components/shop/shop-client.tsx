@@ -6,7 +6,7 @@ import { Search, X } from "lucide-react";
 import { ProductCard } from "@/components/shop/product-card";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { PRODUCT_TYPE_LABELS, type ProductTypeValue } from "@/lib/constants";
+import { CATEGORY_ORDER, PRODUCT_TYPE_LABELS, productTypeRank, type ProductTypeValue } from "@/lib/constants";
 import type { PublicProduct } from "@/lib/types";
 
 type SortKey = "terbaru" | "harga-naik" | "harga-turun";
@@ -26,7 +26,8 @@ export function ShopClient({
     const categories = useMemo(() => {
         const set = new Set<ProductTypeValue>();
         products.forEach((p) => set.add(p.type));
-        return Array.from(set);
+        // Urutan tetap: papan bunga, papan rustik, papan akrilik, buket, lalu lainnya.
+        return CATEGORY_ORDER.filter((type) => set.has(type));
     }, [products]);
 
     const filtered = useMemo(() => {
@@ -41,7 +42,8 @@ export function ShopClient({
         });
         const sorted = [...list];
         if (sort === "harga-naik") sorted.sort((a, b) => a.price - b.price);
-        if (sort === "harga-turun") sorted.sort((a, b) => b.price - a.price);
+        else if (sort === "harga-turun") sorted.sort((a, b) => b.price - a.price);
+        else sorted.sort((a, b) => productTypeRank(a.type) - productTypeRank(b.type));
         return sorted;
     }, [products, category, query, sort]);
 
