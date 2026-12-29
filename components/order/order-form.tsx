@@ -10,10 +10,12 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-import { PRODUCT_TYPES, PRODUCT_TYPE_LABELS, BOARD_TYPES, DELIVERY_NOTE } from "@/lib/constants";
+import { PRODUCT_TYPES, PRODUCT_TYPE_LABELS, BOARD_TYPES, BOARD_PICKUP_NOTE, DP_NOTE, PAYMENT_NOTE } from "@/lib/constants";
+import { downPaymentAmount, PAYMENT_METHOD_LABELS, PAYMENT_METHOD_VALUES, PAYMENT_OPTION_LABELS, PAYMENT_OPTION_VALUES } from "@/lib/payment";
 import { formatRupiah } from "@/lib/format";
 import { computeUnitPrice, getPriceOptions } from "@/lib/price-options";
 import { OptionButtons } from "@/components/shop/option-buttons";
+import { DeliveryNote } from "@/components/ui/delivery-note";
 import { CARD_MESSAGE_MAX, CARD_MODE_LABELS, CARD_TEMPLATES, type CardMode } from "@/lib/card-templates";
 import { GREETING_BY_EVENT } from "@/lib/home-content";
 import {
@@ -102,6 +104,8 @@ export function OrderForm({
     });
     const [quantity, setQuantity] = useState(1);
     const [ukuranId, setUkuranId] = useState(initialUkuran);
+    const [paymentMethod, setPaymentMethod] = useState<string>("TRANSFER_BANK");
+    const [paymentOption, setPaymentOption] = useState<string>("FULL");
     // Simpan isian form:
     // - React 19 mereset field native setelah <form action>, jadi semua kolom teks wajib
     //   controlled (value + onChange) agar tidak terhapus saat server menolak pesanan.
@@ -783,7 +787,52 @@ export function OrderForm({
                 <p className="mt-2 text-sm text-subtle">
                     Harga akhir dikonfirmasi toko lewat WhatsApp.
                 </p>
-                {isBoard && <p className="mt-2 text-sm font-semibold text-ink">{DELIVERY_NOTE}</p>}
+
+                <div className="mt-4 border-t border-line pt-3">
+                    <p className="field-label">Metode bayar</p>
+                    <div className="mt-1.5 flex flex-wrap gap-2" role="group" aria-label="Metode bayar">
+                        {PAYMENT_METHOD_VALUES.map((method) => (
+                            <button
+                                key={method}
+                                type="button"
+                                aria-pressed={paymentMethod === method}
+                                onClick={() => setPaymentMethod(method)}
+                                className={cn("chip", paymentMethod === method && "chip-active")}
+                            >
+                                {PAYMENT_METHOD_LABELS[method]}
+                            </button>
+                        ))}
+                    </div>
+                    <input type="hidden" name="paymentMethod" value={paymentMethod} />
+
+                    <p className="field-label mt-3">Cara bayar</p>
+                    <div className="mt-1.5 flex flex-wrap gap-2" role="group" aria-label="Cara bayar">
+                        {PAYMENT_OPTION_VALUES.map((option) => (
+                            <button
+                                key={option}
+                                type="button"
+                                aria-pressed={paymentOption === option}
+                                onClick={() => setPaymentOption(option)}
+                                className={cn("chip", paymentOption === option && "chip-active")}
+                            >
+                                {PAYMENT_OPTION_LABELS[option]}
+                            </button>
+                        ))}
+                    </div>
+                    <input type="hidden" name="paymentOption" value={paymentOption} />
+
+                    {paymentOption === "DP" && selectedProduct && (
+                        <p className="mt-2 text-sm font-semibold text-ink">
+                            DP yang dibayar sekarang: {formatRupiah(downPaymentAmount(unitPrice * quantity))}, sisa{" "}
+                            {formatRupiah(unitPrice * quantity - downPaymentAmount(unitPrice * quantity))}.
+                        </p>
+                    )}
+                    <p className="mt-2 text-xs text-subtle">{DP_NOTE}</p>
+                    <p className="mt-1 text-xs text-subtle">{PAYMENT_NOTE}</p>
+                </div>
+
+                <DeliveryNote className="mt-3 text-sm" />
+                {isBoard && <p className="mt-2 text-sm text-subtle">{BOARD_PICKUP_NOTE}</p>}
 
                 <Button type="submit" size="lg" className="mt-5 w-full" disabled={pending}>
                     {pending ? "Menyimpan…" : "Simpan & Lanjut ke WhatsApp"}

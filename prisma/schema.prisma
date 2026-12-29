@@ -105,6 +105,12 @@ model Order {
   recipientPhone  String
   deliveryAddress String
   deliveryTime    DateTime    // Critical for flower delivery
+  /// Metode bayar: TRANSFER_BANK | QRIS | TUNAI
+  paymentMethod   String?
+  /// FULL (bayar penuh) atau DP (DP 50%)
+  paymentOption   String?
+  /// Nominal DP yang disimpan (50% total) bila paymentOption = DP
+  downPayment     Decimal?    @db.Decimal(10, 2)
   
   // Design Approval (Specific for Boards)
   designDraftUrl  String?     

@@ -43,6 +43,8 @@ export const orderInputSchema = z.object({
     cardMessage: optionalText(500),
     notes: optionalText(500),
     optionUkuran: optionalText(50),
+    paymentMethod: optionalText(30),
+    paymentOption: optionalText(20),
 });
 
 export type OrderInput = z.infer<typeof orderInputSchema>;

@@ -46,6 +46,9 @@ export type SerializedOrder = {
     recipientPhone: string;
     deliveryAddress: string;
     deliveryTime: string;
+    paymentMethod: string | null;
+    paymentOption: string | null;
+    downPayment: number | null;
     category: ProductTypeValue | null;
     budget: string | null;
     theme: string | null;

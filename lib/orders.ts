@@ -5,6 +5,7 @@ import { formatDateTime, formatRupiah, whatsappLink } from "./format";
 import { getSettings } from "./settings";
 import { fieldErrorsFrom, orderInputSchema } from "./validation";
 import { computeUnitPrice, resolveSelection } from "./price-options";
+import { downPaymentAmount, isPaymentMethod, isPaymentOption, PAYMENT_METHOD_LABELS, PAYMENT_OPTION_LABELS, type PaymentMethodValue, type PaymentOptionValue } from "./payment";
 import {
     isOutsideStoreHours,
     jakartaTimeString,
@@ -35,6 +36,9 @@ export function serializeOrder(order: OrderWithRelations): SerializedOrder {
         recipientPhone: order.recipientPhone,
         deliveryAddress: order.deliveryAddress,
         deliveryTime: order.deliveryTime.toISOString(),
+        paymentMethod: order.paymentMethod,
+        paymentOption: order.paymentOption,
+        downPayment: order.downPayment === null ? null : Number(order.downPayment),
         category: (order.category as ProductTypeValue | null) ?? null,
         budget: order.budget,
         theme: order.theme,
@@ -117,6 +121,15 @@ export function buildOrderMessage(order: SerializedOrder): string {
         `WhatsApp: ${order.recipientPhone}`,
         `Alamat: ${order.deliveryAddress}`
     );
+
+    if (order.paymentMethod || order.paymentOption) {
+        const method = isPaymentMethod(order.paymentMethod) ? PAYMENT_METHOD_LABELS[order.paymentMethod] : "Transfer bank";
+        const option = isPaymentOption(order.paymentOption) ? PAYMENT_OPTION_LABELS[order.paymentOption] : PAYMENT_OPTION_LABELS.FULL;
+        lines.push("", `Pembayaran: ${method} — ${option}`);
+        if (order.paymentOption === "DP" && order.downPayment !== null) {
+            lines.push(`DP yang perlu dibayar: ${formatRupiah(order.downPayment)} (sisa ${formatRupiah(order.totalAmount - order.downPayment)})`);
+        }
+    }
 
     if (order.customerName) {
         lines.push("", `Pemesan: ${order.customerName}${order.customerPhone ? ` (${order.customerPhone})` : ""}`);
@@ -254,6 +267,10 @@ export async function createOrderRecord(
 
     const quantity = data.quantity;
 
+    // 2b. Metode bayar & pilihan DP (bawaan: transfer bank, bayar penuh)
+    const paymentMethod: PaymentMethodValue = isPaymentMethod(data.paymentMethod) ? data.paymentMethod : "TRANSFER_BANK";
+    const paymentOption: PaymentOptionValue = isPaymentOption(data.paymentOption) ? data.paymentOption : "FULL";
+
     // Pilihan ukuran (harga tetap dari lib/price-options.ts), dihitung ulang di server.
     const productType = product ? (product.type as ProductTypeValue) : null;
     const selection = productType ? resolveSelection(productType, data.optionUkuran) : null;
@@ -273,6 +290,7 @@ export async function createOrderRecord(
             ? computeUnitPrice(Number(product.price), productType, data.optionUkuran)
             : 0;
     const totalAmount = unitPrice * quantity;
+    const downPayment = paymentOption === "DP" ? downPaymentAmount(totalAmount) : null;
     const itemName = product ? product.name : `Permintaan ${PRODUCT_TYPE_LABELS[category]}`;
     const itemNotes = optionText || null;
 
@@ -297,6 +315,9 @@ export async function createOrderRecord(
                     recipientPhone: data.recipientPhone,
                     deliveryAddress: data.deliveryAddress,
                     deliveryTime,
+                    paymentMethod,
+                    paymentOption,
+                    downPayment,
                     items: {
                         create: {
                             productId: product?.id ?? null,

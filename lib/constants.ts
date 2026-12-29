@@ -72,8 +72,21 @@ export function productTypeRank(type: string): number {
     return index === -1 ? CATEGORY_ORDER.length : index;
 }
 
-/** Teks ongkir. Hanya berlaku untuk papan bunga; jangan dipakai untuk produk lain. */
-export const DELIVERY_NOTE = "Antar ke seluruh Batam. Gratis ongkir untuk papan bunga.";
+/** Ongkir: judul dan catatan kecil. Antar ke seluruh Batam. */
+export const DELIVERY_TITLE = "Kami antar, gratis di Batam*";
+export const DELIVERY_TERMS = "*S&K berlaku";
+export const DELIVERY_NOTE = `${DELIVERY_TITLE} ${DELIVERY_TERMS}`;
+
+/** DP 50%: hangus bila pembeli membatalkan, kembali penuh bila toko yang membatalkan. */
+export const DP_PERCENT = 50;
+export const DP_NOTE =
+    "Bisa DP 50%. DP hangus jika pembeli membatalkan; DP dikembalikan penuh jika toko yang membatalkan (misalnya stok habis).";
+export const PAYMENT_METHODS = ["Transfer bank", "QRIS", "Tunai"] as const;
+export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
+export const PAYMENT_NOTE = "Bayar: transfer bank, QRIS, atau tunai.";
+
+/** Papan bunga diambil kembali setelah acara selesai, paling lambat H+1. */
+export const BOARD_PICKUP_NOTE = "Papan bunga diambil kembali setelah acara selesai, paling lambat H+1.";
 
 export const ORDER_STATUSES = [
     "PENDING_PAYMENT",

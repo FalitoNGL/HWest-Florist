@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/session";
 import { updateSettings, type SettingKey } from "@/lib/settings";
 import { completeOrderSchema, fieldErrorsFrom, orderPricingSchema, productInputSchema } from "@/lib/validation";
+import { downPaymentAmount } from "@/lib/payment";
 
 export type AdminActionResult =
     | { ok: true }
@@ -151,6 +152,8 @@ export async function updateOrderPricing(
         }
 
         const total = order.items.reduce((sum, item) => sum + (priceMap.get(item.id) ?? 0) * item.quantity, 0);
+        // DP mengikuti total harga akhir.
+        const downPayment = order.paymentOption === "DP" ? downPaymentAmount(total) : null;
 
         await prisma.$transaction([
             ...order.items.map((item) =>
@@ -159,7 +162,7 @@ export async function updateOrderPricing(
                     data: { price: priceMap.get(item.id) ?? 0 },
                 })
             ),
-            prisma.order.update({ where: { id: orderId }, data: { totalAmount: total } }),
+            prisma.order.update({ where: { id: orderId }, data: { totalAmount: total, downPayment } }),
         ]);
 
         revalidatePath("/admin/dashboard");

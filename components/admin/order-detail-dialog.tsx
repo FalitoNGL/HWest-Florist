@@ -200,6 +200,16 @@ export function OrderDetailDialog({
                         </p>
                         <p className="mt-1.5 text-base font-semibold">{formatDateTime(order.deliveryTime)}</p>
                         <p className="mt-1 text-sm text-subtle">
+                            Pembayaran:{" "}
+                            {order.paymentMethod === "QRIS"
+                                ? "QRIS"
+                                : order.paymentMethod === "TUNAI"
+                                  ? "Tunai"
+                                  : "Transfer bank"}{" "}
+                            · {order.paymentOption === "DP" ? "DP 50%" : "Bayar penuh"}
+                            {order.downPayment !== null ? ` (DP ${formatRupiah(order.downPayment)})` : ""}
+                        </p>
+                        <p className="mt-1 text-sm text-subtle">
                             Kategori:{" "}
                             {order.category ? PRODUCT_TYPE_LABELS[order.category] : "—"}
                             {order.budget ? ` · Budget: ${order.budget}` : ""}

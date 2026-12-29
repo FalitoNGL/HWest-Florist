@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { formatRupiah } from "@/lib/format";
 import { computeUnitPrice, getPriceOptions, hasPriceOptions, isPriceFrom } from "@/lib/price-options";
 import { OptionButtons } from "@/components/shop/option-buttons";
-import { DELIVERY_NOTE } from "@/lib/constants";
+import { BOARD_PICKUP_NOTE, BOARD_TYPES } from "@/lib/constants";
 import { leadGroupOf, leadMessage, STOCK_NOTE, URGENT_NOTE } from "@/lib/schedule";
 import { WhatsAppIcon as WaIcon } from "@/components/icons/social";
 import type { PublicProduct } from "@/lib/types";
@@ -70,7 +70,9 @@ export function ProductOptions({
             {!hasPriceOptions(product.type) && product.type === "BOUQUET_MONEY" && (
                 <p className="mt-1 text-sm text-subtle">Belum termasuk uang yang dirangkai.</p>
             )}
-            <p className="mt-3 text-base font-semibold text-ink">{DELIVERY_NOTE}</p>
+            {BOARD_TYPES.includes(product.type) && (
+                <p className="mt-3 text-sm text-subtle">{BOARD_PICKUP_NOTE}</p>
+            )}
             <p className="mt-2 text-sm text-subtle">{leadMessage(leadGroupOf(product.type) ?? "H1")}</p>
             <p className="mt-2 text-sm text-subtle">
                 {URGENT_NOTE}{" "}

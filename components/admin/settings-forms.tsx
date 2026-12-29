@@ -44,7 +44,15 @@ export function SettingsForms({ settings }: { settings: StoreSettings }) {
                             id={key}
                             name={key}
                             defaultValue={settings[key]}
-                            type={key === "WHATSAPP_NUMBER" ? "tel" : key.includes("URL") ? "url" : "text"}
+                            type={
+                                key === "WHATSAPP_NUMBER"
+                                    ? "tel"
+                                    : key.includes("URL")
+                                      ? "url"
+                                      : key === "ORDER_CUTOFF_TIME"
+                                        ? "time"
+                                        : "text"
+                            }
                             inputMode={key === "WHATSAPP_NUMBER" ? "tel" : undefined}
                             placeholder={key === "WHATSAPP_NUMBER" ? "628xxxxxxxxx" : undefined}
                         />

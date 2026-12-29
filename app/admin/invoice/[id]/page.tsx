@@ -7,6 +7,7 @@ import { isAdmin } from "@/lib/session";
 import { formatDate, formatDateTime, formatRupiah } from "@/lib/format";
 import { ORDER_STATUS_LABELS, PRODUCT_TYPE_LABELS, STORE_ADDRESS, type OrderStatusValue } from "@/lib/constants";
 import { getSettings } from "@/lib/settings";
+import { isPaymentMethod, isPaymentOption, PAYMENT_METHOD_LABELS, PAYMENT_OPTION_LABELS } from "@/lib/payment";
 
 export const dynamic = "force-dynamic";
 
@@ -70,6 +71,21 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
                         <p className="mt-1 text-base font-semibold">
                             {order.category ? PRODUCT_TYPE_LABELS[order.category] : "—"}
                         </p>
+                        <p className="mt-1 text-sm text-subtle">
+                            Pembayaran:{" "}
+                            {isPaymentMethod(order.paymentMethod)
+                                ? PAYMENT_METHOD_LABELS[order.paymentMethod]
+                                : PAYMENT_METHOD_LABELS.TRANSFER_BANK}{" "}
+                            ·{" "}
+                            {isPaymentOption(order.paymentOption)
+                                ? PAYMENT_OPTION_LABELS[order.paymentOption]
+                                : PAYMENT_OPTION_LABELS.FULL}
+                        </p>
+                        {order.downPayment !== null && (
+                            <p className="text-sm text-subtle">
+                                DP: {formatRupiah(order.downPayment)} · sisa {formatRupiah(total - order.downPayment)}
+                            </p>
+                        )}
                         {(order.budget || order.theme) && (
                             <p className="text-sm text-subtle">
                                 {[order.budget && `Budget: ${order.budget}`, order.theme && `Tema: ${order.theme}`]

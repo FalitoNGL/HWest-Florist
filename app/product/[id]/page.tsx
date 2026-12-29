@@ -8,7 +8,8 @@ import { ProductPhoto } from "@/components/shop/product-photo";
 import { getProductById, getPublicProducts } from "@/lib/products";
 import { getSettings } from "@/lib/settings";
 import { SAMPLE_FALLBACK_IMAGE } from "@/components/shop/product-card";
-import { BOARD_TYPES, DELIVERY_NOTE } from "@/lib/constants";
+import { BOARD_TYPES, BOARD_PICKUP_NOTE } from "@/lib/constants";
+import { DeliveryNote } from "@/components/ui/delivery-note";
 
 export const dynamic = "force-dynamic";
 
@@ -60,6 +61,7 @@ export default async function ProductPage({ params, searchParams }: Params) {
                 <div>
                     <h1 className="text-[32px] font-bold leading-tight md:text-5xl">{product.name}</h1>
 
+                    <DeliveryNote className="mt-4 text-base" />
                     <ProductOptions
                         product={product}
                         waPhone={settings.WHATSAPP_NUMBER}
@@ -71,7 +73,7 @@ export default async function ProductPage({ params, searchParams }: Params) {
                     )}
 
                     {BOARD_TYPES.includes(product.type) && (
-                        <p className="mt-4 text-base font-semibold text-ink">{DELIVERY_NOTE}</p>
+                        <p className="mt-4 text-base text-ink">{BOARD_PICKUP_NOTE}</p>
                     )}
 
                     {!product.isAvailable && (
