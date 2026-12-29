@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Clock, ShieldCheck } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { ProductGrid } from "@/components/shop/product-card";
 import { ProductOptions } from "@/components/shop/product-options";
 import { ProductPhoto } from "@/components/shop/product-photo";
@@ -77,14 +77,12 @@ export default async function ProductPage({ params, searchParams }: Params) {
                     )}
 
                     <ul className="mt-8 space-y-3 border-t border-line pt-6 text-base text-subtle">
-                        <li className="flex gap-3">
-                            <Clock className="mt-0.5 size-5 shrink-0 text-brand" />
+                        <li>
                             <span>
                                 Jadwal kirim dipilih sendiri saat mengisi form. Jam toko {settings.OPERATING_HOURS}.
                             </span>
                         </li>
-                        <li className="flex gap-3">
-                            <ShieldCheck className="mt-0.5 size-5 shrink-0 text-brand" />
+                        <li>
                             <span>
                                 Setelah form dikirim, Anda mendapat kode pesanan untuk melacak status dan foto
                                 bukti kirim di halaman Lacak Pesanan.

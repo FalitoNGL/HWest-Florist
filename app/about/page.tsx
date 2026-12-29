@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Clock, Flower2, HeartHandshake, MapPin, Truck } from "lucide-react";
 import { Reveal } from "@/components/ui/reveal";
 import { getSettings } from "@/lib/settings";
 
@@ -12,17 +11,14 @@ export const metadata: Metadata = {
 
 const SERVICES = [
     {
-        icon: Flower2,
         title: "Papan bunga",
         text: "Papan bunga ucapan untuk pernikahan, duka cita, grand opening, dan ucapan selamat lainnya.",
     },
     {
-        icon: HeartHandshake,
         title: "Buket bunga",
         text: "Buket bunga segar, termasuk buket uang dan buket snack sesuai permintaan.",
     },
     {
-        icon: Truck,
         title: "Dekorasi & bunga meja",
         text: "Dekorasi bunga untuk acara dan bunga meja untuk ruangan atau meja tamu.",
     },
@@ -42,14 +38,8 @@ export default async function AboutPage() {
                         lewat WhatsApp sebelum dikerjakan.
                     </p>
                     <div className="mt-6 space-y-3 text-base">
-                        <p className="flex gap-3">
-                            <MapPin className="mt-1 size-5 shrink-0 text-brand" />
-                            <span>{settings.STORE_ADDRESS}</span>
-                        </p>
-                        <p className="flex gap-3">
-                            <Clock className="mt-1 size-5 shrink-0 text-brand" />
-                            <span>{settings.OPERATING_HOURS}</span>
-                        </p>
+                        <p>{settings.STORE_ADDRESS}</p>
+                        <p>{settings.OPERATING_HOURS}</p>
                     </div>
                     <div className="mt-7 flex flex-wrap gap-3">
                         <Link
@@ -84,10 +74,8 @@ export default async function AboutPage() {
                 <div className="mt-6 grid gap-4 md:grid-cols-3">
                     {SERVICES.map((service, index) => (
                         <Reveal key={service.title} delay={index * 0.06} className="surface-card p-5 md:p-6">
-                            <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-brand/10 text-brand">
-                                <service.icon className="size-5" />
-                            </span>
-                            <h3 className="mt-4 text-xl font-bold">{service.title}</h3>
+                            <div className="rule-gold mb-4" aria-hidden="true" />
+                            <h3 className="text-xl font-bold">{service.title}</h3>
                             <p className="mt-2 text-base text-subtle">{service.text}</p>
                         </Reveal>
                     ))}

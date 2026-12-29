@@ -2,7 +2,8 @@
 
 import { useActionState, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, MessageCircle, PartyPopper } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { WhatsAppIcon } from "@/components/icons/social";
 import { createOrder, type OrderFormState } from "@/app/actions/order";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -187,9 +188,6 @@ export function OrderForm({
     if (state?.success) {
         return (
             <div className="surface-card mx-auto max-w-xl p-6 text-center md:p-8">
-                <span className="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
-                    <PartyPopper className="size-7" />
-                </span>
                 <h2 className="mt-4 text-2xl font-bold">Pesanan tersimpan</h2>
                 <p className="mt-2 text-base text-subtle">
                     Simpan kode pesanan berikut untuk melacak status dan melihat foto bukti kirim.
@@ -204,7 +202,7 @@ export function OrderForm({
                 <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
                     <Button asChild size="lg">
                         <a href={state.waUrl} target="_blank" rel="noopener noreferrer">
-                            <MessageCircle className="size-5" /> Buka WhatsApp
+                            <WhatsAppIcon className="size-5" /> Buka WhatsApp
                         </a>
                     </Button>
                     <Button asChild size="lg" variant="outline">
@@ -759,13 +757,16 @@ export function OrderForm({
                 </Button>
                 <ul className="mt-4 space-y-2 text-sm text-subtle">
                     <li className="flex gap-2">
-                        <Check className="mt-0.5 size-4 shrink-0 text-brand" /> Semua isian tersimpan di sistem kami.
+                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" aria-hidden="true" />
+                        Semua isian tersimpan di sistem kami.
                     </li>
                     <li className="flex gap-2">
-                        <Check className="mt-0.5 size-4 shrink-0 text-brand" /> Anda mendapat kode pesanan untuk lacak status.
+                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" aria-hidden="true" />
+                        Anda mendapat kode pesanan untuk lacak status.
                     </li>
                     <li className="flex gap-2">
-                        <Check className="mt-0.5 size-4 shrink-0 text-brand" /> Tidak ada pembayaran online; konfirmasi via WhatsApp.
+                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" aria-hidden="true" />
+                        Tidak ada pembayaran online; konfirmasi via WhatsApp.
                     </li>
                 </ul>
             </aside>
