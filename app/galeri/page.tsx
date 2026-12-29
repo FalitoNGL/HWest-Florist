@@ -47,9 +47,8 @@ export default async function GaleriPage() {
                 </header>
 
                 {isSample && (
-                    <p className="mt-4 rounded-card border border-amber-200 bg-amber-50 px-4 py-3 text-base text-amber-900">
-                        Semua foto di halaman ini berlabel <strong>Foto contoh</strong> — bukan karya
-                        HWest Florist dan bukan testimoni pelanggan.
+                    <p className="mt-4 text-sm text-subtle">
+                        Berlabel <strong>Foto contoh</strong> — bukan karya HWest Florist.
                     </p>
                 )}
 
