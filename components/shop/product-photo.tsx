@@ -25,7 +25,7 @@ export function ProductPhoto({
         <motion.div
             layoutId={`katalog-foto-${productId}`}
             transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
-            className="relative aspect-[4/5] w-full overflow-hidden rounded-card border border-line bg-surface"
+            className="relative aspect-[4/5] max-h-[44vh] w-full overflow-hidden rounded-card border border-line bg-surface sm:max-h-[52vh] md:max-h-none"
         >
             {local ? (
                 <BlurImage
