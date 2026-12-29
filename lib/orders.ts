@@ -5,7 +5,7 @@ import { formatDateTime, formatRupiah, whatsappLink } from "./format";
 import { getSettings } from "./settings";
 import { fieldErrorsFrom, orderInputSchema } from "./validation";
 import { computeUnitPrice, resolveSelection } from "./price-options";
-import { validateDeliverySchedule } from "./schedule";
+import { isOutsideStoreHours, jakartaTimeString, OUTSIDE_HOURS_NOTE, validateDeliverySchedule } from "./schedule";
 import { notifyNewOrder } from "./notify";
 import { checkPersistentRateLimit } from "./rate-limit";
 import type { SerializedOrder, TrackOrderView } from "./types";
@@ -91,6 +91,10 @@ export function buildOrderMessage(order: SerializedOrder): string {
     }
 
     lines.push(`Jadwal kirim: ${formatDateTime(order.deliveryTime)}`);
+    // Jam kirim bebas; bila di luar jam buka toko, sebutkan agar dikonfirmasi.
+    if (isOutsideStoreHours(jakartaTimeString(new Date(order.deliveryTime)))) {
+        lines.push(OUTSIDE_HOURS_NOTE);
+    }
     const first = order.items[0];
     if (first?.greetingType) lines.push(`Tulisan/ucapan: ${first.greetingType}`);
     if (first?.targetName) lines.push(`Teks utama: ${first.targetName}`);

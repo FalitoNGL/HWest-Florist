@@ -15,7 +15,15 @@ import { formatRupiah } from "@/lib/format";
 import { computeUnitPrice, getPriceOptions, PRICE_OPTIONS_DISCLAIMER } from "@/lib/price-options";
 import { OptionButtons } from "@/components/shop/option-buttons";
 import { CARD_MESSAGE_MAX, CARD_MODE_LABELS, CARD_TEMPLATES, type CardMode } from "@/lib/card-templates";
-import { ORDER_MIN_LEAD_MINUTES, validateDeliverySchedule, type ScheduleFieldErrors } from "@/lib/schedule";
+import {
+    earliestDeliverySlot,
+    isOutsideStoreHours,
+    MIN_LEAD_MESSAGE,
+    ORDER_MIN_LEAD_MINUTES,
+    OUTSIDE_HOURS_NOTE,
+    validateDeliverySchedule,
+    type ScheduleFieldErrors,
+} from "@/lib/schedule";
 import type { PublicProduct } from "@/lib/types";
 
 // Contoh ucapan sekali klik; dipilih menurut acara lalu tetap bisa diedit bebas.
@@ -78,12 +86,14 @@ export function OrderForm({
     initialCategory = "",
     initialJenis = "",
     initialUkuran = "",
+    storeHours = "08.00–22.00",
 }: {
     products: PublicProduct[];
     initialProductId?: string;
     initialCategory?: string;
     initialJenis?: string;
     initialUkuran?: string;
+    storeHours?: string;
 }) {
     const [state, formAction, pending] = useActionState<OrderFormState, FormData>(createOrder, null);
     const [productId, setProductId] = useState(() => products.find((p) => p.id === initialProductId)?.id ?? "");
@@ -99,6 +109,8 @@ export function OrderForm({
     //   controlled (value + onChange) agar tidak terhapus saat server menolak pesanan.
     // - Select produk perlu dipulihkan manual lewat ref karena prop value tidak berubah.
     const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
+    // Isi otomatis tanggal/jam dengan jadwal tercepat yang sah (sekarang + 8 jam), sekali saat form dibuka.
+    const [autoSchedule] = useState(() => earliestDeliverySlot());
     // Templat tidak menimpa ketikan pelanggan tanpa konfirmasi.
     function applyTemplate(text: string) {
         const current = values.cardMessage.trim();
@@ -133,6 +145,16 @@ export function OrderForm({
             productSelectRef.current.value = productId;
         }
     }, [state, productId]);
+
+    // Isi otomatis tanggal/jam dengan jadwal tercepat yang sah, sekali saat form dibuka.
+    // Dijalankan di effect (bukan saat render) agar nilai dari server dan klien tidak berbeda.
+    useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setValues((prev) => {
+            if (prev.deliveryDate || prev.deliveryTime !== INITIAL_VALUES.deliveryTime) return prev;
+            return { ...prev, deliveryDate: autoSchedule.date, deliveryTime: autoSchedule.time };
+        });
+    }, [autoSchedule]);
 
     const selectedProduct = useMemo(() => products.find((p) => p.id === productId) ?? null, [products, productId]);
     const contohUcapan = GREETING_BY_EVENT.find((group) => group.acara === acaraUcapan)?.texts ?? [];
@@ -371,9 +393,12 @@ export function OrderForm({
                         </div>
                     </div>
                     <p className="field-hint">
-                        Jam toko 08.00–22.00 WIB. Tanggal lampau dan jam yang sudah lewat tidak bisa dipilih.
-                        {ORDER_MIN_LEAD_MINUTES > 0 && ` Pesanan paling cepat ${ORDER_MIN_LEAD_MINUTES} menit dari sekarang.`}
+                        {MIN_LEAD_MESSAGE} Jam kirim bebas, jam berapa pun boleh. Jam toko {storeHours} WIB;
+                        bila di luar jam buka, {OUTSIDE_HOURS_NOTE.toLowerCase()}.
                     </p>
+                    {isOutsideStoreHours(values.deliveryTime) && (
+                        <p className="mt-2 text-sm font-medium text-brand">{OUTSIDE_HOURS_NOTE}.</p>
+                    )}
                 </fieldset>
 
                 {/* 3. Ucapan / permintaan khusus (hanya untuk jenis produk tertentu) */}
@@ -739,6 +764,15 @@ export function OrderForm({
                     <div className="flex justify-between gap-3">
                         <dt className="text-subtle">Jumlah</dt>
                         <dd className="font-semibold">{quantity}</dd>
+                    </div>
+                    <div className="flex justify-between gap-3">
+                        <dt className="text-subtle">Jadwal kirim</dt>
+                        <dd className="text-right font-semibold">
+                            {values.deliveryDate ? `${values.deliveryDate} ${values.deliveryTime}` : "Belum diisi"}
+                            {isOutsideStoreHours(values.deliveryTime) && (
+                                <span className="block text-xs font-normal text-subtle">{OUTSIDE_HOURS_NOTE}.</span>
+                            )}
+                        </dd>
                     </div>
                     <div className="flex justify-between gap-3 border-t border-line pt-3">
                         <dt className="text-subtle">Estimasi</dt>

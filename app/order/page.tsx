@@ -3,6 +3,7 @@ import Link from "next/link";
 import { OrderForm } from "@/components/order/order-form";
 import { getPublicProducts } from "@/lib/products";
 import { PRODUCT_TYPES } from "@/lib/constants";
+import { getSettings } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,7 @@ export default async function OrderPage({
 }: {
     searchParams: Promise<{ produk?: string; kategori?: string; jenis?: string; ukuran?: string }>;
 }) {
-    const [products, params] = await Promise.all([getPublicProducts(), searchParams]);
+    const [products, params, settings] = await Promise.all([getPublicProducts(), searchParams, getSettings()]);
     const initialCategory = (PRODUCT_TYPES as readonly string[]).includes(params.kategori ?? "")
         ? (params.kategori as string)
         : "";
@@ -43,6 +44,7 @@ export default async function OrderPage({
                     initialCategory={initialCategory}
                     initialJenis={params.jenis ?? ""}
                     initialUkuran={params.ukuran ?? ""}
+                    storeHours={settings.OPERATING_HOURS}
                 />
             </div>
         </div>
