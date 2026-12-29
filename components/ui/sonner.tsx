@@ -10,8 +10,8 @@ export function Toaster(props: ToasterProps) {
             toastOptions={{
                 style: {
                     background: "#FFFFFF",
-                    color: "#222222",
-                    border: "1px solid #DDDDDD",
+                    color: "#1B1A1A",
+                    border: "1px solid #E6D3CE",
                     borderRadius: "12px",
                     fontSize: "15px",
                 },

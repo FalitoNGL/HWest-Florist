@@ -38,7 +38,7 @@ export function HomeHero({ waPhone }: { waPhone: string }) {
     )}`;
 
     return (
-        <section className="relative isolate overflow-hidden bg-[#FBF8F5]">
+        <section className="relative isolate overflow-hidden bg-ivory">
             <div className="grid min-h-[calc(100svh-4rem)] grid-cols-1 md:grid-cols-[minmax(0,50%)_minmax(0,50%)] xl:grid-cols-[minmax(0,54%)_minmax(0,46%)]">
                 <div className="hero-photo-open relative order-1 h-[32svh] min-h-[220px] overflow-hidden md:h-auto md:min-h-[560px]">
                     <motion.div
@@ -56,7 +56,7 @@ export function HomeHero({ waPhone }: { waPhone: string }) {
                     <span className="sample-badge absolute left-4 top-4">Foto contoh</span>
                 </div>
 
-                <div className="order-2 flex min-w-0 items-center bg-[#FBF8F5] px-5 pb-28 pt-5 sm:px-8 md:py-14 lg:pl-10 lg:pr-6">
+                <div className="order-2 flex min-w-0 items-center bg-ivory px-5 pb-28 pt-5 sm:px-8 md:py-14 lg:pl-10 lg:pr-6">
                     <div className="mx-auto w-full max-w-[560px] md:mx-0">
                         <h1 className="font-display text-[30px] font-medium leading-[1.06] tracking-tight text-ink md:text-[28px] lg:text-[38px] xl:text-[44px] 2xl:text-[46px]">
                             <span className="hero-line block md:whitespace-nowrap" style={{ animationDelay: "150ms" }}>

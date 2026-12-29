@@ -139,6 +139,7 @@ export default async function HomePage() {
             <section className="border-t border-line bg-surface">
                 <div className="container-page section grid gap-8 lg:grid-cols-2 lg:items-center">
                     <Reveal>
+                        <div className="rule-gold mb-5" aria-hidden="true" />
                         <h2 className="font-display text-3xl font-medium text-ink md:text-4xl">Kunjungi toko kami</h2>
                         <div className="mt-6 space-y-4 text-base">
                             <p className="flex gap-3">

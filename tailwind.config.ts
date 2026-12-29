@@ -12,14 +12,15 @@ const config: Config = {
             colors: {
                 // Token DESIGN.md (tema terang)
                 brand: {
-                    DEFAULT: "#A8344C",
-                    dark: "#8B2A3B",
+                    DEFAULT: "#8E2F52",
+                    dark: "#74233F",
                 },
-                ink: "#222222",
+                gold: "#B8893F",
+                ink: "#1B1A1A",
                 subtle: "#6A6A6A",
-                line: "#DDDDDD",
-                surface: "#F7F7F7",
-                ivory: "#FBF8F5",
+                line: "#E6D3CE",
+                surface: "#F7EAE7",
+                ivory: "#FBF1EF",
                 // Token shadcn (dipakai komponen ui)
                 background: "hsl(var(--background))",
                 foreground: "hsl(var(--foreground))",
@@ -80,10 +81,10 @@ const config: Config = {
                 18: "4.5rem",
             },
             boxShadow: {
-                card: "0 1px 2px rgba(34, 34, 34, 0.06)",
-                lift: "0 12px 32px rgba(34, 34, 34, 0.12)",
-                float: "0 16px 40px rgba(34, 34, 34, 0.16)",
-                brand: "0 10px 24px rgba(216, 27, 114, 0.22)",
+                card: "0 1px 2px rgba(27, 26, 26, 0.06)",
+                lift: "0 12px 32px rgba(27, 26, 26, 0.12)",
+                float: "0 16px 40px rgba(27, 26, 26, 0.16)",
+                brand: "0 10px 24px rgba(142, 47, 82, 0.22)",
             },
             keyframes: {
                 "fade-in-up": {

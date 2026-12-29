@@ -4,8 +4,8 @@
     "description": "Florist terbaik di Batam. Pesan papan bunga dan buket premium untuk pernikahan, grand opening, dan momen spesial.",
     "start_url": "/",
     "display": "standalone",
-    "background_color": "#2A121F",
-    "theme_color": "#FF2E93",
+    "background_color": "#FBF1EF",
+    "theme_color": "#8E2F52",
     "orientation": "portrait-primary",
     "icons": [
         {

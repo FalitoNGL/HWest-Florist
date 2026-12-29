@@ -14,7 +14,7 @@ export function TiltHighlight({ waPhone }: { waPhone: string }) {
         <TiltCard className="group relative">
             <div
                 className="relative overflow-hidden rounded-card border border-line shadow-lift"
-                style={{ background: "linear-gradient(140deg, #222222 0%, #222222 45%, #4A1B26 100%)" }}
+                style={{ background: "linear-gradient(140deg, #1B1A1A 0%, #1B1A1A 45%, #4A1B26 100%)" }}
             >
                 <div className="relative flex min-h-[280px] flex-col justify-end p-6 sm:min-h-[320px] sm:p-8">
                     <p className="text-sm font-semibold uppercase tracking-[0.16em] text-white/75">
