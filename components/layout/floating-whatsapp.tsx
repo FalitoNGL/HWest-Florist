@@ -17,7 +17,7 @@ export function FloatingWhatsapp({ phone }: { phone: string }) {
             rel="noopener noreferrer"
             aria-label="Chat WhatsApp HWest Florist"
             className={cn(
-                "pointer-events-auto inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#1FA855] text-white shadow-lift transition-transform duration-200 active:scale-[0.97]"
+                "pointer-events-auto inline-flex h-12 w-12 items-center justify-center rounded-full bg-wa text-white shadow-lift transition-[transform,background-color] duration-200 hover:bg-wa-dark active:scale-[0.97]"
             )}
         >
             <WhatsAppIcon className="size-6" />

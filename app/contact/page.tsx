@@ -32,7 +32,7 @@ export default async function ContactPage() {
                         rel="noopener noreferrer"
                         className="surface-card flex min-h-[64px] items-center gap-4 p-4 transition-colors hover:border-ink"
                     >
-                        <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#1FA855]/10 text-[#1FA855]">
+                        <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-wa text-white">
                             <WhatsAppIcon className="size-5" />
                         </span>
                         <span>

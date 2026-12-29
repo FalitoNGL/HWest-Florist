@@ -222,7 +222,7 @@ export function OrderForm({
                     rincian pesanan ke admin.
                 </p>
                 <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
-                    <Button asChild size="lg">
+                    <Button asChild size="lg" variant="wa">
                         <a href={state.waUrl} target="_blank" rel="noopener noreferrer">
                             <WhatsAppIcon className="size-5" /> Buka WhatsApp
                         </a>

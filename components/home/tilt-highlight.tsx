@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { WhatsAppIcon } from "@/components/icons/social";
 import { TiltCard } from "@/components/ui/tilt-card";
 
 /** Kartu miring + holo untuk ajakan pesan custom; tanpa foto agar tidak mengulang foto beranda. */
@@ -37,9 +38,9 @@ export function TiltHighlight({ waPhone }: { waPhone: string }) {
                             href={waHref}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex min-h-[44px] items-center rounded-btn border border-white/50 px-5 text-base font-semibold text-white transition-colors hover:bg-white/10"
+                            className="inline-flex min-h-[44px] items-center gap-2 rounded-btn bg-wa px-5 text-base font-semibold text-white transition-colors hover:bg-wa-dark"
                         >
-                            Tanya dulu
+                            <WhatsAppIcon className="size-5" /> Tanya dulu
                         </a>
                     </div>
                 </div>

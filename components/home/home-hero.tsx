@@ -86,8 +86,8 @@ export function HomeHero({ waPhone }: { waPhone: string }) {
                             <Button
                                 asChild
                                 size="lg"
-                                variant="outline"
-                                className="w-full border-line bg-white text-ink hover:border-ink hover:bg-surface hover:text-ink sm:w-auto"
+                                variant="wa"
+                                className="w-full sm:w-auto"
                             >
                                 <a href={waHref} target="_blank" rel="noopener noreferrer">
                                     <WhatsAppIcon className="size-5" />

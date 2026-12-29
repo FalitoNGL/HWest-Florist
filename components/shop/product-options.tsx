@@ -90,7 +90,7 @@ export function ProductOptions({
                         Sedang tidak tersedia
                     </Button>
                 )}
-                <Button asChild size="lg" variant="outline" className="flex-1 min-w-0">
+                <Button asChild size="lg" variant="wa" className="flex-1 min-w-0">
                     <a href={waHref} target="_blank" rel="noopener noreferrer">
                         <WhatsAppIcon className="size-5 shrink-0" /> Tanya via WhatsApp
                     </a>

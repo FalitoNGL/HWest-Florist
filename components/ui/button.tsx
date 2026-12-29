@@ -14,6 +14,7 @@ const buttonVariants = cva(
                 secondary: "bg-surface text-ink hover:bg-[#EFEFEF]",
                 ghost: "text-ink hover:bg-surface",
                 destructive: "bg-red-600 text-white hover:bg-red-700",
+                wa: "bg-wa text-white hover:bg-wa-dark shadow-sm",
                 link: "min-h-0 px-0 text-brand underline-offset-4 hover:underline",
             },
             size: {

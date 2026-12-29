@@ -16,6 +16,10 @@ const config: Config = {
                     dark: "#74233F",
                 },
                 gold: "#B8893F",
+                wa: {
+                    DEFAULT: "#15803D",
+                    dark: "#0F642F",
+                },
                 ink: "#1B1A1A",
                 subtle: "#6A6A6A",
                 line: "#E6D3CE",
