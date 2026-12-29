@@ -42,6 +42,20 @@ export const ORDER_STATUSES = [
 
 export type OrderStatusValue = (typeof ORDER_STATUSES)[number];
 
+/**
+ * Status yang dianggap sudah dibayar: PAID dan status sesudahnya, tanpa CANCELLED.
+ * Dipakai untuk omzet dan best seller di dasbor.
+ */
+export const PAID_STATUSES: OrderStatusValue[] = [
+    "PAID",
+    "DESIGN_DRAFT",
+    "WAITING_APPROVAL",
+    "IN_PRODUCTION",
+    "READY_TO_SHIP",
+    "ON_DELIVERY",
+    "COMPLETED",
+];
+
 export const ORDER_STATUS_LABELS: Record<OrderStatusValue, string> = {
     PENDING_PAYMENT: "Menunggu konfirmasi",
     PAID: "Sudah dibayar",

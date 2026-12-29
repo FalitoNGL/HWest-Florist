@@ -84,4 +84,7 @@ export type DashboardAnalytics = {
     bestSellerQty: number;
     pendingCount: number;
     totalOrders: number;
+    /** Total nilai pesanan yang belum dibayar (status PENDING_PAYMENT) bulan ini. */
+    unpaidEstimate: number;
+    unpaidOrdersCount: number;
 };

@@ -2,6 +2,7 @@ import { prisma } from "./prisma";
 import { orderInclude, serializeOrder } from "./orders";
 import type { DashboardAnalytics, SerializedOrder } from "./types";
 import type { OrderStatusValue } from "./constants";
+import { PAID_STATUSES } from "./constants";
 
 export async function getAdminOrders(): Promise<SerializedOrder[]> {
     const orders = await prisma.order.findMany({
@@ -20,18 +21,25 @@ export async function getAdminOrder(id: string): Promise<SerializedOrder | null>
     }
 }
 
-export async function getDashboardAnalytics(): Promise<DashboardAnalytics> {
-    const now = new Date();
+export async function getDashboardAnalytics(now: Date = new Date()): Promise<DashboardAnalytics> {
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
 
-    const [monthOrders, monthItems, pendingCount, totalOrders] = await Promise.all([
+    const monthScope = { createdAt: { gte: startOfMonth } };
+    const paidWhere = { ...monthScope, status: { in: PAID_STATUSES } } as const;
+
+    const [paidOrders, paidItems, unpaidOrders, pendingCount, totalOrders] = await Promise.all([
         prisma.order.findMany({
-            where: { createdAt: { gte: startOfMonth }, status: { not: "CANCELLED" } },
+            where: paidWhere,
             select: { totalAmount: true },
         }),
         prisma.orderItem.findMany({
-            where: { order: { createdAt: { gte: startOfMonth }, status: { not: "CANCELLED" } } },
+            where: { order: paidWhere },
             include: { product: { select: { name: true } } },
+        }),
+        prisma.order.aggregate({
+            where: { ...monthScope, status: "PENDING_PAYMENT" },
+            _sum: { totalAmount: true },
+            _count: { _all: true },
         }),
         prisma.order.count({
             where: { status: { notIn: ["COMPLETED", "CANCELLED"] } },
@@ -39,10 +47,10 @@ export async function getDashboardAnalytics(): Promise<DashboardAnalytics> {
         prisma.order.count(),
     ]);
 
-    const revenue = monthOrders.reduce((sum, order) => sum + Number(order.totalAmount), 0);
+    const revenue = paidOrders.reduce((sum, order) => sum + Number(order.totalAmount), 0);
 
     const counts = new Map<string, number>();
-    for (const item of monthItems) {
+    for (const item of paidItems) {
         const name = item.itemName ?? item.product?.name ?? "Produk";
         counts.set(name, (counts.get(name) ?? 0) + item.quantity);
     }
@@ -57,11 +65,13 @@ export async function getDashboardAnalytics(): Promise<DashboardAnalytics> {
 
     return {
         revenue,
-        ordersCount: monthOrders.length,
+        ordersCount: paidOrders.length,
         bestSeller,
         bestSellerQty,
         pendingCount,
         totalOrders,
+        unpaidEstimate: Number(unpaidOrders._sum.totalAmount ?? 0),
+        unpaidOrdersCount: unpaidOrders._count._all,
     };
 }
 

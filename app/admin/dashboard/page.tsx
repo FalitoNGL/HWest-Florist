@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ClipboardList, PackageCheck, TrendingUp, Wallet } from "lucide-react";
+import { ArrowRight, ClipboardList, Hourglass, PackageCheck, TrendingUp, Wallet } from "lucide-react";
 import { getAdminOrders, getDashboardAnalytics } from "@/lib/admin-data";
 import { formatRupiah, formatShortDateTime } from "@/lib/format";
 import { ORDER_STATUS_LABELS, ORDER_STATUS_STYLES, type OrderStatusValue } from "@/lib/constants";
@@ -15,11 +15,17 @@ export default async function AdminDashboardPage() {
         {
             label: "Omzet bulan ini",
             value: formatRupiah(analytics.revenue),
-            hint: "Total harga akhir pesanan bulan ini (tanpa yang dibatalkan)",
+            hint: "Hanya pesanan sudah dibayar (PAID dan sesudahnya, tanpa dibatalkan)",
             icon: Wallet,
         },
         {
-            label: "Pesanan bulan ini",
+            label: "Perkiraan belum dibayar",
+            value: formatRupiah(analytics.unpaidEstimate),
+            hint: `${analytics.unpaidOrdersCount} pesanan masih menunggu pembayaran bulan ini`,
+            icon: Hourglass,
+        },
+        {
+            label: "Pesanan dibayar bulan ini",
             value: String(analytics.ordersCount),
             hint: `Dari total ${analytics.totalOrders} pesanan`,
             icon: ClipboardList,
@@ -33,7 +39,7 @@ export default async function AdminDashboardPage() {
         {
             label: "Best seller bulan ini",
             value: analytics.bestSeller ?? "Belum ada",
-            hint: analytics.bestSeller ? `${analytics.bestSellerQty} terjual` : "Belum ada penjualan bulan ini",
+            hint: analytics.bestSeller ? `${analytics.bestSellerQty} terjual (pesanan dibayar)` : "Belum ada penjualan dibayar bulan ini",
             icon: TrendingUp,
             small: true,
         },
@@ -54,7 +60,7 @@ export default async function AdminDashboardPage() {
                 </Link>
             </header>
 
-            <section className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <section className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
                 {cards.map((card) => (
                     <div key={card.label} className="rounded-card border border-line bg-white p-4">
                         <div className="flex items-center justify-between gap-2">
