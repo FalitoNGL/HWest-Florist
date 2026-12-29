@@ -26,7 +26,7 @@ export function UntukAcara() {
                         Untuk acara apa?
                     </h2>
                     {/* HP: 2 kolom agar delapan acara tidak terlalu panjang; desktop: satu kolom serif besar */}
-                    <ul className="mt-6 grid grid-cols-2 gap-x-3 md:flex md:flex-col">
+                    <ul className="mt-6 grid grid-cols-2 items-stretch gap-x-3 md:flex md:flex-col">
                         {ACARA.map((item, index) => {
                             const aktifItem = aktif === index;
                             return (
@@ -34,7 +34,7 @@ export function UntukAcara() {
                                     <button
                                         type="button"
                                         aria-pressed={aktifItem}
-                                        className={`flex min-h-[56px] w-full items-center gap-2 border-b border-line py-3 text-left font-display text-xl leading-tight transition-colors duration-200 md:min-h-[72px] md:gap-4 md:text-[52px] md:leading-none ${
+                                        className={`flex h-full min-h-[56px] w-full items-center gap-2 border-b border-line py-3 text-left font-display text-lg leading-tight transition-colors duration-200 md:min-h-[72px] md:gap-4 md:text-[52px] md:leading-none ${
                                             aktifItem ? "text-brand" : "text-ink/55 hover:text-ink"
                                         }`}
                                         onPointerEnter={() => pilih(index)}
