@@ -1,0 +1,173 @@
+{
+  "base": "http://localhost:3001",
+  "results": [
+    {
+      "name": "Beranda",
+      "path": "/",
+      "viewport": "375",
+      "width": 375,
+      "height": 7121,
+      "file": "Beranda-375.jpg",
+      "status": 200,
+      "imgs": 11,
+      "brokenImgs": 0,
+      "overflow": false
+    },
+    {
+      "name": "Beranda",
+      "path": "/",
+      "viewport": "1280",
+      "width": 1280,
+      "height": 4722,
+      "file": "Beranda-1280.jpg",
+      "status": 200,
+      "imgs": 11,
+      "brokenImgs": 0,
+      "overflow": false
+    },
+    {
+      "name": "Katalog",
+      "path": "/shop",
+      "viewport": "375",
+      "width": 375,
+      "height": 5594,
+      "file": "Katalog-375.jpg",
+      "status": 200,
+      "imgs": 21,
+      "brokenImgs": 0,
+      "overflow": false
+    },
+    {
+      "name": "Katalog",
+      "path": "/shop",
+      "viewport": "1280",
+      "width": 1280,
+      "height": 3390,
+      "file": "Katalog-1280.jpg",
+      "status": 200,
+      "imgs": 21,
+      "brokenImgs": 0,
+      "overflow": false
+    },
+    {
+      "name": "Galeri",
+      "path": "/galeri",
+      "viewport": "375",
+      "width": 375,
+      "height": 4962,
+      "file": "Galeri-375.jpg",
+      "status": 200,
+      "imgs": 43,
+      "brokenImgs": 0,
+      "overflow": false
+    },
+    {
+      "name": "Galeri",
+      "path": "/galeri",
+      "viewport": "1280",
+      "width": 1280,
+      "height": 3604,
+      "file": "Galeri-1280.jpg",
+      "status": 200,
+      "imgs": 43,
+      "brokenImgs": 0,
+      "overflow": false
+    },
+    {
+      "name": "Detail produk",
+      "path": "/product/46755224-6087-4484-8bb5-a58c69af5bf9",
+      "viewport": "375",
+      "width": 375,
+      "height": 2675,
+      "file": "Detail produk-375.jpg",
+      "status": 200,
+      "imgs": 3,
+      "brokenImgs": 0,
+      "overflow": false
+    },
+    {
+      "name": "Detail produk",
+      "path": "/product/46755224-6087-4484-8bb5-a58c69af5bf9",
+      "viewport": "1280",
+      "width": 1280,
+      "height": 1394,
+      "file": "Detail produk-1280.jpg",
+      "status": 200,
+      "imgs": 3,
+      "brokenImgs": 0,
+      "overflow": false
+    },
+    {
+      "name": "Form pesanan",
+      "path": "/order",
+      "viewport": "375",
+      "width": 375,
+      "height": 3625,
+      "file": "Form pesanan-375.jpg",
+      "status": 200,
+      "imgs": 2,
+      "brokenImgs": 0,
+      "overflow": false
+    },
+    {
+      "name": "Form pesanan",
+      "path": "/order",
+      "viewport": "1280",
+      "width": 1280,
+      "height": 1786,
+      "file": "Form pesanan-1280.jpg",
+      "status": 200,
+      "imgs": 2,
+      "brokenImgs": 0,
+      "overflow": false
+    },
+    {
+      "name": "Login admin",
+      "path": "/login",
+      "viewport": "375",
+      "width": 375,
+      "height": 812,
+      "file": "Login admin-375.jpg",
+      "status": 200,
+      "imgs": 1,
+      "brokenImgs": 0,
+      "overflow": false
+    },
+    {
+      "name": "Login admin",
+      "path": "/login",
+      "viewport": "1280",
+      "width": 1280,
+      "height": 900,
+      "file": "Login admin-1280.jpg",
+      "status": 200,
+      "imgs": 1,
+      "brokenImgs": 0,
+      "overflow": false
+    },
+    {
+      "name": "Dasbor admin",
+      "path": "/admin/dashboard",
+      "viewport": "1280",
+      "width": 1280,
+      "height": 900,
+      "file": "Dasbor admin-1280.jpg",
+      "status": 200,
+      "imgs": 1,
+      "brokenImgs": 0,
+      "overflow": false
+    },
+    {
+      "name": "Papan pesanan",
+      "path": "/admin/orders",
+      "viewport": "1280",
+      "width": 1280,
+      "height": 1150,
+      "file": "Papan pesanan-1280.jpg",
+      "status": 200,
+      "imgs": 1,
+      "brokenImgs": 0,
+      "overflow": false
+    }
+  ]
+}

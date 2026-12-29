@@ -21,3 +21,13 @@ Jangan push, deploy, menyentuh `main`, atau database non-lokal. Jangan menulis r
 ## Belum diuji
 
 - Unggah foto ke UploadThing (token `UPLOADTHING_TOKEN` kosong di lingkungan dev).
+
+## 8. docs/TAMPILAN.pdf untuk penilaian visual (27 Des 2026, diperbarui 30 Des 2026)
+
+- [x] 8. Buat `docs/TAMPILAN.pdf`: screenshot 375 & 1280, potong per tinggi layar, tata letak A4 landscape, dicek terisi penuh.
+    - Hasil akhir: **36 halaman** A4 landscape (841,92×594,96 pt) = 35 halaman gambar + 1 halaman "Catatan pembuat". Desktop 1280: 1 gambar per halaman (22 halaman). HP 375: maksimal 3 potongan berdampingan (13 halaman, 33 potongan). Judul tiap halaman: nama + lebar + nomor potongan + nomor halaman.
+    - Screenshot diambil ulang dari build produksi lokal (HEAD `a5dc654`): 14 file full-page, tanpa overflow horizontal, 0 gambar rusak — di `docs/review-shots/tampilan/` + `full.json`.
+    - Uji: `pdfinfo` 36 halaman A4 landscape; `pdftotext` judul ada di tiap halaman; `pdfimages -list` 56 gambar (3/1/2 sesuai susunan); `pdftoppm` 36 halaman ter-render, ink 0,41%–12%, **tidak ada halaman kosong** (5 halaman berink rendah karena tampilannya memang polos: Form/Login; dicek di sumber gambar).
+    - **Kendala:** tree working belum bisa `npm run build` (`order-form.tsx` memasang `PRICE_OPTIONS_DISCLAIMER` yang tidak lagi diekspor oleh refactor `lib/price-options.ts`; TS error `jenis` di `order-form`/`orders`/test). Jadi PDF memakai build commit `a5dc654`; refactor harga belum ikut gambar. API vision tidak tersedia (kredit habis), sehingga tata letak diperiksa lewat metadata PDF, teks per halaman, dan piksel hasil render — bukan penilaian visual mata.
+    - **Belum diuji:** penilaian visual manusiawi PDF; ulang buat PDF setelah refactor harga selesai agar `/order` dan harga ikut tampil.
+    - Server matikan setelah verifikasi.
