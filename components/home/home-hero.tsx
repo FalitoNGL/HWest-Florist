@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { MessageCircle, ShoppingBag } from "lucide-react";
+import { ShoppingBag } from "lucide-react";
+import { WhatsAppIcon } from "@/components/icons/social";
 import { Button } from "@/components/ui/button";
 import { HERO_PHOTO } from "@/lib/home-content";
 
@@ -89,7 +90,7 @@ export function HomeHero({ waPhone }: { waPhone: string }) {
                                 className="w-full border-line bg-white text-ink hover:border-ink hover:bg-surface hover:text-ink sm:w-auto"
                             >
                                 <a href={waHref} target="_blank" rel="noopener noreferrer">
-                                    <MessageCircle className="size-5" />
+                                    <WhatsAppIcon className="size-5" />
                                     Pesan via WhatsApp
                                 </a>
                             </Button>

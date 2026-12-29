@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, MessageCircle } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { WhatsAppIcon } from "@/components/icons/social";
 import { Button } from "@/components/ui/button";
 import { formatRupiah } from "@/lib/format";
 import {
@@ -91,7 +92,7 @@ export function ProductOptions({
                 )}
                 <Button asChild size="lg" variant="outline" className="flex-1 min-w-0">
                     <a href={waHref} target="_blank" rel="noopener noreferrer">
-                        <MessageCircle className="size-5 shrink-0" /> Tanya via WhatsApp
+                        <WhatsAppIcon className="size-5 shrink-0" /> Tanya via WhatsApp
                     </a>
                 </Button>
             </div>

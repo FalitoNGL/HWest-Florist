@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { MessageCircle } from "lucide-react";
+import { WhatsAppIcon } from "@/components/icons/social";
 import { cn } from "@/lib/utils";
 
 /** Tombol WhatsApp melayang; di HP diperkecil dan dinaikkan agar tidak menutupi tombol kembali ke atas. */
@@ -17,10 +17,10 @@ export function FloatingWhatsapp({ phone }: { phone: string }) {
             rel="noopener noreferrer"
             aria-label="Chat WhatsApp HWest Florist"
             className={cn(
-                "pointer-events-auto inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#1FA855] text-white shadow-lift transition-transform duration-200 active:scale-[0.97]"
+                "pointer-events-auto inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#1FA855] text-white shadow-lift transition-transform duration-200 active:scale-[0.97]"
             )}
         >
-            <MessageCircle className="size-6" />
+            <WhatsAppIcon className="size-6" />
         </a>
     );
 }

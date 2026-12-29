@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { CalendarClock, FileText, MapPin, MessageCircle, Phone, Save, User } from "lucide-react";
+import { CalendarClock, FileText, MapPin, Phone, Save, User } from "lucide-react";
+import { WhatsAppIcon } from "@/components/icons/social";
 import { toast } from "sonner";
 import { completeOrder, updateOrderPricing, updateOrderStatus } from "@/app/actions/admin";
 import { Button } from "@/components/ui/button";
@@ -179,7 +180,7 @@ export function OrderDetailDialog({
                                 rel="noopener noreferrer"
                                 className="mt-1 inline-flex min-h-[36px] items-center gap-1.5 text-sm font-semibold text-brand hover:underline"
                             >
-                                <MessageCircle className="size-4" /> Chat WhatsApp pemesan
+                                <WhatsAppIcon className="size-4" /> Chat WhatsApp pemesan
                             </a>
                         )}
                     </div>
