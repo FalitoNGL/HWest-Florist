@@ -41,16 +41,19 @@ export function AdminSidebar() {
 
     return (
         <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-white md:flex">
-            <div className="flex h-16 items-center gap-2 border-b border-line px-5">
+            <div className="flex h-16 items-center gap-2.5 border-b border-line px-5">
                 <Image
-                    src="/brand/logo-mawar-navbar.png"
-                    alt="HWest Florist"
-                    width={997}
-                    height={308}
+                    src="/brand/logo-mawar-lambang.png"
+                    alt=""
+                    width={497}
+                    height={260}
                     priority
-                    className="h-9 w-auto object-contain"
+                    className="h-8 w-auto object-contain"
                 />
-                <span className="text-xs text-subtle">Panel admin</span>
+                <div className="min-w-0 leading-tight">
+                    <p className="whitespace-nowrap font-display text-base font-semibold text-brand">HWest Florist</p>
+                    <p className="text-xs text-subtle">Panel admin</p>
+                </div>
             </div>
 
             <nav className="flex-1 space-y-1 p-3" aria-label="Navigasi admin">

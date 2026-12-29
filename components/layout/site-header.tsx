@@ -46,15 +46,22 @@ export function SiteHeader() {
                     scrolled ? "h-14" : "h-16"
                 )}
             >
-                <Link href="/" className="flex min-h-[44px] shrink-0 items-center" aria-label="HWest Florist, ke beranda">
+                <Link
+                    href="/"
+                    className="flex min-h-[44px] shrink-0 items-center gap-2"
+                    aria-label="HWest Florist, ke beranda"
+                >
                     <Image
-                        src="/brand/logo-mawar-navbar.png"
-                        alt="HWest Florist"
-                        width={997}
-                        height={308}
+                        src="/brand/logo-mawar-lambang.png"
+                        alt=""
+                        width={497}
+                        height={260}
                         priority
-                        className="h-10 w-auto object-contain md:h-12"
+                        className="h-10 w-auto object-contain md:h-11"
                     />
+                    <span className="whitespace-nowrap font-display text-base font-semibold leading-none text-brand md:text-xl">
+                        HWest Florist
+                    </span>
                 </Link>
 
                 <nav className="hidden min-w-0 items-center md:flex md:gap-0.5 lg:gap-1" aria-label="Navigasi utama">
