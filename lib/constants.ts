@@ -28,6 +28,9 @@ export const PRODUCT_TYPE_LABELS: Record<ProductTypeValue, string> = {
 
 export const BOARD_TYPES: ProductTypeValue[] = ["BOARD_FLOWER", "BOARD_RUSTIC", "BOARD_ACRYLIC"];
 
+/** Teks ongkir. Hanya berlaku untuk papan bunga; jangan dipakai untuk produk lain. */
+export const DELIVERY_NOTE = "Antar ke seluruh Batam. Gratis ongkir untuk papan bunga.";
+
 export const ORDER_STATUSES = [
     "PENDING_PAYMENT",
     "PAID",

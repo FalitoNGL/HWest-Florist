@@ -9,7 +9,7 @@ import { ProductCard, SAMPLE_FALLBACK_IMAGE } from "@/components/shop/product-ca
 import { Reveal } from "@/components/ui/reveal";
 import { getPublicProducts } from "@/lib/products";
 import { getSettings } from "@/lib/settings";
-import { MAP_EMBED_URL, MAP_LINK_URL } from "@/lib/constants";
+import { DELIVERY_NOTE, MAP_EMBED_URL, MAP_LINK_URL } from "@/lib/constants";
 import { ACARA, HERO_PHOTO, PANELS } from "@/lib/home-content";
 
 export const dynamic = "force-dynamic";
@@ -145,6 +145,7 @@ export default async function HomePage() {
                         <div className="mt-6 space-y-4 text-base">
                             <p>{settings.STORE_ADDRESS}</p>
                             <p>{settings.OPERATING_HOURS}</p>
+                            <p className="font-semibold text-ink">{DELIVERY_NOTE}</p>
                             <p>
                                 <a
                                     href={waHref}

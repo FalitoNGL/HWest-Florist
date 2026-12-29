@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-import { PRODUCT_TYPES, PRODUCT_TYPE_LABELS, BOARD_TYPES } from "@/lib/constants";
+import { PRODUCT_TYPES, PRODUCT_TYPE_LABELS, BOARD_TYPES, DELIVERY_NOTE } from "@/lib/constants";
 import { formatRupiah } from "@/lib/format";
 import { computeUnitPrice, getPriceOptions, PRICE_OPTIONS_DISCLAIMER } from "@/lib/price-options";
 import { OptionButtons } from "@/components/shop/option-buttons";
@@ -784,6 +784,7 @@ export function OrderForm({
                 <p className="mt-2 text-sm text-subtle">
                     Estimasi memakai harga contoh dan dikonfirmasi ulang oleh admin lewat WhatsApp.
                 </p>
+                {isBoard && <p className="mt-2 text-sm font-semibold text-ink">{DELIVERY_NOTE}</p>}
 
                 <Button type="submit" size="lg" className="mt-5 w-full" disabled={pending}>
                     {pending ? "Menyimpan…" : "Simpan & Lanjut ke WhatsApp"}

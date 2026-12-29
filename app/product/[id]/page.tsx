@@ -8,6 +8,7 @@ import { ProductPhoto } from "@/components/shop/product-photo";
 import { getProductById, getPublicProducts } from "@/lib/products";
 import { getSettings } from "@/lib/settings";
 import { SAMPLE_FALLBACK_IMAGE } from "@/components/shop/product-card";
+import { BOARD_TYPES, DELIVERY_NOTE } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
 
@@ -68,6 +69,10 @@ export default async function ProductPage({ params, searchParams }: Params) {
 
                     {product.description && (
                         <p className="mt-5 whitespace-pre-line text-base text-ink">{product.description}</p>
+                    )}
+
+                    {BOARD_TYPES.includes(product.type) && (
+                        <p className="mt-4 text-base font-semibold text-ink">{DELIVERY_NOTE}</p>
                     )}
 
                     {!product.isAvailable && (
