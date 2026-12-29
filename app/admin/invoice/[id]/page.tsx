@@ -110,6 +110,12 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
                             <tr key={item.id} className="border-b border-line align-top">
                                 <td className="py-2.5 pr-3">
                                     <p className="font-semibold">{item.itemName}</p>
+                                    {item.bonusQuantity > 0 && (
+                                        <p className="text-sm font-semibold text-brand">
+                                            Promo: gratis {item.bonusQuantity} gandeng (bayar {item.quantity}, diantar{" "}
+                                            {item.quantity + item.bonusQuantity})
+                                        </p>
+                                    )}
                                     {(item.greetingType || item.targetName || item.senderName) && (
                                         <p className="text-sm text-subtle">
                                             {[item.greetingType, item.targetName, item.senderName].filter(Boolean).join(" · ")}

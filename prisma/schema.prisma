@@ -130,6 +130,8 @@ model OrderItem {
   product      Product? @relation(fields: [productId], references: [id])
   itemName     String?
   quantity     Int
+  /// Jumlah bonus yang diantar (promo papan bunga: 1 gandeng gratis setiap 10 gandeng dibayar).
+  bonusQuantity Int      @default(0)
   price        Decimal  
 
   // --- CUSTOM FLORIST FIELDS ---

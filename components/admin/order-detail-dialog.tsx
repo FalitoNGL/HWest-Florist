@@ -231,6 +231,12 @@ export function OrderDetailDialog({
                                             {item.itemName}
                                             {item.quantity > 1 ? ` ×${item.quantity}` : ""}
                                         </p>
+                                        {item.bonusQuantity > 0 && (
+                                            <p className="mt-0.5 text-sm font-semibold text-brand">
+                                                Promo: gratis {item.bonusQuantity} gandeng (diantar{" "}
+                                                {item.quantity + item.bonusQuantity})
+                                            </p>
+                                        )}
                                         {(item.greetingType || item.targetName || item.senderName) && (
                                             <p className="mt-0.5 text-sm text-subtle">
                                                 {[item.greetingType, item.targetName && `Untuk: ${item.targetName}`, item.senderName && `Dari: ${item.senderName}`]

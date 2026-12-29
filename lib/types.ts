@@ -20,6 +20,7 @@ export type SerializedOrderItem = {
     itemName: string;
     productImage: string | null;
     quantity: number;
+    bonusQuantity: number;
     price: number;
     greetingType: string | null;
     targetName: string | null;

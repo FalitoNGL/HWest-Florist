@@ -5,6 +5,7 @@ import { formatDateTime, formatRupiah, whatsappLink } from "./format";
 import { getSettings } from "./settings";
 import { fieldErrorsFrom, orderInputSchema } from "./validation";
 import { computeUnitPrice, resolveSelection } from "./price-options";
+import { freeGandengFor, isGandengPromoItem, promoText } from "./promo";
 import { downPaymentAmount, isPaymentMethod, isPaymentOption, PAYMENT_METHOD_LABELS, PAYMENT_OPTION_LABELS, type PaymentMethodValue, type PaymentOptionValue } from "./payment";
 import {
     isOutsideStoreHours,
@@ -52,6 +53,7 @@ export function serializeOrder(order: OrderWithRelations): SerializedOrder {
             itemName: item.itemName ?? item.product?.name ?? "Produk",
             productImage: item.product?.image ?? null,
             quantity: item.quantity,
+            bonusQuantity: item.bonusQuantity,
             price: Number(item.price),
             greetingType: item.greetingType,
             targetName: item.targetName,
@@ -90,6 +92,9 @@ export function buildOrderMessage(order: SerializedOrder): string {
 
     for (const item of order.items) {
         lines.push(`Produk: ${item.itemName}${item.quantity > 1 ? ` x${item.quantity}` : ""}`);
+        if (item.bonusQuantity > 0) {
+            lines.push(promoText(item.quantity));
+        }
         if (item.notes) lines.push(`Pilihan: ${item.notes.replace(/\n/g, " · ")}`);
     }
     if (order.category) lines.push(`Kategori: ${PRODUCT_TYPE_LABELS[order.category]}`);
@@ -291,6 +296,9 @@ export async function createOrderRecord(
             : 0;
     const totalAmount = unitPrice * quantity;
     const downPayment = paymentOption === "DP" ? downPaymentAmount(totalAmount) : null;
+    // Promo papan bunga: setiap 10 gandeng dibayar, gratis 1 gandeng.
+    const bonusQuantity =
+        productType && isGandengPromoItem(productType, data.optionUkuran) ? freeGandengFor(quantity) : 0;
     const itemName = product ? product.name : `Permintaan ${PRODUCT_TYPE_LABELS[category]}`;
     const itemNotes = optionText || null;
 
@@ -323,6 +331,7 @@ export async function createOrderRecord(
                             productId: product?.id ?? null,
                             itemName,
                             quantity,
+                            bonusQuantity,
                             price: unitPrice,
                             greetingType: data.greetingType || null,
                             targetName: data.targetName || null,

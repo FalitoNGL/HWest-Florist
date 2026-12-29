@@ -15,6 +15,7 @@ import { downPaymentAmount, PAYMENT_METHOD_LABELS, PAYMENT_METHOD_VALUES, PAYMEN
 import { formatRupiah } from "@/lib/format";
 import { computeUnitPrice, getPriceOptions } from "@/lib/price-options";
 import { OptionButtons } from "@/components/shop/option-buttons";
+import { freeGandengFor, GANDENG_PROMO_LABEL, isGandengPromoItem } from "@/lib/promo";
 import { DeliveryNote } from "@/components/ui/delivery-note";
 import { CARD_MESSAGE_MAX, CARD_MODE_LABELS, CARD_TEMPLATES, type CardMode } from "@/lib/card-templates";
 import { GREETING_BY_EVENT } from "@/lib/home-content";
@@ -325,6 +326,9 @@ export function OrderForm({
                         <p className="mt-3 rounded-btn border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-900">
                             Stok sedang habis. Tergantung stok, kami pastikan lewat WhatsApp.
                         </p>
+                    )}
+                    {selectedProduct && isGandengPromoItem(selectedProduct.type, effectiveUkuran) && (
+                        <p className="mt-3 text-sm font-semibold text-brand">{GANDENG_PROMO_LABEL}.</p>
                     )}
                     {selectedProduct && priceOptions.ukuran.length > 0 && (
                         <div>
@@ -777,6 +781,14 @@ export function OrderForm({
                             )}
                         </dd>
                     </div>
+                    {selectedProduct && isGandengPromoItem(selectedProduct.type, effectiveUkuran) && freeGandengFor(quantity) > 0 && (
+                        <div className="flex justify-between gap-3">
+                            <dt className="text-subtle">Promo</dt>
+                            <dd className="text-right font-semibold text-brand">
+                                Gratis {freeGandengFor(quantity)} gandeng (diantar {quantity + freeGandengFor(quantity)})
+                            </dd>
+                        </div>
+                    )}
                     <div className="flex justify-between gap-3 border-t border-line pt-3">
                         <dt className="text-subtle">Estimasi</dt>
                         <dd className="font-bold">

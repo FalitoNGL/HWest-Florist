@@ -13,6 +13,7 @@ import {
 import { checkPersistentRateLimit } from "@/lib/rate-limit";
 
 let productId = "";
+let boardProductId = "";
 const productName = `Tes Produk ${randomUUID().slice(0, 8)}`;
 const createdOrderIds: string[] = [];
 const rateLimitKeys: string[] = [];
@@ -60,6 +61,19 @@ beforeAll(async () => {
         },
     });
     productId = product.id;
+
+    const board = await prisma.product.create({
+        data: {
+            name: `Tes Papan ${randomUUID().slice(0, 8)}`,
+            description: "Papan bunga khusus tes promo",
+            price: 150000,
+            image: "/sementara/bunga-01.jpg",
+            type: "BOARD_FLOWER",
+            isAvailable: true,
+            stock: 50,
+        },
+    });
+    boardProductId = board.id;
 });
 
 afterAll(async () => {
@@ -71,7 +85,7 @@ afterAll(async () => {
     if (rateLimitKeys.length > 0) {
         await prisma.rateLimit.deleteMany({ where: { key: { in: rateLimitKeys } } });
     }
-    await prisma.product.deleteMany({ where: { id: productId } });
+    await prisma.product.deleteMany({ where: { id: { in: [productId, boardProductId] } } });
     await prisma.$disconnect();
 });
 
@@ -187,6 +201,73 @@ describe("pembuatan pesanan", () => {
         expect(result.success).toBe(false);
         if (!result.success) expect(result.error).toContain("Terlalu banyak pesanan");
         expect(await prisma.order.count()).toBe(before);
+    });
+});
+
+describe("promo papan bunga gandeng (dihitung di server)", () => {
+    async function orderBoard(quantity: number) {
+        const result = await createOrderRecord(
+            {
+                ...validInput(),
+                productId: boardProductId,
+                quantity,
+                optionUkuran: "1-gandeng",
+                deliveryDate: jakartaDate(2),
+            },
+            { ip: uniqueIp() }
+        );
+        expect(result.success).toBe(true);
+        if (!result.success) return null;
+        createdOrderIds.push(result.orderId);
+        return result;
+    }
+
+    it("9 gandeng: tanpa bonus, total 9 x 250.000", async () => {
+        const result = await orderBoard(9);
+        if (!result) return;
+        expect(result.order.items[0].bonusQuantity).toBe(0);
+        expect(result.order.totalAmount).toBe(9 * 250_000);
+        expect(decodeURIComponent(result.waUrl)).not.toContain("Promo papan bunga");
+    });
+
+    it("10 gandeng: bonus 1 gandeng, bayar 10 (2.500.000)", async () => {
+        const result = await orderBoard(10);
+        if (!result) return;
+        expect(result.order.items[0].bonusQuantity).toBe(1);
+        expect(result.order.totalAmount).toBe(10 * 250_000);
+        expect(decodeURIComponent(result.waUrl)).toContain("gratis 1 gandeng (bayar 10, diantar 11)");
+    });
+
+    it("11 gandeng: bonus 1 gandeng", async () => {
+        const result = await orderBoard(11);
+        if (!result) return;
+        expect(result.order.items[0].bonusQuantity).toBe(1);
+        expect(result.order.totalAmount).toBe(11 * 250_000);
+    });
+
+    it("20 gandeng: bonus 2 gandeng", async () => {
+        const result = await orderBoard(20);
+        if (!result) return;
+        expect(result.order.items[0].bonusQuantity).toBe(2);
+        expect(result.order.totalAmount).toBe(20 * 250_000);
+    });
+
+    it("1 papan (bukan gandeng): tanpa bonus meski jumlah 10", async () => {
+        const result = await createOrderRecord(
+            {
+                ...validInput(),
+                productId: boardProductId,
+                quantity: 10,
+                optionUkuran: "1-papan",
+                deliveryDate: jakartaDate(2),
+            },
+            { ip: uniqueIp() }
+        );
+        expect(result.success).toBe(true);
+        if (!result.success) return;
+        createdOrderIds.push(result.orderId);
+        expect(result.order.items[0].bonusQuantity).toBe(0);
+        expect(result.order.totalAmount).toBe(10 * 150_000);
     });
 });
 
