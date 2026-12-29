@@ -72,10 +72,6 @@
         @apply py-16 md:py-24;
     }
 
-    .eyebrow {
-        @apply text-sm font-semibold uppercase tracking-[0.14em] text-brand;
-    }
-
     .chip {
         @apply inline-flex min-h-[44px] items-center gap-1.5 rounded-chip border border-line bg-white px-4 text-sm font-medium text-ink transition-colors hover:border-ink;
     }

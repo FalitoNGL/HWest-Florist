@@ -14,8 +14,7 @@ export default function NewProductPage() {
                 <ArrowLeft className="size-4" /> Kembali ke produk
             </Link>
             <header className="mt-2">
-                <p className="eyebrow">Produk</p>
-                <h1 className="mt-1 text-[28px] font-bold md:text-3xl">Tambah produk</h1>
+                <h1 className="text-[28px] font-bold md:text-3xl">Tambah produk</h1>
             </header>
             <div className="mt-6">
                 <ProductForm uploadEnabled={uploadEnabled} />

@@ -17,8 +17,7 @@ export default function ErrorPage({
 
     return (
         <div className="container-page flex min-h-[50vh] flex-col items-center justify-center py-16 text-center">
-            <p className="eyebrow">Terjadi kesalahan</p>
-            <h1 className="mt-2 text-[32px] font-bold md:text-5xl">Halaman gagal dimuat</h1>
+            <h1 className="text-[32px] font-bold md:text-5xl">Halaman gagal dimuat</h1>
             <p className="mt-3 max-w-md text-base text-subtle">
                 Maaf, ada kendala saat memuat halaman ini. Coba muat ulang, atau kembali ke beranda.
             </p>

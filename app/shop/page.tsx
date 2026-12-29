@@ -23,8 +23,7 @@ export default async function ShopPage({
     return (
         <div className="container-page py-8 md:py-12">
             <header className="max-w-2xl">
-                <p className="eyebrow">Katalog</p>
-                <h1 className="mt-1 text-[32px] font-bold leading-tight md:text-5xl">Belanja bunga</h1>
+                <h1 className="text-[32px] font-bold leading-tight md:text-5xl">Belanja bunga</h1>
                 <p className="mt-2 text-base text-subtle">
                     {initialCategory
                         ? `Menampilkan kategori ${PRODUCT_TYPE_LABELS[initialCategory as keyof typeof PRODUCT_TYPE_LABELS]}.`

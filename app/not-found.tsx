@@ -8,7 +8,7 @@ export default function NotFound() {
                 <Flower2 className="size-7" />
             </span>
             <p className="mt-4 text-sm font-semibold uppercase tracking-wider text-brand">404</p>
-            <h1 className="mt-2 text-[32px] font-bold md:text-5xl">Halaman tidak ditemukan</h1>
+            <h1 className="text-[32px] font-bold md:text-5xl">Halaman tidak ditemukan</h1>
             <p className="mt-3 max-w-md text-base text-subtle">
                 Halaman atau produk yang Anda cari mungkin sudah dipindahkan atau tidak tersedia.
             </p>

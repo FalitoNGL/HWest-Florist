@@ -35,8 +35,7 @@ export default async function AboutPage() {
         <div className="container-page py-8 md:py-12">
             <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
                 <div>
-                    <p className="eyebrow">Tentang</p>
-                    <h1 className="mt-1 text-[32px] font-bold leading-tight md:text-5xl">{settings.STORE_NAME}</h1>
+                    <h1 className="text-[32px] font-bold leading-tight md:text-5xl">{settings.STORE_NAME}</h1>
                     <p className="mt-4 text-base text-subtle">
                         {settings.STORE_NAME} adalah toko bunga di Sagulung, Batam. Kami melayani pembuatan papan bunga,
                         buket, dan dekorasi bunga untuk berbagai acara. Setiap pesanan dari website dikonfirmasi langsung

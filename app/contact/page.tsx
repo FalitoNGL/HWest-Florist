@@ -17,8 +17,7 @@ export default async function ContactPage() {
     return (
         <div className="container-page py-8 md:py-12">
             <header className="max-w-2xl">
-                <p className="eyebrow">Kontak</p>
-                <h1 className="mt-1 text-[32px] font-bold leading-tight md:text-5xl">Hubungi kami</h1>
+                <h1 className="text-[32px] font-bold leading-tight md:text-5xl">Hubungi kami</h1>
                 <p className="mt-2 text-base text-subtle">
                     Paling cepat lewat WhatsApp. Kami membalas pada jam buka toko.
                 </p>

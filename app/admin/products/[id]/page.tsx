@@ -21,8 +21,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
                 <ArrowLeft className="size-4" /> Kembali ke produk
             </Link>
             <header className="mt-2">
-                <p className="eyebrow">Produk</p>
-                <h1 className="mt-1 text-[28px] font-bold md:text-3xl">Ubah produk</h1>
+                <h1 className="text-[28px] font-bold md:text-3xl">Ubah produk</h1>
                 <p className="mt-1 text-base text-subtle">{product.name}</p>
             </header>
             <div className="mt-6">

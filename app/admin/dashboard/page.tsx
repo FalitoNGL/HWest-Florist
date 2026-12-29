@@ -49,8 +49,7 @@ export default async function AdminDashboardPage() {
         <div>
             <header className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                    <p className="eyebrow">Dasbor</p>
-                    <h1 className="mt-1 text-[28px] font-bold md:text-3xl">Ringkasan pesanan</h1>
+                    <h1 className="text-[28px] font-bold md:text-3xl">Ringkasan pesanan</h1>
                 </div>
                 <Link
                     href="/admin/orders"

@@ -9,8 +9,7 @@ export default async function AdminSettingsPage() {
     return (
         <div>
             <header>
-                <p className="eyebrow">Pengaturan</p>
-                <h1 className="mt-1 text-[28px] font-bold md:text-3xl">Pengaturan toko</h1>
+                <h1 className="text-[28px] font-bold md:text-3xl">Pengaturan toko</h1>
                 <p className="mt-1 text-base text-subtle">
                     Ubah informasi toko, nomor WhatsApp, dan tautan sosial media. Perubahan langsung berlaku di website.
                 </p>

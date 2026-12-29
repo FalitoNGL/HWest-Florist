@@ -10,8 +10,7 @@ export default async function AdminOrdersPage() {
     return (
         <div>
             <header>
-                <p className="eyebrow">Pesanan</p>
-                <h1 className="mt-1 text-[28px] font-bold md:text-3xl">Papan pesanan</h1>
+                <h1 className="text-[28px] font-bold md:text-3xl">Papan pesanan</h1>
                 <p className="mt-1 text-base text-subtle">
                     Kelola pesanan dari masuk sampai selesai. Semua perubahan langsung tersimpan.
                 </p>

@@ -7,7 +7,6 @@ import { ProductOptions } from "@/components/shop/product-options";
 import { ProductPhoto } from "@/components/shop/product-photo";
 import { getProductById, getPublicProducts } from "@/lib/products";
 import { getSettings } from "@/lib/settings";
-import { PRODUCT_TYPE_LABELS } from "@/lib/constants";
 import { SAMPLE_FALLBACK_IMAGE } from "@/components/shop/product-card";
 
 export const dynamic = "force-dynamic";
@@ -58,10 +57,7 @@ export default async function ProductPage({ params, searchParams }: Params) {
                 />
 
                 <div>
-                    <p className="text-sm font-semibold uppercase tracking-wide text-brand">
-                        {PRODUCT_TYPE_LABELS[product.type] ?? product.type}
-                    </p>
-                    <h1 className="mt-2 text-[32px] font-bold leading-tight md:text-5xl">{product.name}</h1>
+                    <h1 className="text-[32px] font-bold leading-tight md:text-5xl">{product.name}</h1>
 
                     <ProductOptions
                         product={product}
