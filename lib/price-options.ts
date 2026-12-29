@@ -30,6 +30,15 @@ const BOARD_SIZES: PriceOption[] = [
     { id: "200x250", label: "2 × 2,5 m", addPrice: 350_000 },
 ];
 
+/**
+ * Papan bunga biasa (Ucapan Selamat, Duka Cita, Grand Opening):
+ * 1 papan Rp150.000, 1 gandeng (2 papan) Rp250.000. Tanpa pilihan jenis.
+ */
+const BOARD_FLOWER_SIZES: PriceOption[] = [
+    { id: "1-papan", label: "1 papan", addPrice: 0 },
+    { id: "1-gandeng", label: "1 gandeng (2 papan)", addPrice: 100_000 },
+];
+
 const BOARD_JENIS: PriceOption[] = [
     { id: "standar", label: "Rangkaian standar", addPrice: 0 },
     { id: "premium", label: "Rangkaian premium", addPrice: 200_000 },
@@ -43,7 +52,7 @@ const BOUQUET_SIZES: PriceOption[] = [
 ];
 
 export const PRICE_OPTIONS: Record<ProductTypeValue, ProductPriceOptions> = {
-    BOARD_FLOWER: { jenis: BOARD_JENIS, ukuran: BOARD_SIZES },
+    BOARD_FLOWER: { jenis: [], ukuran: BOARD_FLOWER_SIZES },
     BOARD_RUSTIC: { jenis: BOARD_JENIS, ukuran: BOARD_SIZES },
     BOARD_ACRYLIC: { jenis: BOARD_JENIS, ukuran: BOARD_SIZES },
     BOUQUET: {

@@ -36,7 +36,7 @@ describe("daftar harga contoh (lib/price-options.ts)", () => {
 
 describe("resolveSelection", () => {
     it("kosong memakai pilihan pertama", () => {
-        const result = resolveSelection("BOARD_FLOWER", "", "");
+        const result = resolveSelection("BOARD_RUSTIC", "", "");
         expect(result.ok).toBe(true);
         if (!result.ok) return;
         expect(result.jenis?.addPrice).toBe(0);
@@ -60,11 +60,11 @@ describe("resolveSelection", () => {
 
 describe("computeUnitPrice", () => {
     it("menambah harga dasar dengan tambahan jenis dan ukuran", () => {
-        const options = getPriceOptions("BOARD_FLOWER");
+        const options = getPriceOptions("BOARD_RUSTIC");
         const jenis = options.jenis[1];
         const ukuran = options.ukuran[2];
-        expect(computeUnitPrice(450000, "BOARD_FLOWER", jenis.id, ukuran.id)).toBe(
-            450000 + jenis.addPrice + ukuran.addPrice
+        expect(computeUnitPrice(550000, "BOARD_RUSTIC", jenis.id, ukuran.id)).toBe(
+            550000 + jenis.addPrice + ukuran.addPrice
         );
     });
 
