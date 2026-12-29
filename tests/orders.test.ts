@@ -241,6 +241,27 @@ describe("pembuatan pesanan", () => {
         expect(await prisma.order.count()).toBe(before);
     });
 
+    it("tanggal tutup toko ditolak di server", async () => {
+        const closedDate = jakartaDate(3);
+        await prisma.closedDate.upsert({
+            where: { date: closedDate },
+            update: { reason: "tes" },
+            create: { date: closedDate, reason: "tes" },
+        });
+        try {
+            const before = await prisma.order.count();
+            const result = await createOrderRecord(
+                { ...validInput(), deliveryDate: closedDate },
+                { ip: uniqueIp() }
+            );
+            expect(result.success).toBe(false);
+            if (!result.success) expect(result.fieldErrors?.deliveryDate).toContain("Toko tutup");
+            expect(await prisma.order.count()).toBe(before);
+        } finally {
+            await prisma.closedDate.deleteMany({ where: { date: closedDate } });
+        }
+    });
+
     it("menolak isian yang tidak valid tanpa menyimpan", async () => {
         const before = await prisma.order.count();
         const input = { ...validInput(), customerName: "", recipientPhone: "abc" };

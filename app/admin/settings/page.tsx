@@ -1,10 +1,12 @@
 import { SettingsForms } from "@/components/admin/settings-forms";
+import { ClosedDatesForm } from "@/components/admin/closed-dates-form";
 import { getSettings } from "@/lib/settings";
+import { getClosedDates } from "@/lib/closed-dates";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminSettingsPage() {
-    const settings = await getSettings();
+    const [settings, closedDates] = await Promise.all([getSettings(), getClosedDates()]);
 
     return (
         <div>
@@ -16,6 +18,9 @@ export default async function AdminSettingsPage() {
             </header>
             <div className="mt-6">
                 <SettingsForms settings={settings} />
+            </div>
+            <div className="mt-6">
+                <ClosedDatesForm closedDates={closedDates} />
             </div>
         </div>
     );

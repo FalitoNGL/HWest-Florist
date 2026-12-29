@@ -3,6 +3,7 @@ import { prisma } from "./prisma";
 import { PRODUCT_TYPE_LABELS, PRODUCT_TYPES, type OrderStatusValue, type ProductTypeValue } from "./constants";
 import { formatDateTime, formatRupiah, whatsappLink } from "./format";
 import { getSettings } from "./settings";
+import { CLOSED_DATE_MESSAGE, isClosedDate } from "./closed-dates";
 import { fieldErrorsFrom, orderInputSchema } from "./validation";
 import { computeUnitPrice, resolveSelection } from "./price-options";
 import { freeGandengFor, isGandengPromoItem, promoText } from "./promo";
@@ -269,6 +270,11 @@ export async function createOrderRecord(
         group: leadGroupOf(category) ?? "H1",
         cutoffTime: scheduleSettings.ORDER_CUTOFF_TIME,
     });
+    // Tanggal tutup toko ditolak (form juga memeriksa daftar yang sama).
+    const closed = await isClosedDate(data.deliveryDate);
+    if (closed.closed) {
+        scheduleErrors.deliveryDate = CLOSED_DATE_MESSAGE;
+    }
     if (scheduleErrors.deliveryDate || scheduleErrors.deliveryTime) {
         return {
             success: false,

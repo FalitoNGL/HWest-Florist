@@ -6,6 +6,7 @@ import { requireAdmin } from "@/lib/session";
 import { updateSettings, type SettingKey } from "@/lib/settings";
 import { completeOrderSchema, fieldErrorsFrom, orderPricingSchema, productInputSchema } from "@/lib/validation";
 import { downPaymentAmount } from "@/lib/payment";
+import { addClosedDate, removeClosedDate } from "@/lib/closed-dates";
 
 export type AdminActionResult =
     | { ok: true }
@@ -222,6 +223,29 @@ export async function saveSettingsAction(
     });
     const result = await updateSettings(values);
     if (!result.ok) return { ok: false, error: result.error };
+    return { ok: true };
+}
+
+export async function saveClosedDate(
+    _prev: AdminActionResult | null,
+    formData: FormData
+): Promise<AdminActionResult> {
+    await requireAdmin();
+    const date = String(formData.get("date") ?? "").trim();
+    const reason = String(formData.get("reason") ?? "");
+    const result = await addClosedDate(date, reason);
+    if (!result.ok) return { ok: false, error: result.error };
+    revalidatePath("/admin/settings");
+    revalidatePath("/order");
+    return { ok: true };
+}
+
+export async function deleteClosedDate(date: string): Promise<AdminActionResult> {
+    await requireAdmin();
+    const result = await removeClosedDate(date);
+    if (!result.ok) return { ok: false, error: result.error };
+    revalidatePath("/admin/settings");
+    revalidatePath("/order");
     return { ok: true };
 }
 

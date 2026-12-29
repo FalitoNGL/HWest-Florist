@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { PRODUCT_TYPES, PRODUCT_TYPE_LABELS, BOARD_TYPES, BOARD_PICKUP_NOTE, DP_NOTE, PAYMENT_NOTE } from "@/lib/constants";
 import { downPaymentAmount, PAYMENT_METHOD_LABELS, PAYMENT_METHOD_VALUES, PAYMENT_OPTION_LABELS, PAYMENT_OPTION_VALUES } from "@/lib/payment";
-import { formatRupiah } from "@/lib/format";
+import { formatDate, formatRupiah } from "@/lib/format";
 import { computeUnitPrice, getPriceOptions } from "@/lib/price-options";
 import { OptionButtons } from "@/components/shop/option-buttons";
 import { freeGandengFor, GANDENG_PROMO_LABEL, isGandengPromoItem } from "@/lib/promo";
@@ -97,6 +97,7 @@ export function OrderForm({
     waPhone = "",
     storeName = "HWest Florist",
     storeAddress = "",
+    closedDates = [],
 }: {
     products: PublicProduct[];
     initialProductId?: string;
@@ -107,6 +108,7 @@ export function OrderForm({
     waPhone?: string;
     storeName?: string;
     storeAddress?: string;
+    closedDates?: string[];
 }) {
     const [state, formAction, pending] = useActionState<OrderFormState, FormData>(createOrder, null);
     const [productId, setProductId] = useState(() => products.find((p) => p.id === initialProductId)?.id ?? "");
@@ -210,6 +212,10 @@ export function OrderForm({
             group: leadGroup,
             cutoffTime,
         });
+        // Tanggal tutup toko ditolak (server memeriksa ulang).
+        if (closedDates.includes(values.deliveryDate)) {
+            scheduleErrors.deliveryDate = "Toko tutup pada tanggal ini. Pilih tanggal lain.";
+        }
         const hasScheduleError = Boolean(scheduleErrors.deliveryDate || scheduleErrors.deliveryTime);
         setClientErrors(scheduleErrors);
 
@@ -434,6 +440,16 @@ export function OrderForm({
                     </p>
                     {isOutsideStoreHours(values.deliveryTime) && (
                         <p className="mt-2 text-sm font-medium text-brand">{OUTSIDE_HOURS_NOTE}.</p>
+                    )}
+                    {closedDates.length > 0 && (
+                        <p className="mt-2 text-sm text-subtle">
+                            Toko tutup pada:{" "}
+                            {closedDates
+                                .filter((date) => date >= todayJakarta())
+                                .map((date) => formatDate(`${date}T00:00:00+07:00`))
+                                .join(", ")}
+                            .
+                        </p>
                     )}
                     <p className="mt-2 text-sm font-semibold text-ink">
                         {URGENT_NOTE}{" "}

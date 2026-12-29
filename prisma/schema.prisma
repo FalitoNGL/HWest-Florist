@@ -178,6 +178,14 @@ model StoreConfig {
   updatedAt DateTime @updatedAt
 }
 
+/// Tanggal toko tutup: tanggal ini ditolak di form dan server.
+model ClosedDate {
+  id        String   @id @default(uuid())
+  date      String   @unique
+  reason    String?
+  createdAt DateTime @default(now())
+}
+
 /// Pembatas frekuensi publik (form pesanan) yang bertahan di serverless.
 model RateLimit {
   key       String   @id
