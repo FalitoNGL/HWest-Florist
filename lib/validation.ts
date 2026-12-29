@@ -24,11 +24,19 @@ export const orderInputSchema = z.object({
     customerPhone: phoneSchema,
     recipientName: z.string().trim().min(1, "Nama penerima wajib diisi").max(100, "Nama terlalu panjang"),
     recipientPhone: phoneSchema,
-    deliveryAddress: z
-        .string()
-        .trim()
-        .min(10, "Alamat lengkap minimal 10 karakter")
-        .max(500, "Alamat terlalu panjang"),
+    // Alamat wajib hanya untuk pesanan diantar; diperiksa di lib/orders setelah cara penerimaan diketahui.
+    deliveryAddress: z.string().trim().max(500, "Alamat terlalu panjang").optional().default(""),
+    fulfillment: optionalText(20),
+    // Angka boleh dikirim sebagai number (API JSON) atau string (form).
+    deliveryLatitude: z.preprocess(
+        (value) => (value === null || value === undefined ? "" : String(value)),
+        z.string().trim().max(30)
+    ).optional().default(""),
+    deliveryLongitude: z.preprocess(
+        (value) => (value === null || value === undefined ? "" : String(value)),
+        z.string().trim().max(30)
+    ).optional().default(""),
+    mapInput: optionalText(500),
     deliveryDate: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "Tanggal kirim tidak valid"),
     deliveryTime: z.string().trim().regex(/^\d{2}:\d{2}$/, "Jam kirim tidak valid"),
     quantity: z.preprocess(

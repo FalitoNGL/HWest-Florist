@@ -37,6 +37,9 @@ function validInput(): Record<string, unknown> {
         recipientName: "Bapak Penerima",
         recipientPhone: "081298765432",
         deliveryAddress: "Jl. Uji Coba No. 123, Sagulung, Batam",
+        fulfillment: "DELIVERY",
+        deliveryLatitude: 1.0368,
+        deliveryLongitude: 103.9621,
         deliveryDate: jakartaDate(1),
         deliveryTime: "10:00",
         quantity: 2,
@@ -163,6 +166,78 @@ describe("pembuatan pesanan", () => {
         );
         expect(result.success).toBe(false);
         if (!result.success) expect(result.fieldErrors?.ukuran).toBeTruthy();
+        expect(await prisma.order.count()).toBe(before);
+    });
+
+    it("diantar tanpa titik peta ditolak", async () => {
+        const before = await prisma.order.count();
+        const result = await createOrderRecord(
+            { ...validInput(), deliveryLatitude: "", deliveryLongitude: "" },
+            { ip: uniqueIp() }
+        );
+        expect(result.success).toBe(false);
+        if (!result.success) expect(result.fieldErrors?.fulfillment).toMatch(/titik peta/i);
+        expect(await prisma.order.count()).toBe(before);
+    });
+
+    it("titik peta di luar Batam ditolak", async () => {
+        const before = await prisma.order.count();
+        const result = await createOrderRecord(
+            { ...validInput(), deliveryLatitude: -6.2, deliveryLongitude: 106.8166 },
+            { ip: uniqueIp() }
+        );
+        expect(result.success).toBe(false);
+        if (!result.success) expect(result.fieldErrors?.fulfillment).toMatch(/Batam/i);
+        expect(await prisma.order.count()).toBe(before);
+    });
+
+    it("titik dari tempelan link Google Maps dipakai server", async () => {
+        const result = await createOrderRecord(
+            {
+                ...validInput(),
+                deliveryLatitude: "",
+                deliveryLongitude: "",
+                mapInput: "https://www.google.com/maps/@1.0368,103.9621,15z",
+            },
+            { ip: uniqueIp() }
+        );
+        expect(result.success).toBe(true);
+        if (!result.success) return;
+        createdOrderIds.push(result.orderId);
+        expect(result.order.deliveryLatitude).toBeCloseTo(1.0368, 4);
+        expect(result.order.deliveryLongitude).toBeCloseTo(103.9621, 4);
+        expect(decodeURIComponent(result.waUrl)).toContain("maps/search/?api=1&query=1.036800,103.962100");
+    });
+
+    it("ambil di toko untuk buket: alamat boleh kosong", async () => {
+        const result = await createOrderRecord(
+            { ...validInput(), fulfillment: "PICKUP", deliveryAddress: "", deliveryLatitude: "", deliveryLongitude: "" },
+            { ip: uniqueIp() }
+        );
+        expect(result.success).toBe(true);
+        if (!result.success) return;
+        createdOrderIds.push(result.orderId);
+        expect(result.order.fulfillment).toBe("PICKUP");
+        expect(result.order.deliveryAddress).toBe("");
+        expect(result.order.deliveryLatitude).toBeNull();
+        expect(decodeURIComponent(result.waUrl)).toContain("Penerimaan: Ambil di toko");
+    });
+
+    it("papan bunga tidak bisa diambil di toko", async () => {
+        const before = await prisma.order.count();
+        const result = await createOrderRecord(
+            {
+                ...validInput(),
+                productId: boardProductId,
+                fulfillment: "PICKUP",
+                deliveryAddress: "",
+                deliveryLatitude: "",
+                deliveryLongitude: "",
+            },
+            { ip: uniqueIp() }
+        );
+        expect(result.success).toBe(false);
+        if (!result.success) expect(result.fieldErrors?.fulfillment).toMatch(/Papan bunga/i);
         expect(await prisma.order.count()).toBe(before);
     });
 

@@ -46,6 +46,8 @@ export default async function OrderPage({
                     storeHours={settings.OPERATING_HOURS}
                     cutoffTime={settings.ORDER_CUTOFF_TIME}
                     waPhone={settings.WHATSAPP_NUMBER}
+                    storeName={settings.STORE_NAME}
+                    storeAddress={settings.STORE_ADDRESS}
                 />
             </div>
         </div>

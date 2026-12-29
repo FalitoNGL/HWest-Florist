@@ -17,6 +17,13 @@ import { computeUnitPrice, getPriceOptions } from "@/lib/price-options";
 import { OptionButtons } from "@/components/shop/option-buttons";
 import { freeGandengFor, GANDENG_PROMO_LABEL, isGandengPromoItem } from "@/lib/promo";
 import { DeliveryNote } from "@/components/ui/delivery-note";
+import { MapPicker, type MapPoint } from "@/components/order/map-picker";
+import {
+    FULFILLMENT_LABELS,
+    isBoardType,
+    PICKUP_BOARD_BLOCKED,
+    PICKUP_NOTE,
+} from "@/lib/fulfillment";
 import { CARD_MESSAGE_MAX, CARD_MODE_LABELS, CARD_TEMPLATES, type CardMode } from "@/lib/card-templates";
 import { GREETING_BY_EVENT } from "@/lib/home-content";
 import {
@@ -88,6 +95,8 @@ export function OrderForm({
     storeHours = "08.00–22.00",
     cutoffTime = "22:00",
     waPhone = "",
+    storeName = "HWest Florist",
+    storeAddress = "",
 }: {
     products: PublicProduct[];
     initialProductId?: string;
@@ -96,6 +105,8 @@ export function OrderForm({
     storeHours?: string;
     cutoffTime?: string;
     waPhone?: string;
+    storeName?: string;
+    storeAddress?: string;
 }) {
     const [state, formAction, pending] = useActionState<OrderFormState, FormData>(createOrder, null);
     const [productId, setProductId] = useState(() => products.find((p) => p.id === initialProductId)?.id ?? "");
@@ -105,6 +116,9 @@ export function OrderForm({
     });
     const [quantity, setQuantity] = useState(1);
     const [ukuranId, setUkuranId] = useState(initialUkuran);
+    const [fulfillment, setFulfillment] = useState<"DELIVERY" | "PICKUP">("DELIVERY");
+    const [mapPoint, setMapPoint] = useState<MapPoint | null>(null);
+    const [mapError, setMapError] = useState("");
     const [paymentMethod, setPaymentMethod] = useState<string>("TRANSFER_BANK");
     const [paymentOption, setPaymentOption] = useState<string>("FULL");
     // Simpan isian form:
@@ -134,6 +148,7 @@ export function OrderForm({
         }
     };
     const [clientErrors, setClientErrors] = useState<ScheduleFieldErrors>({});
+    const [deliveryErrors, setDeliveryErrors] = useState<{ deliveryAddress?: string; map?: string }>({});
     // Contoh ucapan: acara dipilih dulu, contoh hanya untuk acara itu (hemat tinggi di HP).
     const [acaraUcapan, setAcaraUcapan] = useState("");
     // Kartu ucapan buket: templat, tulis sendiri, atau tanpa kartu.
@@ -176,6 +191,8 @@ export function OrderForm({
     const effectiveType = selectedProduct?.type ?? (productId ? null : category || null);
 
     const isBoard = effectiveType ? BOARD_TYPES.includes(effectiveType as (typeof BOARD_TYPES)[number]) : false;
+    // Papan bunga tidak bisa diambil di toko: pilihan PICKUP diabaikan untuk papan bunga.
+    const effectiveFulfillment: "DELIVERY" | "PICKUP" = isBoard && fulfillment === "PICKUP" ? "DELIVERY" : fulfillment;
     const isStanding = effectiveType === "STANDING_FLOWER" || effectiveType === "TABLE_FLOWER";
     const isBouquet = effectiveType?.startsWith("BOUQUET") ?? false;
     const showTextFields = isBoard || isStanding;
@@ -195,9 +212,29 @@ export function OrderForm({
         });
         const hasScheduleError = Boolean(scheduleErrors.deliveryDate || scheduleErrors.deliveryTime);
         setClientErrors(scheduleErrors);
-        if (hasScheduleError) {
+
+        // Validasi penerimaan: diantar wajib alamat + titik peta; ambil di toko tidak perlu alamat.
+        const deliveryErrors: { deliveryAddress?: string; map?: string } = {};
+        if (effectiveFulfillment === "DELIVERY") {
+            if (values.deliveryAddress.trim().length < 10) {
+                deliveryErrors.deliveryAddress = "Alamat lengkap minimal 10 karakter";
+            }
+            if (!mapPoint) {
+                deliveryErrors.map = "Titik peta alamat antar wajib ditandai";
+            }
+        }
+        setDeliveryErrors(deliveryErrors);
+        setMapError(deliveryErrors.map ?? "");
+
+        if (hasScheduleError || deliveryErrors.deliveryAddress || deliveryErrors.map) {
             event.preventDefault();
-            const firstInvalid = scheduleErrors.deliveryDate ? "deliveryDate" : "deliveryTime";
+            const firstInvalid = scheduleErrors.deliveryDate
+                ? "deliveryDate"
+                : scheduleErrors.deliveryTime
+                  ? "deliveryTime"
+                  : deliveryErrors.deliveryAddress
+                    ? "deliveryAddress"
+                    : "mapInput";
             document.getElementById(firstInvalid)?.focus();
         }
     }
@@ -730,18 +767,57 @@ export function OrderForm({
                             <FieldError message={errors.recipientPhone} />
                         </div>
                         <div className="sm:col-span-2">
-                            <Label htmlFor="deliveryAddress">Alamat lengkap pengiriman</Label>
-                            <Textarea
-                                id="deliveryAddress"
-                                name="deliveryAddress"
-                                required
-                                placeholder="Nama jalan, nomor rumah, patokan, kelurahan, kota"
-                                minLength={10}
-                                value={values.deliveryAddress}
-                                onChange={setValue("deliveryAddress")}
-                            />
-                            <FieldError message={errors.deliveryAddress} />
+                            <Label>Cara menerima pesanan</Label>
+                            <div className="mt-1.5 flex flex-wrap gap-2" role="group" aria-label="Cara menerima pesanan">
+                                {(["DELIVERY", "PICKUP"] as const).map((mode) => {
+                                    const disabled = mode === "PICKUP" && isBoard;
+                                    return (
+                                        <button
+                                            key={mode}
+                                            type="button"
+                                            aria-pressed={effectiveFulfillment === mode}
+                                            disabled={disabled}
+                                            onClick={() => {
+                                                setFulfillment(mode);
+                                                setDeliveryErrors({});
+                                                setMapError("");
+                                            }}
+                                            className={cn("chip", effectiveFulfillment === mode && "chip-active", disabled && "cursor-not-allowed opacity-45")}
+                                        >
+                                            {FULFILLMENT_LABELS[mode]}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                            <input type="hidden" name="fulfillment" value={effectiveFulfillment} />
+                            {isBoard && <p className="field-hint">{PICKUP_BOARD_BLOCKED}</p>}
+                            {effectiveFulfillment === "PICKUP" && <p className="field-hint">{PICKUP_NOTE}</p>}
+                            <FieldError message={errors.fulfillment} />
                         </div>
+
+                        {effectiveFulfillment === "DELIVERY" && (
+                            <>
+                                <div className="sm:col-span-2">
+                                    <Label htmlFor="deliveryAddress">Alamat lengkap pengiriman</Label>
+                                    <Textarea
+                                        id="deliveryAddress"
+                                        name="deliveryAddress"
+                                        required
+                                        placeholder="Nama jalan, nomor rumah, patokan, kelurahan, kota"
+                                        minLength={10}
+                                        value={values.deliveryAddress}
+                                        onChange={setValue("deliveryAddress")}
+                                    />
+                                    <FieldError message={errors.deliveryAddress ?? deliveryErrors.deliveryAddress} />
+                                </div>
+                                <MapPicker point={mapPoint} onChange={(next) => { setMapPoint(next); setMapError(""); }} error={mapError} />
+                            </>
+                        )}
+                        {effectiveFulfillment === "PICKUP" && (
+                            <p className="sm:col-span-2 rounded-btn border border-line bg-surface px-4 py-3 text-base text-ink">
+                                Ambil di {storeName} ({storeAddress}).
+                            </p>
+                        )}
                     </div>
                 </fieldset>
             </div>
@@ -768,6 +844,10 @@ export function OrderForm({
                             </dd>
                         </div>
                     )}
+                    <div className="flex justify-between gap-3">
+                        <dt className="text-subtle">Penerimaan</dt>
+                        <dd className="text-right font-semibold">{FULFILLMENT_LABELS[effectiveFulfillment]}</dd>
+                    </div>
                     <div className="flex justify-between gap-3">
                         <dt className="text-subtle">Jumlah</dt>
                         <dd className="font-semibold">{quantity}</dd>

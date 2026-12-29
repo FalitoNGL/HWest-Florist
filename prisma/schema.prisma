@@ -53,6 +53,12 @@ enum ProductType {
   CUSTOM           // Custom Order
 }
 
+/// Cara pesanan diterima: diantar ke alamat atau diambil di toko.
+enum Fulfillment {
+  DELIVERY
+  PICKUP
+}
+
 // --- MODELS ---
 
 model User {
@@ -105,6 +111,11 @@ model Order {
   recipientPhone  String
   deliveryAddress String
   deliveryTime    DateTime    // Critical for flower delivery
+  /// Diantar ke alamat (DELIVERY) atau diambil di toko (PICKUP)
+  fulfillment     Fulfillment @default(DELIVERY)
+  /// Titik peta alamat antar (wajib untuk DELIVERY)
+  deliveryLatitude  Float?
+  deliveryLongitude Float?
   /// Metode bayar: TRANSFER_BANK | QRIS | TUNAI
   paymentMethod   String?
   /// FULL (bayar penuh) atau DP (DP 50%)

@@ -6,6 +6,15 @@ import { getSettings } from "./settings";
 import { fieldErrorsFrom, orderInputSchema } from "./validation";
 import { computeUnitPrice, resolveSelection } from "./price-options";
 import { freeGandengFor, isGandengPromoItem, promoText } from "./promo";
+import {
+    FULFILLMENT_LABELS,
+    isBoardType,
+    mapLinkFor,
+    PICKUP_BOARD_BLOCKED,
+    parseMapInput,
+    validateFulfillment,
+    type FulfillmentValue,
+} from "./fulfillment";
 import { downPaymentAmount, isPaymentMethod, isPaymentOption, PAYMENT_METHOD_LABELS, PAYMENT_OPTION_LABELS, type PaymentMethodValue, type PaymentOptionValue } from "./payment";
 import {
     isOutsideStoreHours,
@@ -37,6 +46,9 @@ export function serializeOrder(order: OrderWithRelations): SerializedOrder {
         recipientPhone: order.recipientPhone,
         deliveryAddress: order.deliveryAddress,
         deliveryTime: order.deliveryTime.toISOString(),
+        fulfillment: order.fulfillment,
+        deliveryLatitude: order.deliveryLatitude,
+        deliveryLongitude: order.deliveryLongitude,
         paymentMethod: order.paymentMethod,
         paymentOption: order.paymentOption,
         downPayment: order.downPayment === null ? null : Number(order.downPayment),
@@ -119,13 +131,16 @@ export function buildOrderMessage(order: SerializedOrder): string {
     if (order.budget) lines.push(`Budget: ${order.budget}`);
     if (order.notes) lines.push(`Catatan: ${order.notes}`);
 
-    lines.push(
-        "",
-        "Data penerima:",
-        `Nama: ${order.recipientName}`,
-        `WhatsApp: ${order.recipientPhone}`,
-        `Alamat: ${order.deliveryAddress}`
-    );
+    const fulfillmentLabel = FULFILLMENT_LABELS[order.fulfillment === "PICKUP" ? "PICKUP" : "DELIVERY"];
+    lines.push("", `Penerimaan: ${fulfillmentLabel}`);
+    if (order.fulfillment === "PICKUP") {
+        lines.push("Diambil di toko HWest Florist.");
+    } else {
+        lines.push("Data penerima:", `Nama: ${order.recipientName}`, `WhatsApp: ${order.recipientPhone}`, `Alamat: ${order.deliveryAddress}`);
+        if (order.deliveryLatitude !== null && order.deliveryLongitude !== null) {
+            lines.push(`Peta: ${mapLinkFor(order.deliveryLatitude, order.deliveryLongitude)}`);
+        }
+    }
 
     if (order.paymentMethod || order.paymentOption) {
         const method = isPaymentMethod(order.paymentMethod) ? PAYMENT_METHOD_LABELS[order.paymentMethod] : "Transfer bank";
@@ -272,6 +287,35 @@ export async function createOrderRecord(
 
     const quantity = data.quantity;
 
+    // 2a. Diantar atau ambil di toko (alamat & titik peta)
+    const rawFulfillment = data.fulfillment === "PICKUP" ? "PICKUP" : "DELIVERY";
+    const pastedPoint = data.mapInput ? parseMapInput(data.mapInput) : null;
+    const rawLat = pastedPoint?.lat ?? (data.deliveryLatitude ? Number(data.deliveryLatitude) : null);
+    const rawLng = pastedPoint?.lng ?? (data.deliveryLongitude ? Number(data.deliveryLongitude) : null);
+    const fulfillmentCheck = validateFulfillment({
+        fulfillment: rawFulfillment,
+        type: category,
+        latitude: rawLat,
+        longitude: rawLng,
+    });
+    if (!fulfillmentCheck.ok) {
+        return {
+            success: false,
+            error: fulfillmentCheck.error ?? "Cara penerimaan tidak valid.",
+            fieldErrors: { fulfillment: fulfillmentCheck.error ?? "Cara penerimaan tidak valid" },
+        };
+    }
+    const fulfillment: FulfillmentValue = rawFulfillment;
+    const deliveryAddress = data.deliveryAddress.trim();
+    if (fulfillment === "DELIVERY" && deliveryAddress.length < 10) {
+        return {
+            success: false,
+            error: "Alamat lengkap minimal 10 karakter.",
+            fieldErrors: { deliveryAddress: "Alamat lengkap minimal 10 karakter" },
+        };
+    }
+    const point = fulfillment === "DELIVERY" ? fulfillmentCheck.point ?? null : null;
+
     // 2b. Metode bayar & pilihan DP (bawaan: transfer bank, bayar penuh)
     const paymentMethod: PaymentMethodValue = isPaymentMethod(data.paymentMethod) ? data.paymentMethod : "TRANSFER_BANK";
     const paymentOption: PaymentOptionValue = isPaymentOption(data.paymentOption) ? data.paymentOption : "FULL";
@@ -321,8 +365,11 @@ export async function createOrderRecord(
                     notes: data.notes || null,
                     recipientName: data.recipientName,
                     recipientPhone: data.recipientPhone,
-                    deliveryAddress: data.deliveryAddress,
+                    deliveryAddress,
                     deliveryTime,
+                    fulfillment,
+                    deliveryLatitude: point?.lat ?? null,
+                    deliveryLongitude: point?.lng ?? null,
                     paymentMethod,
                     paymentOption,
                     downPayment,

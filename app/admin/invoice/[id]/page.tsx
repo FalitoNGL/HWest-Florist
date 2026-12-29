@@ -8,6 +8,7 @@ import { formatDate, formatDateTime, formatRupiah } from "@/lib/format";
 import { ORDER_STATUS_LABELS, PRODUCT_TYPE_LABELS, STORE_ADDRESS, type OrderStatusValue } from "@/lib/constants";
 import { getSettings } from "@/lib/settings";
 import { isPaymentMethod, isPaymentOption, PAYMENT_METHOD_LABELS, PAYMENT_OPTION_LABELS } from "@/lib/payment";
+import { FULFILLMENT_LABELS, mapLinkFor } from "@/lib/fulfillment";
 
 export const dynamic = "force-dynamic";
 
@@ -59,8 +60,22 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
                     <div>
                         <p className="text-sm font-bold uppercase tracking-wide text-subtle">Penerima</p>
                         <p className="mt-1 text-base font-semibold">{order.recipientName}</p>
-                        <p className="text-base">{order.recipientPhone}</p>
-                        <p className="mt-1 text-base">{order.deliveryAddress}</p>
+                        <p className="mt-1 text-base">{order.recipientPhone}</p>
+                        <p className="mt-1 text-base font-semibold">
+                            {FULFILLMENT_LABELS[order.fulfillment === "PICKUP" ? "PICKUP" : "DELIVERY"]}
+                        </p>
+                        {order.fulfillment === "PICKUP" ? (
+                            <p className="text-base">Diambil di toko {settings.STORE_NAME}, {settings.STORE_ADDRESS}</p>
+                        ) : (
+                            <p className="mt-1 text-base">{order.deliveryAddress}</p>
+                        )}
+                        {order.fulfillment !== "PICKUP" &&
+                            order.deliveryLatitude !== null &&
+                            order.deliveryLongitude !== null && (
+                                <p className="text-sm text-subtle break-all">
+                                    Peta: {mapLinkFor(order.deliveryLatitude, order.deliveryLongitude)}
+                                </p>
+                            )}
                     </div>
                     <div>
                         <p className="text-sm font-bold uppercase tracking-wide text-subtle">Jadwal kirim</p>

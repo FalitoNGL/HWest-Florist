@@ -15,6 +15,7 @@ import { FileUpload } from "@/components/upload/file-upload";
 import { cn } from "@/lib/utils";
 import { formatDateTime, formatRupiah, formatShortDateTime, whatsappLink } from "@/lib/format";
 import { ORDER_STATUSES, ORDER_STATUS_LABELS, ORDER_STATUS_STYLES, PRODUCT_TYPE_LABELS, type OrderStatusValue } from "@/lib/constants";
+import { FULFILLMENT_LABELS, mapLinkFor } from "@/lib/fulfillment";
 import type { SerializedOrder } from "@/lib/types";
 
 function textOrDash(value: string | null | undefined): string {
@@ -191,7 +192,23 @@ export function OrderDetailDialog({
                         </p>
                         <p className="mt-1.5 text-base font-semibold">{order.recipientName}</p>
                         <p className="text-sm text-subtle">{order.recipientPhone}</p>
-                        <p className="mt-1 text-sm text-ink">{order.deliveryAddress}</p>
+                        {order.fulfillment === "PICKUP" ? (
+                            <p className="mt-1 text-sm font-semibold text-ink">Ambil di toko</p>
+                        ) : (
+                            <p className="mt-1 text-sm text-ink">{order.deliveryAddress}</p>
+                        )}
+                        {order.fulfillment !== "PICKUP" &&
+                            order.deliveryLatitude !== null &&
+                            order.deliveryLongitude !== null && (
+                                <a
+                                    href={mapLinkFor(order.deliveryLatitude, order.deliveryLongitude)}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="mt-1 inline-flex min-h-[36px] items-center gap-1 text-sm font-semibold text-brand hover:underline"
+                                >
+                                    Buka titik peta ({order.deliveryLatitude.toFixed(5)}, {order.deliveryLongitude.toFixed(5)})
+                                </a>
+                            )}
                     </div>
 
                     <div className="rounded-card border border-line bg-surface p-3.5 sm:col-span-2">
@@ -200,7 +217,7 @@ export function OrderDetailDialog({
                         </p>
                         <p className="mt-1.5 text-base font-semibold">{formatDateTime(order.deliveryTime)}</p>
                         <p className="mt-1 text-sm text-subtle">
-                            Pembayaran:{" "}
+                            Penerimaan: {FULFILLMENT_LABELS[order.fulfillment === "PICKUP" ? "PICKUP" : "DELIVERY"]} · Pembayaran:{" "}
                             {order.paymentMethod === "QRIS"
                                 ? "QRIS"
                                 : order.paymentMethod === "TUNAI"
