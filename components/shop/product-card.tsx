@@ -73,11 +73,10 @@ export function ProductCard({
                 </motion.div>
 
                 <div className="flex shrink-0 flex-col gap-1 p-3.5">
-                    {PRODUCT_TYPE_LABELS[product.type] && PRODUCT_TYPE_LABELS[product.type].toLowerCase() !== product.name.trim().toLowerCase() && (
-                        <p className="text-sm font-semibold uppercase tracking-wide text-subtle">
-                            {PRODUCT_TYPE_LABELS[product.type]}
-                        </p>
-                    )}
+                    {/* Label kategori kecil ada di semua kartu, termasuk yang namanya sama dengan kategorinya */}
+                    <p className="text-sm font-semibold uppercase tracking-wide text-subtle">
+                        {PRODUCT_TYPE_LABELS[product.type] ?? product.type}
+                    </p>
                     <h3 className="line-clamp-2 text-base font-semibold leading-snug text-ink">{product.name}</h3>
                     <p className="mt-auto flex items-center justify-between gap-2 pt-2 text-base font-bold text-ink">
                         <span className="flex flex-col md:block">
