@@ -161,7 +161,7 @@ export function MapPicker({
                         id="mapInput"
                         value={pasteValue}
                         onChange={(event) => setPasteValue(event.target.value)}
-                        placeholder="https://maps.google.com/… atau 1.0368, 103.9621"
+                        placeholder="Tempel link Maps atau 1.0368, 103.9621"
                         className="min-w-0 flex-1"
                     />
                     <Button type="button" variant="outline" onClick={applyPaste} className="sm:w-auto">
