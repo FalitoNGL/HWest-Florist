@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Clock, Instagram, MapPin, MessageCircle, Phone } from "lucide-react";
+import { Instagram } from "lucide-react";
+import { TikTokIcon, WhatsAppIcon } from "@/components/icons/social";
 import { getSettings } from "@/lib/settings";
 import { MAP_EMBED_URL, MAP_LINK_URL } from "@/lib/constants";
 
@@ -32,7 +33,7 @@ export default async function ContactPage() {
                         className="surface-card flex min-h-[64px] items-center gap-4 p-4 transition-colors hover:border-ink"
                     >
                         <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#1FA855]/10 text-[#1FA855]">
-                            <MessageCircle className="size-5" />
+                            <WhatsAppIcon className="size-5" />
                         </span>
                         <span>
                             <span className="block text-sm text-subtle">WhatsApp</span>
@@ -41,9 +42,6 @@ export default async function ContactPage() {
                     </a>
 
                     <div className="surface-card flex items-start gap-4 p-4">
-                        <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand">
-                            <MapPin className="size-5" />
-                        </span>
                         <div>
                             <p className="text-sm text-subtle">Alamat</p>
                             <p className="text-base font-semibold">{settings.STORE_ADDRESS}</p>
@@ -59,9 +57,6 @@ export default async function ContactPage() {
                     </div>
 
                     <div className="surface-card flex items-start gap-4 p-4">
-                        <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand">
-                            <Clock className="size-5" />
-                        </span>
                         <div>
                             <p className="text-sm text-subtle">Jam buka</p>
                             <p className="text-base font-semibold">{settings.OPERATING_HOURS}</p>
@@ -93,7 +88,7 @@ export default async function ContactPage() {
                             className="surface-card flex min-h-[64px] items-center gap-4 p-4 transition-colors hover:border-ink"
                         >
                             <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand">
-                                <Phone className="size-5" />
+                                <TikTokIcon className="size-5" />
                             </span>
                             <span>
                                 <span className="block text-sm text-subtle">TikTok</span>
@@ -107,8 +102,8 @@ export default async function ContactPage() {
                             href={`mailto:${settings.BUSINESS_EMAIL}`}
                             className="surface-card flex min-h-[64px] items-center gap-4 p-4 transition-colors hover:border-ink"
                         >
-                            <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand">
-                                <Phone className="size-5" />
+                            <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand/10 text-base font-bold text-brand">
+                                @
                             </span>
                             <span>
                                 <span className="block text-sm text-subtle">Email</span>

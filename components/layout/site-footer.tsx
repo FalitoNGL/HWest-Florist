@@ -3,7 +3,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Clock, Instagram, MapPin, MessageCircle, Phone } from "lucide-react";
+import { Instagram } from "lucide-react";
+import { FacebookIcon, TikTokIcon, WhatsAppIcon } from "@/components/icons/social";
 import type { StoreSettings } from "@/lib/settings";
 
 export function SiteFooter({ settings }: { settings: StoreSettings }) {
@@ -56,14 +57,8 @@ export function SiteFooter({ settings }: { settings: StoreSettings }) {
                 <div>
                     <h2 className="text-sm font-bold uppercase tracking-wider text-ink">Kontak</h2>
                     <ul className="mt-3 space-y-3 text-base text-subtle">
-                        <li className="flex gap-2.5">
-                            <MapPin className="mt-1 size-5 shrink-0 text-brand" />
-                            <span>{settings.STORE_ADDRESS}</span>
-                        </li>
-                        <li className="flex gap-2.5">
-                            <Clock className="mt-1 size-5 shrink-0 text-brand" />
-                            <span>{settings.OPERATING_HOURS}</span>
-                        </li>
+                        <li>{settings.STORE_ADDRESS}</li>
+                        <li>{settings.OPERATING_HOURS}</li>
                         <li>
                             <a
                                 href={`https://wa.me/${wa}`}
@@ -71,7 +66,7 @@ export function SiteFooter({ settings }: { settings: StoreSettings }) {
                                 rel="noopener noreferrer"
                                 className="inline-flex min-h-[44px] items-center gap-2.5 text-ink hover:text-brand"
                             >
-                                <MessageCircle className="size-5 shrink-0 text-brand" />
+                                <WhatsAppIcon className="size-5 shrink-0 text-brand" />
                                 {waDisplay}
                             </a>
                         </li>
@@ -102,7 +97,7 @@ export function SiteFooter({ settings }: { settings: StoreSettings }) {
                                     rel="noopener noreferrer"
                                     className="inline-flex min-h-[44px] items-center gap-2.5 text-subtle transition-colors hover:text-ink"
                                 >
-                                    <Phone className="size-5 text-brand" />
+                                    <TikTokIcon className="size-5 text-brand" />
                                     TikTok
                                 </a>
                             </li>
@@ -115,7 +110,7 @@ export function SiteFooter({ settings }: { settings: StoreSettings }) {
                                     rel="noopener noreferrer"
                                     className="inline-flex min-h-[44px] items-center gap-2.5 text-subtle transition-colors hover:text-ink"
                                 >
-                                    <Phone className="size-5 text-brand" />
+                                    <FacebookIcon className="size-5 text-brand" />
                                     Facebook
                                 </a>
                             </li>

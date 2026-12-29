@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, Clock, MapPin, MessageCircle } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { WhatsAppIcon } from "@/components/icons/social";
 import { HomeHero } from "@/components/home/home-hero";
 import { UntukAcara } from "@/components/home/untuk-acara";
 import { KategoriPanel } from "@/components/home/kategori-panel";
@@ -142,17 +143,16 @@ export default async function HomePage() {
                         <div className="rule-gold mb-5" aria-hidden="true" />
                         <h2 className="font-display text-3xl font-medium text-ink md:text-4xl">Kunjungi toko kami</h2>
                         <div className="mt-6 space-y-4 text-base">
-                            <p className="flex gap-3">
-                                <MapPin className="mt-1 size-5 shrink-0 text-brand" />
-                                <span>{settings.STORE_ADDRESS}</span>
-                            </p>
-                            <p className="flex gap-3">
-                                <Clock className="mt-1 size-5 shrink-0 text-brand" />
-                                <span>{settings.OPERATING_HOURS}</span>
-                            </p>
-                            <p className="flex gap-3">
-                                <MessageCircle className="mt-1 size-5 shrink-0 text-brand" />
-                                <a href={waHref} target="_blank" rel="noopener noreferrer" className="font-semibold text-ink hover:text-brand">
+                            <p>{settings.STORE_ADDRESS}</p>
+                            <p>{settings.OPERATING_HOURS}</p>
+                            <p>
+                                <a
+                                    href={waHref}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex min-h-[44px] items-center gap-3 font-semibold text-ink hover:text-brand"
+                                >
+                                    <WhatsAppIcon className="size-5 shrink-0 text-brand" />
                                     {waDisplay}
                                 </a>
                             </p>
