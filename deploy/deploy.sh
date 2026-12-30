@@ -1,18 +1,25 @@
 #!/usr/bin/env bash
 # Deploy satu rilis baru ke /srv/hwest-florist.
-# - Membuka branch, npm ci, migrasi, build di rilis baru.
+# JALANKAN SEBAGAI ROOT. Git, npm, migrasi, seed, dan build dijalankan sebagai
+# user hwest (runuser); hanya systemctl/swap symlink oleh root.
+# - Membuka branch, build di rilis baru.
 # - Hanya setelah sukses, symlink current ditukar dan layanan direstart.
 # - Bila gagal sebelum pertukaran, versi lama tetap berjalan.
 # - Bila restart/health gagal setelah pertukaran, kembali ke rilis lama.
-# JALANKAN sebagai user hwest (bukan root) atau root dengan sudo.
 # Jangan pernah menjalankan `db:update-catalog` dari skrip ini.
 set -euo pipefail
+
+if [ "$(id -u)" -ne 0 ]; then
+    echo "Jalankan sebagai root: sudo bash $0 <branch>" >&2
+    exit 1
+fi
 
 BRANCH="${1:-rebuild}"
 BASE="/srv/hwest-florist"
 REPO="$BASE/repo"
 CURRENT="$BASE/current"
 RELEASES="$BASE/releases"
+APP_USER="hwest"
 ENV_FILE="/etc/hwest-florist/app.env"
 HEALTH_URL="${HEALTH_URL:-http://127.0.0.1:3000/login}"
 SEED="${SEED:-0}"
@@ -23,7 +30,10 @@ die() { printf 'GAGAL: %s\n' "$*" >&2; exit 1; }
 
 [ -d "$REPO/.git" ] || die "Repo belum ada di $REPO. Kloning dulu (lihat PANDUAN.md)."
 [ -f "$ENV_FILE" ] || die "Env tidak ditemukan: $ENV_FILE"
-mkdir -p "$RELEASES"
+[ -f /etc/systemd/system/hwest-florist.service ] || die "Unit layanan belum terpasang; jalankan setup-server.sh dulu."
+install -d -o "$APP_USER" -g "$APP_USER" "$RELEASES"
+# Repo/rilis yang pernah dibuat root membuat git/npm menolak; pindahkan kepemilikan.
+chown -R "$APP_USER:$APP_USER" "$BASE"
 
 STAMP="$(date +%Y%m%d-%H%M%S)"
 REL="$RELEASES/$STAMP"
@@ -37,35 +47,42 @@ cleanup_new_release() {
 }
 trap cleanup_new_release EXIT
 
-log "Mengambil branch $BRANCH"
-git -C "$REPO" fetch --no-tags origin "$BRANCH"
-git -C "$REPO" worktree add --detach "$REL" FETCH_HEAD
+log "Mengambil branch $BRANCH sebagai $APP_USER"
+runuser -u "$APP_USER" -- git -C "$REPO" fetch --no-tags origin "$BRANCH"
+runuser -u "$APP_USER" -- git -C "$REPO" worktree add --detach "$REL" FETCH_HEAD
 
-cd "$REL"
+# Semua perintah aplikasi berjalan sebagai hwest dengan app.env terisi.
+run_hwest() {
+    runuser -u "$APP_USER" -- bash -lc '
+        set -a
+        . /etc/hwest-florist/app.env
+        set +a
+        cd "$1" || exit 1
+        shift
+        "$@"
+    ' _ "$REL" "$@"
+}
+
 log "npm ci"
-npm ci --no-audit --no-fund
+run_hwest npm ci --no-audit --no-fund
 
 log "Migrasi database (prisma migrate deploy)"
-set -a
-# shellcheck disable=SC1090
-source "$ENV_FILE"
-set +a
-npx prisma migrate deploy
+run_hwest npx prisma migrate deploy
 
 if [ "$SEED" = "1" ]; then
     log "Seed pertama (SEED=1)"
-    npm run db:seed
+    run_hwest env SEED=1 npm run db:seed
 fi
 
 log "Build"
-npm run build
+run_hwest npm run build
 
 log "Mengikat rilis baru ke current"
 ln -sfn "$REL" "$CURRENT.new"
 mv -Tf "$CURRENT.new" "$CURRENT"
 SWITCHED=1
 
-log "Restart layanan"
+log "Restart layanan (root)"
 systemctl restart hwest-florist
 
 log "Cek kesehatan ($HEALTH_URL)"
@@ -92,4 +109,4 @@ log "Menghapus rilis lama (kepala $KEEP_RELEASES)"
 ls -1dt "$RELEASES"/*/ 2>/dev/null | tail -n +$((KEEP_RELEASES + 1)) | xargs -r rm -rf
 
 log "Deploy selesai: $REL (branch $BRANCH)"
-printf 'Cek: https://%s/ (sesuai domain Nginx)\n' "${DOMAIN:-DOMAIN}"
+printf 'Cek: https://<domain>/ (sesuai domain Nginx)\n'

@@ -16,12 +16,13 @@ APP_DIR="/srv/hwest-florist"
 ETC_DIR="/etc/hwest-florist"
 BACKUP_DIR="/var/backups/hwest-florist"
 DOMAIN="${DOMAIN:-}"
+DEPLOY_DIR="${DEPLOY_DIR:-/srv/hwest-florist/repo/deploy}"
 
 log() { printf '\n==> %s\n' "$*"; }
 
 log "Paket dasar"
 apt-get update -y
-apt-get install -y sudo curl git ca-certificates gnupg ufw unattended-upgrades
+apt-get install -y sudo curl git ca-certificates gnupg ufw unattended-upgrades util-linux
 
 log "Swap 2 GB (jika belum)"
 swap_total_kb=$(awk '/^SwapTotal:/ {print $2}' /proc/meminfo)
@@ -43,12 +44,14 @@ if ! id -u "$APP_USER" >/dev/null 2>&1; then
     useradd --create-home --shell /bin/bash "$APP_USER"
 fi
 install -d -o "$APP_USER" -g "$APP_USER" "$APP_DIR" "$APP_DIR/releases" "$BACKUP_DIR" "$ETC_DIR"
+# Agar repo yang di-clone root tidak membuat git/npm menolak root-owned.
+chown -R "$APP_USER:$APP_USER" "$APP_DIR"
 
 log "Node.js 22 LTS (NodeSource)"
 if ! command -v node >/dev/null 2>&1 || [ "$(node -v | cut -d. -f1 | tr -d v)" != "22" ]; then
     install -d -m 0755 /etc/apt/keyrings
-    curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key -o /etc/apt/keyrings/nodesource.gpg
-    echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_22.x nodistro main" > /etc/apt/sources.list.d/nodesource.list
+    curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key -o /etc/apt/keyrings/nodesource.asc
+    echo "deb [signed-by=/etc/apt/keyrings/nodesource.asc] https://deb.nodesource.com/node_22.x nodistro main" > /etc/apt/sources.list.d/nodesource.list
     apt-get update -y
     apt-get install -y nodejs
 fi
@@ -72,10 +75,14 @@ DB_USER="$APP_USER"
 if ! sudo -u postgres psql -tAc "SELECT 1 FROM pg_roles WHERE rolname='$DB_USER'" | grep -q 1; then
     sudo -u postgres createuser --createdb "$DB_USER"
 fi
-DB_PASSWORD=$(openssl rand -base64 36 | tr -dc 'A-Za-z0-9' | cut -c1-40)
-sudo -u postgres psql -v ON_ERROR_STOP=1 -c "ALTER USER "$DB_USER" WITH PASSWORD '${DB_PASSWORD}';"
 if ! sudo -u postgres psql -tAc "SELECT 1 FROM pg_database WHERE datname='$DB_NAME'" | grep -q 1; then
     sudo -u postgres createdb -O "$DB_USER" "$DB_NAME"
+fi
+
+# Password DB hanya dibuat/ubah saat app.env belum ada (app.env tidak ditimpa).
+if [ ! -f "$ETC_DIR/app.env" ]; then
+    DB_PASSWORD=$(openssl rand -base64 36 | tr -dc 'A-Za-z0-9' | cut -c1-40)
+    sudo -u postgres psql -v ON_ERROR_STOP=1 -c "ALTER USER "$DB_USER" WITH PASSWORD '${DB_PASSWORD}';"
 fi
 
 log "File env aplikasi (rahasia, 640 root:${APP_USER})"
@@ -108,10 +115,19 @@ log "Nginx dan certbot"
 apt-get install -y nginx certbot python3-certbot-nginx
 systemctl enable --now nginx
 
+log "Memasang unit layanan, timer backup, dan /usr/local/bin/hwest-backup.sh"
+for f in hwest-florist.service hwest-backup.service hwest-backup.timer backup.sh; do
+    [ -f "$DEPLOY_DIR/$f" ] || { echo "File tidak ditemukan: $DEPLOY_DIR/$f (clone repo dulu atau set DEPLOY_DIR)" >&2; exit 1; }
+done
+install -m 644 "$DEPLOY_DIR/hwest-florist.service" /etc/systemd/system/
+install -m 644 "$DEPLOY_DIR/hwest-backup.service" /etc/systemd/system/
+install -m 644 "$DEPLOY_DIR/hwest-backup.timer" /etc/systemd/system/
+install -m 755 "$DEPLOY_DIR/backup.sh" /usr/local/bin/hwest-backup.sh
+systemctl daemon-reload
+systemctl enable hwest-florist
+systemctl enable --now hwest-backup.timer
+
 log "Firewall ufw (SSH $SSH_PORT, 80, 443)"
-ufw allow "$SSH_PORT"/tcp >/dev/null
-ufw allow 80/tcp >/dev/null
-ufw allow 443/tcp >/dev/null
 ufw allow "$SSH_PORT"/tcp >/dev/null
 ufw allow 80/tcp >/dev/null
 ufw allow 443/tcp >/dev/null

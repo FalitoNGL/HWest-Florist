@@ -33,23 +33,26 @@ Tunggu sampai ada (bisa beberapa menit). Jangan buat sertifikat sebelum DNS bena
 
 ## 3. Masuk dan jalankan setup-server.sh
 
-Masuk sebagai root (atau `sudo -i`), lalu:
+Masuk sebagai root (atau `sudo -i`). Kloning dulu (setup memakai skrip dari repo,
+bukan `/tmp`), lalu jalankan setup dengan `DEPLOY_DIR` menunjuk folder `deploy`
+di repo:
 
 ```bash
-cd /tmp
-# salin folder deploy ke server, mis. dari komputer:
-# scp -r deploy root@IP_VPS:/tmp/
-bash /tmp/deploy/setup-server.sh
+sudo mkdir -p /srv/hwest-florist
+sudo git clone <URL-REPO> /srv/hwest-florist/repo
+sudo DEPLOY_DIR=/srv/hwest-florist/repo/deploy bash /srv/hwest-florist/repo/deploy/setup-server.sh
 ```
 
 Skrip ini:
 - memasang `sudo curl git ufw unattended-upgrades` (Debian bisa belum punya);
 - membuat swap 2 GB bila kurang;
 - membuat user non-root `hwest`, direktori `/srv/hwest-florist`, `/var/backups/hwest-florist`;
+  memakai ulang kepemilikan `hwest` pada repo/rilis yang ada (agar git/npm tidak menolak root-owned);
 - memasang Node.js 22 LTS dari NodeSource;
 - memasang PostgreSQL dan membatasi ke `localhost` (tidak terbuka internet);
-- membuat database `hwest` dan user `hwest`, menulis `/etc/hwest-florist/app.env` (640 root:hwest) dengan `SESSION_SECRET` dan `ADMIN_PASSWORD` acak;
+- membuat database `hwest` dan user `hwest`; password DB dan `app.env` (640 root:hwest) hanya dibuat/berubah saat `app.env` belum ada (run ulang tidak menimpa);
 - memasang Nginx dan certbot;
+- memasang unit `hwest-florist.service`, timer `hwest-backup.timer`, dan `/usr/local/bin/hwest-backup.sh` dari `$DEPLOY_DIR`;
 - membuka ufw untuk SSH, 80, 443 dan mengaktifkannya;
 - mengaktifkan pembaruan keamanan otomatis.
 
@@ -65,21 +68,19 @@ Catatan:
 
 ## 4. Kode dan deploy pertama
 
-Di server, sebagai user `hwest` (atau root dengan `sudo -u hwest`):
+Deploy dijalankan sebagai **root**; git, npm, migrasi, seed, dan build dijalankan
+otomatis sebagai user `hwest` (`runuser`), hanya `systemctl` dan symlink oleh root.
+Jangan jalankan sebagai `hwest` (dia tidak boleh `systemctl restart`).
 
 ```bash
-mkdir -p /srv/hwest-florist && cd /srv/hwest-florist
-git clone <URL-REPO> repo
-cd repo
-bash /tmp/deploy/deploy.sh rebuild
+sudo bash /srv/hwest-florist/repo/deploy/deploy.sh rebuild
 ```
 
 Untuk deploy pertama, isikan `SEED=1` agar katalog/settings terisi sebelum build
 (halaman `/` dan `/galeri` dipra-render dengan data DB):
 
 ```bash
-cd /srv/hwest-florist/repo
-SEED=1 bash /tmp/deploy/deploy.sh rebuild
+sudo bash -c 'SEED=1 bash /srv/hwest-florist/repo/deploy/deploy.sh rebuild'
 ```
 
 `deploy.sh`:
@@ -93,14 +94,11 @@ SEED=1 bash /tmp/deploy/deploy.sh rebuild
 Bila build/migrasi/health gagal, rilis lama tidak ditukar (atau ditukar kembali),
 sehingga versi lama tetap berjalan. Skrip **tidak** menjalankan `db:update-catalog`.
 
-Setel blok systemd dan Nginx sekali:
+Unit layanan sudah dipasang dan di-enable oleh `setup-server.sh`; jangan menyalin
+lagi. Pasang Nginx dari template di repo (HTTP dulu, tanpa path sertifikat):
 
 ```bash
-sudo cp /tmp/deploy/hwest-florist.service /etc/systemd/system/
-sudo systemctl daemon-reload
-sudo systemctl enable --now hwest-florist
-
-sudo sed "s/__DOMAIN__/hwest.web.id/g" /tmp/deploy/nginx/hwest-florist.conf.template \
+sudo sed "s/__DOMAIN__/hwest.web.id/g" /srv/hwest-florist/repo/deploy/nginx/hwest-florist.conf.template \
   | sudo tee /etc/nginx/sites-available/hwest-florist >/dev/null
 sudo ln -sf /etc/nginx/sites-available/hwest-florist /etc/nginx/sites-enabled/hwest-florist
 sudo nginx -t && sudo systemctl reload nginx
@@ -170,8 +168,7 @@ bagian deploy/update; itu skrip khusus pembaruan katalog, bukan langkah rutin.
 Update:
 
 ```bash
-cd /srv/hwest-florist/repo
-bash /tmp/deploy/deploy.sh rebuild
+sudo bash /srv/hwest-florist/repo/deploy/deploy.sh rebuild
 ```
 
 Rollback cepat (bila `deploy.sh` belum mengganti atau perlu versi lama):
@@ -211,7 +208,7 @@ rsync -avz /var/backups/hwest-florist/ user@lain:/backups/hwest/
 Restore ke database **percobaan** (aman, tidak menyentuh produksi):
 
 ```bash
-sudo /tmp/deploy/restore.sh /var/backups/hwest-florist/hwest-XXXX.dump
+sudo /srv/hwest-florist/repo/deploy/restore.sh /var/backups/hwest-florist/hwest-XXXX.dump
 ```
 
 Skrip membuat database `hwest_restore_<timestamp>`, memulihkan, lalu mencetak jumlah
@@ -223,14 +220,8 @@ Untuk memakai hasil restore sebagai produksi (berhati-hati):
 3. `sudo -u postgres pg_restore --no-owner --no-privileges -d hwest <dump>`
 4. `sudo systemctl start hwest-florist`, cek halaman/admin.
 
-Pasang unit backup (sekali):
-
-```bash
-sudo cp /tmp/deploy/hwest-backup.sh /usr/local/bin/ && sudo chmod 755 /usr/local/bin/hwest-backup.sh
-sudo cp /tmp/deploy/hwest-backup.service /tmp/deploy/hwest-backup.timer /etc/systemd/system/
-sudo systemctl daemon-reload
-sudo systemctl enable --now hwest-backup.timer
-```
+Unit layanan, timer backup, dan `/usr/local/bin/hwest-backup.sh` sudah dipasang
+oleh `setup-server.sh`; tidak perlu menyalin ulang dari `/tmp` (hilang saat reboot).
 
 ## 11. Build butuh database?
 

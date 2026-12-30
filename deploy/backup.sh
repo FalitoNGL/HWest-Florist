@@ -20,6 +20,9 @@ if [ -f "$ETC_FILE" ]; then
 fi
 : "${DATABASE_URL:?DATABASE_URL belum diisi}"
 
+# pg_dump/psql/pg_restore tidak menerima query ?schema=public di URI.
+DATABASE_URL="${DATABASE_URL//\?schema=public/}"
+
 mkdir -p "$BACKUP_DIR"
 chmod 700 "$BACKUP_DIR"
 

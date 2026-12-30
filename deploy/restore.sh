@@ -16,9 +16,11 @@ fi
 if [ "$(id -u)" -eq 0 ]; then
     run_psql() { sudo -u postgres psql -v ON_ERROR_STOP=1 -d postgres "$@"; }
     run_verify() { sudo -u postgres psql -d "$TARGET" "$@"; }
-    run_restore() { sudo -u postgres pg_restore --no-owner --no-privileges -d "$TARGET" "$DUMP"; }
+    run_restore() { sudo -u postgres pg_restore --no-owner --no-privileges -d "$TARGET" < "$DUMP"; }
 else
     : "${DATABASE_URL:?Set DATABASE_URL (atau jalankan sebagai root) untuk restore non-root.}"
+    # pg_restore tidak menerima query ?schema=public di URI.
+    DATABASE_URL="${DATABASE_URL//\?schema=public/}"
     BASE_URL="${DATABASE_URL%/*}/$TARGET"
     run_psql() { psql -v ON_ERROR_STOP=1 -d postgres "$@"; }
     run_restore() { pg_restore --no-owner --no-privileges -d "$BASE_URL" "$DUMP"; }
