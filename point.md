@@ -295,3 +295,12 @@ Selesai (audit performa 037b51e lanjutan, 30 Des 2026, branch `rebuild`):
 - Ukur (Playwright + CDP, 4x CPU, 1,6 Mbps/150 ms, 412×823 DPR2, build `next start`): `/`: LCP 3672→1728 ms, transfer 857→666 KB, gambar 271→187 KB (target <2500 tercapai); `/shop`: 2804→3232 ms (gambar 403 KB, banyak gambar di atas lipatan); `/order`: 2820→2976 ms (JS 263→288 KB, peta Leaflet); `/galeri`: 3672→3156 ms (gambar 535 KB). Angka bisa bervariasi karena suhu/cache server; diulang dan stabil pada rentang ±200 ms.
 - `tsc --noEmit` 0, `npm run lint` bersih, `npm test` 17 file/138 tes lulus, `npm run build` "Compiled successfully". Overflow horizontal 0 di 375/768/1280 untuk /, /shop, /order, /galeri.
 - **Belum tuntas:** resize unggahan admin (poin 1) dan LCP /shop + /galeri di atas 2,5 s (bukan target per poin 7, tetapi dilaporkan). Screenshot sebelum/sesudah belum diambil; angka di atas hasil ukur otomatis.
+
+Lanjutan (bug keuangan + a11y/tabel, 30 Des 2026, branch `rebuild`):
+- `e07f05` sisa/hasPayment dari pembayaran nyata (bukan downPayment): BarisPesanan dapat `hasPayment`; tes DP 75k → pelunasan 75k = LUNAS/0, dan tanpa catatan DP dengan downPayment 75k tetap BELUM_BAYAR sampai pelunasan penuh.
+- (qty produk) `byProduct` qty = qty pesanan apa adanya, jumlah = uang masuk; tes DP qty 2 & nominal 75k.
+- `bb448ce` bottom nav `grid-cols-5`.
+- `c3e459c` dashboard: tombol Lunas/DP memakai `order.sisa`/`hasPayment` dari kolom SISA, Lunas terkunci saat sisa 0, DP terkunci saat ada pembayaran, daftar kartu di <=767px (tombol h-11/44px), label enum (`lib/labels.ts`), copy dialog "nominal, tanggal, metode sudah terisi; tinggal simpan". CSV memakai label metode/kategori.
+- Upload admin: `onBeforeUploadBegin` di `components/upload/file-upload.tsx` mengecilkan sisi terpanjang 1600 px ke WebP q0.82, fallback file asli bila gagal.
+- Verifikasi browser (order uji 150.000, DP 75.000): dialog Lunas terisi 75.000; setelah simpan baris jadi 150.000/150.000/0 "Lunas" dan Lunas ter-nonaktif; DP juga ter-nonaktif saat ada pembayaran. 375px: tabel tidak terlihat, kartu terlihat, tombol 44 px, overflow 0; nav `repeat(5, minmax(0px, 1fr))` dengan 5 item satu baris. Test order dihapus setelah uji. `tsc` 0, lint bersih, 141 tes lulus, build sukses.
+- Belum diuji mata: alur unggah admin di browser (kode onBeforeUploadBegin tipe/tsx lulus).
