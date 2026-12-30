@@ -27,7 +27,7 @@ export function SiteFooter({ settings }: { settings: StoreSettings }) {
                         className="h-auto w-44 object-contain"
                     />
                     <p className="mt-3 text-base text-subtle">
-                        Toko bunga di Sagulung, Batam. Papan bunga, buket, dan dekorasi bunga untuk setiap acara.
+                        Toko papan bunga dan buket di Sagulung, Batam. Papan bunga, buket, dan dekorasi bunga untuk setiap acara.
                     </p>
                 </div>
 

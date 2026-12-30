@@ -6,7 +6,7 @@ import { getSettings } from "@/lib/settings";
 
 export const metadata: Metadata = {
     title: "Tentang Kami",
-    description: "Tentang HWest Florist, toko bunga di Sagulung, Batam: layanan papan bunga, buket, dan dekorasi.",
+    description: "Tentang HWest Florist, toko papan bunga dan buket di Sagulung, Batam: layanan papan bunga, buket, dan dekorasi.",
 };
 
 const SERVICES = [
@@ -33,7 +33,7 @@ export default async function AboutPage() {
                 <div>
                     <h1 className="text-[32px] font-bold leading-tight md:text-5xl">{settings.STORE_NAME}</h1>
                     <p className="mt-4 text-base text-subtle">
-                        {settings.STORE_NAME} adalah toko bunga di Sagulung, Batam. Kami melayani pembuatan papan bunga,
+                        {settings.STORE_NAME} adalah toko papan bunga dan buket di Sagulung, Batam. Kami melayani pembuatan papan bunga,
                         buket, dan dekorasi bunga untuk berbagai acara. Setiap pesanan dari website dikonfirmasi langsung
                         lewat WhatsApp sebelum dikerjakan.
                     </p>

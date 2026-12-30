@@ -40,8 +40,8 @@ export const metadata: Metadata = {
         template: "%s | HWest Florist",
     },
     description:
-        "HWest Florist: papan bunga, buket, dan dekorasi bunga di Sagulung, Batam. Pilih produk, isi form, lalu lanjutkan pemesanan lewat WhatsApp.",
-    keywords: ["toko bunga batam", "papan bunga batam", "buket bunga sagulung", "HWest Florist"],
+        "HWest Florist, toko papan bunga dan buket di Sagulung, Batam. Pilih papan bunga, buket, atau dekorasi bunga, isi form, lalu lanjutkan pemesanan lewat WhatsApp.",
+    keywords: ["toko papan bunga dan buket", "toko papan bunga batam", "papan bunga sagulung", "buket sagulung", "HWest Florist"],
     openGraph: {
         type: "website",
         locale: "id_ID",
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
         siteName: "HWest Florist",
         title: "HWest Florist | Papan Bunga & Buket Bunga Sagulung, Batam",
         description:
-            "Papan bunga, buket, dan dekorasi bunga di Sagulung, Batam. Pesan lewat website, konfirmasi lewat WhatsApp.",
+            "Toko papan bunga dan buket di Sagulung, Batam. Papan bunga, buket, dan dekorasi bunga untuk berbagai acara. Pesan lewat website, konfirmasi lewat WhatsApp.",
         images: [
             {
                 url: "/og-image.jpg",
@@ -63,7 +63,7 @@ export const metadata: Metadata = {
         card: "summary_large_image",
         title: "HWest Florist | Papan Bunga & Buket Bunga Sagulung, Batam",
         description:
-            "Papan bunga, buket, dan dekorasi bunga di Sagulung, Batam. Pesan lewat website, konfirmasi lewat WhatsApp.",
+            "Toko papan bunga dan buket di Sagulung, Batam. Papan bunga, buket, dan dekorasi bunga untuk berbagai acara. Pesan lewat website, konfirmasi lewat WhatsApp.",
         images: ["/og-image.jpg"],
     },
     manifest: "/manifest.json",
@@ -94,6 +94,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             addressCountry: "ID",
         },
         geo: { "@type": "GeoCoordinates", latitude: 1.0368035989532196, longitude: 103.96205267482874 },
+        description:
+            "Toko papan bunga dan buket di Sagulung, Batam. Papan bunga, buket, dekorasi bunga, dan dekorasi acara.",
         openingHours: "Mo-Su 08:00-22:00",
         sameAs: [settings.INSTAGRAM_URL, settings.TIKTOK_URL, settings.FACEBOOK_URL].filter(Boolean),
     };
