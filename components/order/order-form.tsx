@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 import { PRODUCT_TYPES, PRODUCT_TYPE_LABELS, BOARD_TYPES, BOARD_PICKUP_NOTE, DP_NOTE, PAYMENT_NOTE } from "@/lib/constants";
 import { downPaymentAmount, PAYMENT_METHOD_LABELS, PAYMENT_METHOD_VALUES, PAYMENT_OPTION_LABELS, PAYMENT_OPTION_VALUES } from "@/lib/payment";
 import { formatDate, formatRupiah } from "@/lib/format";
-import { computeUnitPrice, getPriceOptions } from "@/lib/price-options";
+import { computeUnitPrice, getPriceOptions, productOptionLabel } from "@/lib/price-options";
 import { OptionButtons } from "@/components/shop/option-buttons";
 import { freeGandengFor, GANDENG_PROMO_LABEL, isGandengPromoItem } from "@/lib/promo";
 import { DeliveryNote } from "@/components/ui/delivery-note";
@@ -335,11 +335,13 @@ export function OrderForm({
                             <option value="">— Permintaan custom —</option>
                             {products
                                 .filter((p) => p.isAvailable)
-                                .map((product) => (
-                                    <option key={product.id} value={product.id}>
-                                        {product.name} ({formatRupiah(product.price)})
-                                    </option>
-                                ))}
+                                .map((product) => {
+                                    return (
+                                        <option key={product.id} value={product.id}>
+                                            {productOptionLabel(product.name, product.type, product.price)}
+                                        </option>
+                                    );
+                                })}
                         </select>
                         <FieldError message={errors.productId} />
                     </div>
@@ -369,16 +371,8 @@ export function OrderForm({
                         <input type="hidden" name="category" value={selectedProduct.type} />
                     )}
 
-                    {selectedProduct?.outOfStock && (
-                        <p className="mt-3 rounded-btn border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-900">
-                            Stok sedang habis. Tergantung stok, kami pastikan lewat WhatsApp.
-                        </p>
-                    )}
-                    {selectedProduct && isGandengPromoItem(selectedProduct.type, effectiveUkuran) && (
-                        <p className="mt-3 text-sm font-semibold text-brand">{GANDENG_PROMO_LABEL}.</p>
-                    )}
                     {selectedProduct && priceOptions.ukuran.length > 0 && (
-                        <div>
+                        <div className="mt-4">
                             <OptionButtons
                                 title="Ukuran"
                                 name="optionUkuran"
@@ -387,7 +381,22 @@ export function OrderForm({
                                 onChange={setUkuranId}
                             />
                             <FieldError message={errors.optionUkuran} />
+                            <p className="mt-2 text-sm font-semibold text-ink">
+                                Harga terpilih:{" "}
+                                {formatRupiah(priceOptions.ukuran.find((o) => o.id === effectiveUkuran)?.price ?? unitPrice)}
+                                {priceOptions.ukuran.find((o) => o.id === effectiveUkuran)?.label
+                                    ? ` (${priceOptions.ukuran.find((o) => o.id === effectiveUkuran)?.label})`
+                                    : ""}
+                            </p>
                         </div>
+                    )}
+                    {selectedProduct?.outOfStock && (
+                        <p className="mt-3 rounded-btn border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-900">
+                            Stok sedang habis. Tergantung stok, kami pastikan lewat WhatsApp.
+                        </p>
+                    )}
+                    {selectedProduct && isGandengPromoItem(selectedProduct.type, effectiveUkuran) && (
+                        <p className="mt-3 text-sm font-semibold text-brand">{GANDENG_PROMO_LABEL}.</p>
                     )}
                 </fieldset>
 
@@ -877,6 +886,14 @@ export function OrderForm({
                         <dt className="text-subtle">Penerimaan</dt>
                         <dd className="text-right font-semibold">{FULFILLMENT_LABELS[effectiveFulfillment]}</dd>
                     </div>
+                    {selectedProduct && effectiveUkuran && (
+                        <div className="flex justify-between gap-3">
+                            <dt className="text-subtle">Harga terpilih</dt>
+                            <dd className="text-right font-semibold">
+                                {formatRupiah(priceOptions.ukuran.find((o) => o.id === effectiveUkuran)?.price ?? unitPrice)}
+                            </dd>
+                        </div>
+                    )}
                     <div className="flex justify-between gap-3">
                         <dt className="text-subtle">Jumlah</dt>
                         <dd className="font-semibold">{quantity}</dd>

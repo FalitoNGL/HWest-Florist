@@ -5,8 +5,10 @@ import {
     getPriceOptions,
     hasPriceOptions,
     isPriceFrom,
+    productOptionLabel,
     resolveSelection,
 } from "@/lib/price-options";
+import { formatRupiah } from "@/lib/format";
 import { PRODUCT_TYPES, PRODUCT_TYPE_LABELS, CATEGORY_ORDER } from "@/lib/constants";
 
 describe("harga tetap per ukuran (lib/price-options.ts)", () => {
@@ -74,6 +76,30 @@ describe("resolveSelection (ukuran)", () => {
     });
 
     it("tidak menerima ukuran milik jenis produk lain", () => {
+        expect(resolveSelection("BOUQUET", "1-gandeng").ok).toBe(false);
+    });
+
+    it("label dropdown: produk berukuran menampilkan 'Nama — mulai RpX' dengan harga terkecil", () => {
+        for (const [type, options] of Object.entries(PRICE_OPTIONS)) {
+            if (!hasPriceOptions(type as never)) continue;
+            const cheapest = options.ukuran.reduce((min, o) => (o.price < min.price ? o : min), options.ukuran[0]);
+            const label = productOptionLabel("Nama Produk", type as never, 999_999);
+            expect(label).toBe(`Nama Produk — mulai ${formatRupiah(cheapest.price)}`);
+            expect(label).toContain("mulai");
+        }
+    });
+
+    it("label dropdown: produk tanpa ukuran tetap 'Nama (RpX)'", () => {
+        expect(productOptionLabel("Buket Uang", "BOUQUET_MONEY", 80_000)).toBe(`Buket Uang (${formatRupiah(80_000)})`);
+        expect(productOptionLabel("Bunga Meja", "TABLE_FLOWER", 200_000)).toBe(`Bunga Meja (${formatRupiah(200_000)})`);
+    });
+
+    it("harga terpilih: label ukuran terpilih menampilkan harga pilihan itu, bukan harga awal", () => {
+        const options = getPriceOptions("BOUQUET");
+        expect(options.ukuran.map((o) => o.price)).toEqual([100_000, 150_000, 200_000]);
+        expect(computeUnitPrice(100_000, "BOUQUET", "besar")).toBe(200_000);
+        expect(computeUnitPrice(100_000, "BOUQUET", "sedang")).toBe(150_000);
+        // Pilihan "1 gandeng" bukan milik buket.
         expect(resolveSelection("BOUQUET", "1-gandeng").ok).toBe(false);
     });
 

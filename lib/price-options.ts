@@ -1,3 +1,4 @@
+import { formatRupiah } from "./format";
 import type { ProductTypeValue } from "./constants";
 
 /**
@@ -93,6 +94,17 @@ export function resolveSelection(
  * Harga satuan = harga dasar produk + selisih ukuran terhadap pilihan pertama.
  * Produk tanpa pilihan ukuran memakai harga dasarnya.
  */
+/**
+ * Label pilihan produk di dropdown: produk berukuran menampilkan
+ * "Nama — mulai RpX" (harga ukuran TERKECIL); produk lain "Nama (RpX)".
+ */
+export function productOptionLabel(name: string, type: ProductTypeValue, price: number): string {
+    const options = getPriceOptions(type);
+    if (options.ukuran.length === 0) return `${name} (${formatRupiah(price)})`;
+    const cheapest = options.ukuran.reduce((min, o) => (o.price < min.price ? o : min), options.ukuran[0]);
+    return `${name} — mulai ${formatRupiah(cheapest.price)}`;
+}
+
 export function computeUnitPrice(
     basePrice: number,
     type: ProductTypeValue,
