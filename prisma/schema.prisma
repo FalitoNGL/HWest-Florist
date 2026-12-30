@@ -83,6 +83,8 @@ model Product {
   stock       Int         @default(0)
   /// Dibuat oleh seed (produk contoh), dipakai seed untuk menyembunyikan yang tidak ada di daftar katalog.
   isSample    Boolean     @default(false)
+  /// Kunci katalog stabil dari seed (tidak ikut berubah bila admin mengganti nama produk).
+  catalogKey  String?     @unique
   /// Ditandai admin saat stok sedang habis.
   outOfStock  Boolean     @default(false)
   orderItems  OrderItem[]

@@ -8,6 +8,7 @@
     "postinstall": "prisma generate",
     "start": "next start",
     "db:seed": "tsx prisma/seed.ts",
+    "db:update-catalog": "tsx prisma/update-catalog.ts",
     "test": "vitest run",
     "lint": "eslint"
   },
