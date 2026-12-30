@@ -15,7 +15,8 @@ fi
 [ -f "$DUMP" ] || { echo "Dump tidak ditemukan: $DUMP" >&2; exit 1; }
 if [ "$(id -u)" -eq 0 ]; then
     run_psql() { sudo -u postgres psql -v ON_ERROR_STOP=1 -d postgres "$@"; }
-    run_restore() { run_restore; }
+    run_verify() { sudo -u postgres psql -d "$TARGET" "$@"; }
+    run_restore() { sudo -u postgres pg_restore --no-owner --no-privileges -d "$TARGET" "$DUMP"; }
 else
     : "${DATABASE_URL:?Set DATABASE_URL (atau jalankan sebagai root) untuk restore non-root.}"
     BASE_URL="${DATABASE_URL%/*}/$TARGET"
