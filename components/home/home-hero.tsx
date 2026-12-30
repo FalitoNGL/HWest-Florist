@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import Image from "next/image";
 import { ShoppingBag } from "lucide-react";
 import { WhatsAppIcon } from "@/components/icons/social";
 import { Button } from "@/components/ui/button";
@@ -44,14 +45,15 @@ export function HomeHero({ waPhone }: { waPhone: string }) {
                 <div className="hero-photo-open relative order-1 h-[32svh] min-h-[220px] overflow-hidden md:h-auto md:min-h-[560px]">
                     <motion.div
                         style={{ y: parallax }}
-                        className="absolute inset-x-0 -top-[10%] h-[120%]"
+                        className="relative absolute inset-x-0 -top-[10%] h-[120%]"
                     >
-                        <img
+                        <Image
                             src={HERO_PHOTO}
                             alt="Foto contoh rangkaian bunga HWest Florist"
-                            fetchPriority="high"
-                            decoding="async"
-                            className="hero-photo-zoom h-full w-full object-cover"
+                            fill
+                            priority
+                            sizes="(min-width: 1280px) 46vw, (min-width: 768px) 50vw, 100vw"
+                            className="hero-photo-zoom object-cover"
                         />
                     </motion.div>
                     <span className="sample-badge absolute left-4 top-4">Foto contoh</span>
