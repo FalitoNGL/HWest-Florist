@@ -5,7 +5,17 @@ import { LocateFixed, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { DELIVERY_MAP_NOTE, parseMapInput, STORE_LAT, STORE_LNG } from "@/lib/fulfillment";
+import { WhatsAppIcon } from "@/components/icons/social";
+import {
+    DELIVERY_MAP_NOTE,
+    isInBatam,
+    OUT_OF_RANGE_MESSAGE,
+    parseMapInput,
+    SERVICE_AREA_LABEL,
+    STORE_LAT,
+    STORE_LNG,
+} from "@/lib/fulfillment";
+import { whatsappLink } from "@/lib/format";
 
 export type MapPoint = { lat: number; lng: number };
 
@@ -18,10 +28,14 @@ export function MapPicker({
     point,
     onChange,
     error,
+    waPhone = "",
+    productName = "",
 }: {
     point: MapPoint | null;
     onChange: (point: MapPoint | null) => void;
     error?: string;
+    waPhone?: string;
+    productName?: string;
 }) {
     const containerRef = useRef<HTMLDivElement>(null);
     const mapRef = useRef<import("leaflet").Map | null>(null);
@@ -125,6 +139,14 @@ export function MapPicker({
         );
     };
 
+    const outOfRange = point !== null && !isInBatam(point.lat, point.lng);
+    const waHref = waPhone
+        ? whatsappLink(
+              waPhone,
+              `Halo HWest Florist, saya mau tanya pengiriman${productName ? ` ${productName}` : ""} ke lokasi di luar ${SERVICE_AREA_LABEL}.`
+          )
+        : "";
+
     return (
         <div className="sm:col-span-2">
             <Label>Titik peta alamat antar</Label>
@@ -136,6 +158,28 @@ export function MapPicker({
 
             {mapError && <p className="field-error mt-2">{mapError}</p>}
             {error && <p className="field-error">{error}</p>}
+
+            {outOfRange && (
+                <div
+                    role="alert"
+                    className="mt-3 rounded-card border border-amber-200 bg-amber-50 p-4 text-base text-amber-900"
+                >
+                    <p className="font-semibold">{OUT_OF_RANGE_MESSAGE}</p>
+                    <p className="mt-1 text-sm">
+                        Form ini melayani {SERVICE_AREA_LABEL}. Titik yang dipilih di luar wilayah itu.
+                    </p>
+                    {waHref && (
+                        <a
+                            href={waHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-btn bg-wa px-5 text-base font-semibold text-white transition-colors hover:bg-wa-dark"
+                        >
+                            <WhatsAppIcon className="size-5" /> Hubungi lewat WhatsApp
+                        </a>
+                    )}
+                </div>
+            )}
 
             <div className="mt-2 flex flex-wrap items-center gap-3">
                 <Button type="button" variant="outline" size="sm" onClick={useMyLocation} disabled={locating}>

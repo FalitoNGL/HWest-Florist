@@ -3,7 +3,7 @@ import { BOARD_TYPES, type ProductTypeValue } from "./constants";
 /**
  * Diantar atau ambil di toko.
  * - Ambil di toko: alamat tidak perlu; tidak tersedia untuk papan bunga.
- * - Diantar: alamat lengkap wajib dan titik peta wajib (Batam dan sekitarnya).
+ * - Diantar: alamat lengkap wajib dan titik peta wajib (Batam, Rempang, Galang, Galang Baru).
  */
 export const FULFILLMENT_VALUES = ["DELIVERY", "PICKUP"] as const;
 export type FulfillmentValue = (typeof FULFILLMENT_VALUES)[number];
@@ -14,15 +14,21 @@ export const FULFILLMENT_LABELS: Record<FulfillmentValue, string> = {
 };
 
 export const PICKUP_NOTE = "Ambil sendiri di toko. Alamat pengiriman tidak perlu diisi.";
-export const DELIVERY_MAP_NOTE = "Geser pin ke lokasi antar, atau tempel link/koordinat Google Maps.";
+export const DELIVERY_MAP_NOTE = "Ketuk peta untuk menaruh pin, atau tempel link/koordinat Google Maps.";
 export const PICKUP_BOARD_BLOCKED = "Papan bunga tidak bisa diambil di toko; pilih Diantar.";
+export const OUT_OF_RANGE_MESSAGE = "Lokasi di luar jangkauan form. Hubungi kami lewat WhatsApp.";
 
 /** Koordinat toko HWest Florist (Sagulung, Batam). */
 export const STORE_LAT = 1.0368035989532196;
 export const STORE_LNG = 103.96205267482874;
 
-/** Batas wilayah layanan: Batam dan sekitarnya. */
-export const BATAM_BOUNDS = { minLat: 0.85, maxLat: 1.25, minLng: 103.55, maxLng: 104.35 };
+/**
+ * Batas wilayah layanan: Batam, Rempang, Galang, dan Galang Baru.
+ * Lintang minimal 0,55 menampung Galang Baru; semuanya dilayani normal.
+ */
+export const BATAM_BOUNDS = { minLat: 0.55, maxLat: 1.25, minLng: 103.55, maxLng: 104.35 };
+
+export const SERVICE_AREA_LABEL = "Batam, Rempang, Galang, dan Galang Baru";
 
 export function isFulfillment(value: string | null | undefined): value is FulfillmentValue {
     return typeof value === "string" && (FULFILLMENT_VALUES as readonly string[]).includes(value);
@@ -45,7 +51,8 @@ export function isInBatam(lat: number, lng: number): boolean {
 
 export type ParsedPoint = { lat: number; lng: number };
 
-const COORD_PAIR = /(-?\d{1,2}\.\d{3,})\s*[,;\s]\s*(-?\d{1,3}\.\d{3,})/;
+// Minimal satu angka desimal: pelanggan kadang menempel "-6.2, 106.8" atau "1, 104".
+const COORD_PAIR = /(-?\d{1,3}\.\d{1,})\s*[,;\s]\s*(-?\d{1,3}\.\d{1,})/;
 
 /**
  * Baca titik dari teks bebas: "1.03, 103.96" atau link Google Maps
@@ -57,7 +64,7 @@ export function parseMapInput(raw: string): ParsedPoint | null {
     if (!text) return null;
 
     // Format link dengan penanda !3dLAT!4dLNG (paling akurat).
-    const bang = /!3d(-?\d{1,2}\.\d{3,})!4d(-?\d{1,3}\.\d{3,})/.exec(text);
+    const bang = /!3d(-?\d{1,3}\.\d{1,})!4d(-?\d{1,3}\.\d{1,})/.exec(text);
     if (bang) {
         const lat = Number(bang[1]);
         const lng = Number(bang[2]);
@@ -65,7 +72,7 @@ export function parseMapInput(raw: string): ParsedPoint | null {
     }
 
     // Format /@lat,lng,15z
-    const at = /@(-?\d{1,2}\.\d{3,}),(-?\d{1,3}\.\d{3,})/.exec(text);
+    const at = /@(-?\d{1,3}\.\d{1,}),(-?\d{1,3}\.\d{1,})/.exec(text);
     if (at) {
         const lat = Number(at[1]);
         const lng = Number(at[2]);
@@ -95,6 +102,8 @@ export function mapLinkFor(lat: number, lng: number): string {
 export type FulfillmentCheck = {
     ok: boolean;
     error?: string;
+    /** true bila titik ada tetapi di luar wilayah layanan (tampilkan tombol WhatsApp). */
+    outOfRange?: boolean;
     /** Titik yang sudah dipakai (null untuk PICKUP). */
     point?: ParsedPoint | null;
 };
@@ -102,7 +111,7 @@ export type FulfillmentCheck = {
 /**
  * Validasi pilihan penerimaan + titik peta.
  * - PICKUP tidak boleh untuk papan bunga.
- * - DELIVERY wajib punya titik di Batam dan sekitarnya.
+ * - DELIVERY wajib punya titik di Batam, Rempang, Galang, atau Galang Baru.
  */
 export function validateFulfillment(input: {
     fulfillment: string;
@@ -128,7 +137,7 @@ export function validateFulfillment(input: {
         return { ok: false, error: "Titik peta tidak valid." };
     }
     if (!isInBatam(lat, lng)) {
-        return { ok: false, error: "Titik peta harus berada di Batam dan sekitarnya." };
+        return { ok: false, error: OUT_OF_RANGE_MESSAGE, outOfRange: true };
     }
     return { ok: true, point: { lat, lng } };
 }

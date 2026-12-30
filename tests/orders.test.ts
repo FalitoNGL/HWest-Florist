@@ -180,15 +180,43 @@ describe("pembuatan pesanan", () => {
         expect(await prisma.order.count()).toBe(before);
     });
 
-    it("titik peta di luar Batam ditolak", async () => {
+    it("titik peta di luar jangkauan ditolak", async () => {
         const before = await prisma.order.count();
         const result = await createOrderRecord(
             { ...validInput(), deliveryLatitude: -6.2, deliveryLongitude: 106.8166 },
             { ip: uniqueIp() }
         );
         expect(result.success).toBe(false);
-        if (!result.success) expect(result.fieldErrors?.fulfillment).toMatch(/Batam/i);
+        if (!result.success) {
+            expect(result.fieldErrors?.fulfillment).toBe(
+                "Lokasi di luar jangkauan form. Hubungi kami lewat WhatsApp."
+            );
+        }
         expect(await prisma.order.count()).toBe(before);
+    });
+
+    it("titik di Rempang diterima", async () => {
+        const result = await createOrderRecord(
+            { ...validInput(), deliveryLatitude: 0.78, deliveryLongitude: 104.1 },
+            { ip: uniqueIp() }
+        );
+        expect(result.success).toBe(true);
+        if (!result.success) return;
+        createdOrderIds.push(result.orderId);
+        expect(result.order.deliveryLatitude).toBeCloseTo(0.78, 4);
+        expect(result.order.deliveryLongitude).toBeCloseTo(104.1, 4);
+    });
+
+    it("titik di Galang diterima", async () => {
+        const result = await createOrderRecord(
+            { ...validInput(), deliveryLatitude: 0.72, deliveryLongitude: 104.12 },
+            { ip: uniqueIp() }
+        );
+        expect(result.success).toBe(true);
+        if (!result.success) return;
+        createdOrderIds.push(result.orderId);
+        expect(result.order.deliveryLatitude).toBeCloseTo(0.72, 4);
+        expect(result.order.deliveryLongitude).toBeCloseTo(104.12, 4);
     });
 
     it("titik dari tempelan link Google Maps dipakai server", async () => {

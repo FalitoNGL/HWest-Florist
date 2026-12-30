@@ -21,6 +21,8 @@ import { MapPicker, type MapPoint } from "@/components/order/map-picker";
 import {
     FULFILLMENT_LABELS,
     isBoardType,
+    isInBatam,
+    OUT_OF_RANGE_MESSAGE,
     PICKUP_BOARD_BLOCKED,
     PICKUP_NOTE,
 } from "@/lib/fulfillment";
@@ -227,6 +229,8 @@ export function OrderForm({
             }
             if (!mapPoint) {
                 deliveryErrors.map = "Titik peta alamat antar wajib ditandai";
+            } else if (!isInBatam(mapPoint.lat, mapPoint.lng)) {
+                deliveryErrors.map = OUT_OF_RANGE_MESSAGE;
             }
         }
         setDeliveryErrors(deliveryErrors);
@@ -826,7 +830,16 @@ export function OrderForm({
                                     />
                                     <FieldError message={errors.deliveryAddress ?? deliveryErrors.deliveryAddress} />
                                 </div>
-                                <MapPicker point={mapPoint} onChange={(next) => { setMapPoint(next); setMapError(""); }} error={mapError} />
+                                <MapPicker
+                                    point={mapPoint}
+                                    onChange={(next) => {
+                                        setMapPoint(next);
+                                        setMapError("");
+                                    }}
+                                    error={mapError}
+                                    waPhone={waPhone}
+                                    productName={selectedProduct?.name ?? ""}
+                                />
                             </>
                         )}
                         {effectiveFulfillment === "PICKUP" && (
