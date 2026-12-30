@@ -653,27 +653,21 @@ export function OrderForm({
                                         ))}
                                     </datalist>
                                     <div className="mt-2 space-y-2">
-                                        <p className="field-hint">Pilih acara dulu untuk melihat contoh ucapan (bisa diedit):</p>
-                                        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Acara untuk contoh ucapan">
+                                        <Label htmlFor="acaraUcapan">Acara untuk contoh ucapan</Label>
+                                        <select
+                                            id="acaraUcapan"
+                                            value={acaraUcapan}
+                                            onChange={(e) => setAcaraUcapan(e.target.value)}
+                                            className="mt-1.5 flex h-11 w-full rounded-btn border border-line bg-surface px-3 text-base text-ink"
+                                        >
+                                            <option value="">Semua acara</option>
                                             {GREETING_BY_EVENT.map((group) => (
-                                                <button
-                                                    key={group.acara}
-                                                    type="button"
-                                                    onClick={() =>
-                                                        setAcaraUcapan((prev) =>
-                                                            prev === group.acara ? "" : group.acara
-                                                        )
-                                                    }
-                                                    aria-pressed={acaraUcapan === group.acara}
-                                                    className={cn(
-                                                        "chip h-9 min-h-0 px-3 text-sm",
-                                                        acaraUcapan === group.acara && "chip-active"
-                                                    )}
-                                                >
+                                                <option key={group.acara} value={group.acara}>
                                                     {group.acara}
-                                                </button>
+                                                </option>
                                             ))}
-                                        </div>
+                                        </select>
+                                        <p className="field-hint">Pilih acara untuk melihat contoh ucapan; kolom di atas tetap bisa diedit.</p>
                                         {contohUcapan.length > 0 && (
                                             <div className="flex flex-wrap items-center gap-1.5">
                                                 {contohUcapan.map((text) => (
@@ -709,7 +703,7 @@ export function OrderForm({
                                     <FieldError message={errors.targetName} />
                                 </div>
                                 <div>
-                                    <Label htmlFor="senderName">Pengirim</Label>
+                                    <Label htmlFor="senderName">Dari</Label>
                                     <Input
                                         id="senderName"
                                         name="senderName"
@@ -828,7 +822,7 @@ export function OrderForm({
                                     )}
                                 </div>
                                 <div>
-                                    <Label htmlFor="senderName">Pengirim</Label>
+                                    <Label htmlFor="senderName">Dari</Label>
                                     <Input
                                         id="senderName"
                                         name="senderName"
