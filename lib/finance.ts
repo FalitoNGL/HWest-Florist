@@ -113,6 +113,7 @@ export type BarisPesanan = {
     bayar: number;
     sisa: number;
     statusBayar: StatusBayar;
+    hasPayment: boolean;
     sumber?: "catatan" | "status lama";
 };
 
@@ -190,6 +191,7 @@ export function computeFinance(input: FinanceInput, range: PeriodeRange): Keuang
             bayar: r2(bayar),
             sisa: r2(sisa),
             statusBayar,
+            hasPayment: list.length > 0 || bayar > 0,
             sumber: sumber as "catatan" | "status lama",
         };
     });

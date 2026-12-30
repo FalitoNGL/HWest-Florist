@@ -150,6 +150,40 @@ describe("keuangan: batas tanggal", () => {
     });
 });
 
+describe("keuangan: sisa nyata dan qty produk", () => {
+    const items = [{ orderId: "A", name: "Buket Bunga Segar", quantity: 2, price: 75_000 }];
+
+    it("DP lalu pelunasan penuh menjadi LUNAS dengan sisa 0", () => {
+        const orders = [order("A", 150_000, { downPayment: 75_000, paymentOption: "DP" })];
+        const payments = [
+            payment("p1", "A", 75_000, "DP", "2026-12-28T10:00:00+07:00"),
+            payment("p2", "A", 75_000, "PELUNASAN", "2026-12-29T10:00:00+07:00"),
+        ];
+        const report = computeFinanceWithItems({ orders, payments, expenses: [], items }, resolveRange("month", "", "", now));
+        const b = report.baris[0];
+        expect(b.bayar).toBe(150_000);
+        expect(b.sisa).toBe(0);
+        expect(b.statusBayar).toBe("LUNAS");
+        expect(b.hasPayment).toBe(true);
+    });
+
+    it("tanpa catatan DP, downPayment tidak dianggap bayar; Lunas penuh tetap LUNAS", () => {
+        const orders = [order("B", 150_000, { downPayment: 75_000 })];
+        const itemsB = [{ orderId: "B", name: "Buket Bunga Segar", quantity: 2, price: 75_000 }];
+        const sebelum = computeFinanceWithItems({ orders, payments: [], expenses: [], items: itemsB }, resolveRange("month", "", "", now));
+        expect(sebelum.baris[0]?.bayar).toBe(0);
+        expect(sebelum.baris[0]?.sisa).toBe(150_000);
+        expect(sebelum.baris[0]?.statusBayar).toBe("BELUM_BAYAR");
+
+        const sesudah = computeFinanceWithItems(
+            { orders, payments: [payment("p3", "B", 150_000, "PELUNASAN", "2026-12-29T10:00:00+07:00")], expenses: [], items: itemsB },
+            resolveRange("month", "", "", now)
+        );
+        expect(sesudah.baris[0]?.statusBayar).toBe("LUNAS");
+        expect(sesudah.baris[0]?.sisa).toBe(0);
+    });
+});
+
 describe("keuangan: rincian per metode dan produk", () => {
     it("mengelompokkan per metode dan alokasi produk proporsional", () => {
         const orders = [order("A", 1_000_000)];
