@@ -21,7 +21,7 @@ export function AdminBottomNav() {
             aria-label="Navigasi admin bawah"
             className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 backdrop-blur md:hidden"
         >
-            <ul className="grid grid-cols-4">
+            <ul className="grid grid-cols-5">
                 {ITEMS.map(({ href, label, icon: Icon }) => {
                     const active = pathname === href || pathname.startsWith(`${href}/`);
                     return (
