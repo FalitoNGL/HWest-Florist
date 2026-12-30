@@ -25,10 +25,8 @@ const bodoniModa = localFont({
         { path: "./fonts/bodonomoda/bodoni-moda-latin-500-normal.woff2", weight: "500" },
         { path: "./fonts/bodonomoda/bodoni-moda-latin-600-normal.woff2", weight: "600" },
         { path: "./fonts/bodonomoda/bodoni-moda-latin-700-normal.woff2", weight: "700" },
-        { path: "./fonts/bodonomoda/bodoni-moda-latin-800-normal.woff2", weight: "800" },
-        { path: "./fonts/bodonomoda/bodoni-moda-latin-900-normal.woff2", weight: "900" },
     ],
-    weight: "400 900",
+    weight: "400 700",
     variable: "--font-bodoni",
     display: "swap",
 });
