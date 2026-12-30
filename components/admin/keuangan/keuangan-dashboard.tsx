@@ -8,7 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { deleteExpense, deletePayment, recordPayment, saveExpense, updateExpense, type KeuanganResult } from "@/app/actions/keuangan";
-import type { KeuanganReport, PeriodeRange } from "@/lib/finance";
+import type { KeuanganReport, PeriodeRange, StatusBayar } from "@/lib/finance";
+import { EXPENSE_CATEGORY_LABEL, labelOf, PAYMENT_KIND_LABEL, PAYMENT_METHOD_LABEL, STATUS_BAYAR_LABEL } from "@/lib/labels";
 
 const KATEGORI = [
     { value: "BAHAN_BUNGA", label: "Bahan bunga" },
@@ -32,6 +33,13 @@ export type OrderBaris = {
     paymentMethod: string | null;
     paymentOption: string | null;
     status: string;
+};
+
+export type OrderPembayaran = OrderBaris & {
+    bayar: number;
+    sisa: number;
+    statusBayar: StatusBayar;
+    hasPayment: boolean;
 };
 
 export type PengeluaranBaris = {
@@ -139,7 +147,7 @@ function FormPembayaran({
     onClose,
     onSaved,
 }: {
-    order: OrderBaris;
+    order: OrderPembayaran;
     initialKind?: "DP" | "PELUNASAN" | "REFUND";
     initialAmount?: number;
     onClose: () => void;
@@ -148,7 +156,7 @@ function FormPembayaran({
     const [state, setState] = useState<KeuanganResult | null>(null);
     const [pending, startSave] = useTransition();
     const [kind, setKind] = useState<"DP" | "PELUNASAN" | "REFUND">(initialKind);
-    const sisa = Math.max(0, order.totalAmount - (order.downPayment ?? 0));
+    const sisa = Math.max(0, order.sisa);
     const [amount, setAmount] = useState(initialAmount ?? (kind === "DP" ? order.downPayment ?? Math.round(order.totalAmount / 2) : sisa));
 
     function submit(event: FormEvent<HTMLFormElement>) {
@@ -302,13 +310,21 @@ export function KeuanganDashboard({
 }) {
     const router = useRouter();
     type DialogState =
-        | { type: "payment"; order: OrderBaris; initialKind?: "DP" | "PELUNASAN" | "REFUND"; initialAmount?: number }
+        | { type: "payment"; order: OrderPembayaran; initialKind?: "DP" | "PELUNASAN" | "REFUND"; initialAmount?: number }
         | { type: "expense"; existing?: PengeluaranBaris };
     const [dialog, setDialog] = useState<DialogState | null>(null);
     const [confirmDelete, setConfirmDelete] = useState<null | { type: "payment"; id: string } | { type: "expense"; id: string }>(null);
     const [, startTransition] = useTransition();
 
     const refresh = () => startTransition(() => router.refresh());
+
+    const rows = report.baris
+        .map((b) => {
+            const order = orders.find((o) => o.orderCode === b.orderCode);
+            if (!order) return null;
+            return { order, bayar: b.bayar, sisa: b.sisa, statusBayar: b.statusBayar, hasPayment: b.hasPayment };
+        })
+        .filter((r): r is { order: OrderBaris; bayar: number; sisa: number; statusBayar: StatusBayar; hasPayment: boolean } => r !== null);
 
     return (
         <div className="space-y-4">
@@ -336,7 +352,7 @@ export function KeuanganDashboard({
                         {report.byMethod.length === 0 && <li className="py-3 text-subtle">Belum ada pembayaran.</li>}
                         {report.byMethod.map((m) => (
                             <li key={m.method} className="flex justify-between gap-3 py-2">
-                                <span>{m.method}</span>
+                                <span>{labelOf(PAYMENT_METHOD_LABEL, m.method)}</span>
                                 <span className="text-right">
                                     {rupiah(m.masuk)}
                                     {m.refund > 0 && <span className="block text-xs text-red-700">refund {rupiah(m.refund)}</span>}
@@ -364,10 +380,10 @@ export function KeuanganDashboard({
             <Card>
                 <h3 className="font-bold">Pencatatan per pesanan</h3>
                 <p className="mt-1 text-sm text-subtle">
-                    Tombol sekali ketuk: DP masuk dan Lunas dengan nominal, tanggal, dan metode otomatis. Bisa dibatalkan
-                    dari daftar pembayaran.
+                    Nominal, tanggal, dan metode sudah terisi; tinggal simpan. DP masuk dan Lunas bisa dibatalkan dari
+                    daftar pembayaran.
                 </p>
-                <div className="mt-3 overflow-x-auto">
+                <div className="mt-3 hidden overflow-x-auto md:block">
                     <table className="w-full min-w-[680px] text-sm">
                         <thead>
                             <tr className="text-left text-xs uppercase tracking-wide text-subtle">
@@ -385,65 +401,124 @@ export function KeuanganDashboard({
                                     <td colSpan={6} className="py-4 text-subtle">Belum ada pesanan.</td>
                                 </tr>
                             )}
-                            {report.baris.map((b) => {
-                                const order = orders.find((o) => o.orderCode === b.orderCode);
-                                if (!order) return null;
-                                return (
-                                    <tr key={b.orderCode} className="border-t border-line">
-                                        <td className="py-2 font-medium">{b.orderCode}</td>
-                                        <td className="py-2">{rupiah(b.total)}</td>
-                                        <td className="py-2">{rupiah(b.bayar)}</td>
-                                        <td className="py-2">{rupiah(b.sisa)}</td>
-                                        <td className="py-2">
-                                            <span
-                                                className={cn(
-                                                    "rounded-btn px-2 py-1 text-xs font-semibold",
-                                                    b.statusBayar === "LUNAS" && "bg-green-100 text-green-800",
-                                                    b.statusBayar === "DP" && "bg-amber-100 text-amber-900",
-                                                    b.statusBayar === "BELUM_BAYAR" && "bg-red-100 text-red-800"
-                                                )}
+                            {rows.map((r) => (
+                                <tr key={r.order.orderCode} className="border-t border-line">
+                                    <td className="py-2 font-medium">{r.order.orderCode}</td>
+                                    <td className="py-2">{rupiah(r.order.totalAmount)}</td>
+                                    <td className="py-2">{rupiah(r.bayar)}</td>
+                                    <td className="py-2">{rupiah(r.sisa)}</td>
+                                    <td className="py-2">
+                                        <span
+                                            className={cn(
+                                                "rounded-btn px-2 py-1 text-xs font-semibold",
+                                                r.statusBayar === "LUNAS" && "bg-green-100 text-green-800",
+                                                r.statusBayar === "DP" && "bg-amber-100 text-amber-900",
+                                                r.statusBayar === "BELUM_BAYAR" && "bg-red-100 text-red-800"
+                                            )}
+                                        >
+                                            {STATUS_BAYAR_LABEL[r.statusBayar] ?? r.statusBayar}
+                                        </span>
+                                    </td>
+                                    <td className="py-2">
+                                        <div className="flex flex-wrap gap-1">
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                variant="outline"
+                                                disabled={r.hasPayment}
+                                                onClick={() =>
+                                                    setDialog({
+                                                        type: "payment",
+                                                        order: { ...r.order, bayar: r.bayar, sisa: r.sisa, statusBayar: r.statusBayar, hasPayment: r.hasPayment },
+                                                        initialKind: "DP",
+                                                        initialAmount: r.order.downPayment ?? Math.round(r.order.totalAmount / 2),
+                                                    })
+                                                }
                                             >
-                                                {b.statusBayar}
-                                            </span>
-                                        </td>
-                                        <td className="py-2">
-                                            <div className="flex flex-wrap gap-1">
-                                                <Button
-                                                    type="button"
-                                                    size="sm"
-                                                    variant="outline"
-                                                    onClick={() =>
-                                                        setDialog({
-                                                            type: "payment",
-                                                            order,
-                                                            initialKind: "DP",
-                                                            initialAmount: order.downPayment ?? Math.round(order.totalAmount / 2),
-                                                        })
-                                                    }
-                                                >
-                                                    <Wallet className="size-4" /> DP masuk
-                                                </Button>
-                                                <Button
-                                                    type="button"
-                                                    size="sm"
-                                                    onClick={() =>
-                                                        setDialog({
-                                                            type: "payment",
-                                                            order,
-                                                            initialKind: "PELUNASAN",
-                                                            initialAmount: Math.max(0, order.totalAmount - (order.downPayment ?? 0)),
-                                                        })
-                                                    }
-                                                >
-                                                    Lunas
-                                                </Button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                );
-                            })}
+                                                <Wallet className="size-4" /> DP masuk
+                                            </Button>
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                disabled={r.sisa <= 0}
+                                                onClick={() =>
+                                                    setDialog({
+                                                        type: "payment",
+                                                        order: { ...r.order, bayar: r.bayar, sisa: r.sisa, statusBayar: r.statusBayar, hasPayment: r.hasPayment },
+                                                        initialKind: "PELUNASAN",
+                                                        initialAmount: r.sisa,
+                                                    })
+                                                }
+                                            >
+                                                Lunas
+                                            </Button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            ))}
                         </tbody>
                     </table>
+                </div>
+                <div className="mt-3 space-y-2 md:hidden">
+                    {rows.length === 0 && <p className="text-sm text-subtle">Belum ada pesanan.</p>}
+                    {rows.map((r) => (
+                        <div key={r.order.orderCode} className="rounded-card border border-line p-3">
+                            <div className="flex items-start justify-between gap-2">
+                                <div>
+                                    <p className="font-semibold">{r.order.orderCode}</p>
+                                    <p className="text-xs text-subtle">
+                                        {rupiah(r.order.totalAmount)} total · {rupiah(r.bayar)} terbayar
+                                    </p>
+                                </div>
+                                <span
+                                    className={cn(
+                                        "rounded-btn px-2 py-1 text-xs font-semibold",
+                                        r.statusBayar === "LUNAS" && "bg-green-100 text-green-800",
+                                        r.statusBayar === "DP" && "bg-amber-100 text-amber-900",
+                                        r.statusBayar === "BELUM_BAYAR" && "bg-red-100 text-red-800"
+                                    )}
+                                >
+                                    {STATUS_BAYAR_LABEL[r.statusBayar] ?? r.statusBayar}
+                                </span>
+                            </div>
+                            <p className="mt-1 text-xs text-subtle">Sisa: {rupiah(r.sisa)}</p>
+                            <div className="mt-3 flex gap-2">
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="outline"
+                                    disabled={r.hasPayment}
+                                    className="h-11 flex-1"
+                                    onClick={() =>
+                                        setDialog({
+                                            type: "payment",
+                                            order: { ...r.order, bayar: r.bayar, sisa: r.sisa, statusBayar: r.statusBayar, hasPayment: r.hasPayment },
+                                            initialKind: "DP",
+                                            initialAmount: r.order.downPayment ?? Math.round(r.order.totalAmount / 2),
+                                        })
+                                    }
+                                >
+                                    <Wallet className="size-4" /> DP masuk
+                                </Button>
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    disabled={r.sisa <= 0}
+                                    className="h-11 flex-1"
+                                    onClick={() =>
+                                        setDialog({
+                                            type: "payment",
+                                            order: { ...r.order, bayar: r.bayar, sisa: r.sisa, statusBayar: r.statusBayar, hasPayment: r.hasPayment },
+                                            initialKind: "PELUNASAN",
+                                            initialAmount: r.sisa,
+                                        })
+                                    }
+                                >
+                                    Lunas
+                                </Button>
+                            </div>
+                        </div>
+                    ))}
                 </div>
             </Card>
 
@@ -459,7 +534,7 @@ export function KeuanganDashboard({
                                     <span>
                                         <span className="font-medium">{order?.orderCode ?? p.orderId}</span>
                                         <span className="block text-xs text-subtle">
-                                            {tanggalWib(p.paidAt)} · {p.kind === "DP" ? "DP" : p.kind === "PELUNASAN" ? "Pelunasan" : "Refund"} · {p.method ?? "-"}
+                                            {tanggalWib(p.paidAt)} · {labelOf(PAYMENT_KIND_LABEL, p.kind, p.kind)} · {labelOf(PAYMENT_METHOD_LABEL, p.method, p.method ?? "-")}
                                             {p.note ? ` · ${p.note}` : ""}
                                         </span>
                                     </span>
@@ -491,7 +566,7 @@ export function KeuanganDashboard({
                         {expenses.slice(0, 10).map((e) => (
                             <li key={e.id} className="flex items-start justify-between gap-2 py-2">
                                 <span>
-                                    <span className="font-medium">{KATEGORI.find((k) => k.value === e.category)?.label ?? e.category}</span>
+                                    <span className="font-medium">{labelOf(EXPENSE_CATEGORY_LABEL, e.category, e.category)}</span>
                                     <span className="block text-xs text-subtle">
                                         {tanggalWib(e.spentAt)}
                                         {e.note ? ` · ${e.note}` : ""}
@@ -588,7 +663,7 @@ function buildCsv(report: KeuanganReport, expenses: PengeluaranBaris[]): string 
     lines.push(["Sisa tagihan", report.sisaTagihan].map(csvCell).join(","));
     lines.push("");
     lines.push(["Metode bayar", "Masuk", "Refund"].map(csvCell).join(","));
-    for (const m of report.byMethod) lines.push([m.method, m.masuk, m.refund].map(csvCell).join(","));
+    for (const m of report.byMethod) lines.push([labelOf(PAYMENT_METHOD_LABEL, m.method), m.masuk, m.refund].map(csvCell).join(","));
     lines.push("");
     lines.push(["Produk", "Qty", "Jumlah"].map(csvCell).join(","));
     for (const p of report.byProduct) lines.push([p.name, p.qty, p.jumlah].map(csvCell).join(","));
@@ -597,7 +672,7 @@ function buildCsv(report: KeuanganReport, expenses: PengeluaranBaris[]): string 
     for (const d of report.daily) lines.push([d.date, d.masuk, d.keluar].map(csvCell).join(","));
     lines.push("");
     lines.push(["Tanggal", "Kategori", "Nominal", "Catatan"].map(csvCell).join(","));
-    for (const e of expenses) lines.push([tanggalWib(e.spentAt), e.category, e.amount, e.note ?? ""].map(csvCell).join(","));
+    for (const e of expenses) lines.push([tanggalWib(e.spentAt), labelOf(EXPENSE_CATEGORY_LABEL, e.category, e.category), e.amount, e.note ?? ""].map(csvCell).join(","));
     return lines.join("\r\n");
 }
 
