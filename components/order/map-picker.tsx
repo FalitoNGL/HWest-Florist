@@ -40,12 +40,32 @@ export function MapPicker({
     const containerRef = useRef<HTMLDivElement>(null);
     const mapRef = useRef<import("leaflet").Map | null>(null);
     const markerRef = useRef<import("leaflet").Marker | null>(null);
+    const iconRef = useRef<import("leaflet").DivIcon | null>(null);
+    const leafletRef = useRef<typeof import("leaflet") | null>(null);
+    const onChangeRef = useRef(onChange);
+    onChangeRef.current = onChange;
     const [ready, setReady] = useState(false);
     const [mapError, setMapError] = useState("");
     const [pasteValue, setPasteValue] = useState("");
     const [pasteError, setPasteError] = useState("");
     const [locating, setLocating] = useState(false);
     const [locError, setLocError] = useState("");
+
+    /** Buat marker bila belum ada, lalu pasang di titik tertentu. */
+    function placeMarker(L: typeof import("leaflet"), map: import("leaflet").Map, lat: number, lng: number) {
+        if (!markerRef.current) {
+            const icon = iconRef.current;
+            if (!icon) return null;
+            const created = L.marker([lat, lng], { icon, draggable: true }).addTo(map);
+            created.on("dragend", () => {
+                const pos = created.getLatLng();
+                onChangeRef.current({ lat: pos.lat, lng: pos.lng });
+            });
+            markerRef.current = created;
+        }
+        markerRef.current.setLatLng([lat, lng]);
+        return markerRef.current;
+    }
 
     // Peta dimuat di klien saja (Leaflet butuh window).
     useEffect(() => {
@@ -66,26 +86,24 @@ export function MapPicker({
                     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
                 }).addTo(map);
 
+                leafletRef.current = L;
+
                 // Ikon pin sendiri (tanpa file gambar bawaan Leaflet).
-                const icon = L.divIcon({
+                iconRef.current = L.divIcon({
                     className: "",
                     html: '<span style="display:block;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#8E2F52;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)"></span>',
                     iconSize: [26, 26],
                     iconAnchor: [13, 26],
                 });
 
-                const marker = L.marker([STORE_LAT, STORE_LNG], { icon, draggable: true }).addTo(map);
-                marker.on("dragend", () => {
-                    const { lat, lng } = marker.getLatLng();
-                    onChange({ lat, lng });
-                });
+                // Pin TIDAK dibuat di sini: baru muncul setelah pelanggan mengetuk peta.
                 map.on("click", (event) => {
-                    marker.setLatLng(event.latlng);
-                    onChange({ lat: event.latlng.lat, lng: event.latlng.lng });
+                    const { lat, lng } = event.latlng;
+                    placeMarker(L, map, lat, lng);
+                    onChangeRef.current({ lat, lng });
                 });
 
                 mapRef.current = map;
-                markerRef.current = marker;
                 setReady(true);
             } catch {
                 setMapError("Peta tidak bisa dimuat. Tempel link/koordinat Google Maps di kolom bawah.");
@@ -96,17 +114,26 @@ export function MapPicker({
             mapRef.current?.remove();
             mapRef.current = null;
             markerRef.current = null;
+            iconRef.current = null;
+            leafletRef.current = null;
         };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     // Sinkronkan pin dengan nilai dari luar (tempel link, lokasi saya, atau hapus).
     useEffect(() => {
-        if (!ready || !mapRef.current || !markerRef.current) return;
-        if (point) {
-            markerRef.current.setLatLng([point.lat, point.lng]);
-            mapRef.current.panTo([point.lat, point.lng]);
+        if (!ready || !mapRef.current) return;
+        const L = leafletRef.current;
+        const map = mapRef.current;
+        if (!L) return;
+        if (!point) {
+            if (markerRef.current) {
+                markerRef.current.remove();
+                markerRef.current = null;
+            }
+            return;
         }
+        placeMarker(L, map, point.lat, point.lng);
+        map.panTo([point.lat, point.lng]);
     }, [ready, point]);
 
     const applyPaste = () => {
@@ -121,7 +148,7 @@ export function MapPicker({
 
     const useMyLocation = () => {
         if (!navigator.geolocation) {
-            setLocError("Perangkat tidak mendukung lokasi. Geser pin atau tempel link Google Maps.");
+            setLocError("Perangkat tidak mendukung lokasi. Ketuk peta atau tempel link Google Maps.");
             return;
         }
         setLocating(true);
@@ -133,7 +160,7 @@ export function MapPicker({
             },
             () => {
                 setLocating(false);
-                setLocError("Lokasi tidak bisa dibaca. Geser pin atau tempel link Google Maps.");
+                setLocError("Lokasi tidak bisa dibaca. Ketuk peta atau tempel link Google Maps.");
             },
             { enableHighAccuracy: true, timeout: 10000 }
         );
@@ -192,7 +219,7 @@ export function MapPicker({
                             {point.lat.toFixed(5)}, {point.lng.toFixed(5)}
                         </span>
                     ) : (
-                        "Belum ada titik."
+                        "Belum ada titik. Ketuk peta untuk menaruh pin."
                     )}
                 </span>
             </div>
