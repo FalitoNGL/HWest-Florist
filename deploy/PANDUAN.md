@@ -38,6 +38,8 @@ bukan `/tmp`), lalu jalankan setup dengan `DEPLOY_DIR` menunjuk folder `deploy`
 di repo:
 
 ```bash
+sudo apt update
+sudo apt install -y git
 sudo mkdir -p /srv/hwest-florist
 sudo git clone <URL-REPO> /srv/hwest-florist/repo
 sudo DEPLOY_DIR=/srv/hwest-florist/repo/deploy bash /srv/hwest-florist/repo/deploy/setup-server.sh
@@ -89,7 +91,8 @@ sudo bash -c 'SEED=1 bash /srv/hwest-florist/repo/deploy/deploy.sh rebuild'
 3. `prisma migrate deploy`;
 4. build;
 5. hanya jika sukses, tukar `current` dan restart layanan;
-6. cek `http://127.0.0.1:3000/login`.
+6. cek layanan aktif dan database menjawab `SELECT 1` (deploy memakai `psql`;
+   `/login` tidak membuktikan database jalan).
 
 Bila build/migrasi/health gagal, rilis lama tidak ditukar (atau ditukar kembali),
 sehingga versi lama tetap berjalan. Skrip **tidak** menjalankan `db:update-catalog`.
@@ -230,6 +233,8 @@ memiliki `revalidate = 300`, jadi Next mem-pra-render saat build dan butuh datab
 bisa diakses pada saat build. Urutan yang benar: **migrasi (dan seed pertama) →
 build → restart/health**. Karena itu `deploy.sh` menjalankan `prisma migrate deploy`
 sebelum build; bila database matikan/gagal, build gagal dan layanan lama tetap jalan.
+Health check deploy memakai `systemctl is-active` + `psql ... -tAc 'SELECT 1'`,
+bukan `/login`.
 `/order` dan API dinamis tidak bergantung pada pra-render; server tetap memvalidasi
 data terbaru. Setelah pertama kali, perubahan admin tampil melalui `revalidatePath`
 atau maksimal 300 detik.

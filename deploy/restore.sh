@@ -5,14 +5,20 @@
 # PANDUAN.md (berhenti layanan, restore ke hwest, mulai lagi).
 set -euo pipefail
 
+DEFAULT_TS="$(date +%Y%m%d_%H%M%S)"
 DUMP="${1:-}"
-TARGET="${2:-hwest_restore_$(date +%Y%m%d-%H%M%S)}"
+TARGET="${2:-hwest_restore_$DEFAULT_TS}"
 # Boleh: restore.sh <dump> <target> atau restore.sh <target> <dump>
 if [ -n "${2:-}" ] && [[ "$2" == *.dump ]]; then
     DUMP="$2"
-    TARGET="${3:-hwest_restore_$(date +%Y%m%d-%H%M%S)}"
+    TARGET="${3:-hwest_restore_$DEFAULT_TS}"
 fi
 [ -f "$DUMP" ] || { echo "Dump tidak ditemukan: $DUMP" >&2; exit 1; }
+# Nama database PostgreSQL: huruf kecil, angka, garis bawah saja.
+if ! [[ "$TARGET" =~ ^[a-z0-9_]+$ ]]; then
+    echo "Nama database tidak valid: '$TARGET'. Pakai hanya huruf kecil, angka, dan _." >&2
+    exit 1
+fi
 if [ "$(id -u)" -eq 0 ]; then
     run_psql() { sudo -u postgres psql -v ON_ERROR_STOP=1 -d postgres "$@"; }
     run_verify() { sudo -u postgres psql -d "$TARGET" "$@"; }

@@ -21,12 +21,22 @@ CURRENT="$BASE/current"
 RELEASES="$BASE/releases"
 APP_USER="hwest"
 ENV_FILE="/etc/hwest-florist/app.env"
-HEALTH_URL="${HEALTH_URL:-http://127.0.0.1:3000/login}"
 SEED="${SEED:-0}"
 KEEP_RELEASES="${KEEP_RELEASES:-5}"
 
 log() { printf '\n==> %s\n' "$*"; }
 die() { printf 'GAGAL: %s\n' "$*" >&2; exit 1; }
+
+# Health: layanan aktif DAN database menjawab SELECT 1 (tidak memuat data aplikasi).
+db_health() {
+    command -v psql >/dev/null 2>&1 || return 1
+    set -a
+    # shellcheck disable=SC1090
+    . "$ENV_FILE"
+    set +a
+    DATABASE_URL="${DATABASE_URL//\?schema=public/}"
+    [ "$(psql "$DATABASE_URL" -tAc 'SELECT 1' 2>/dev/null)" = "1" ]
+}
 
 [ -d "$REPO/.git" ] || die "Repo belum ada di $REPO. Kloning dulu (lihat PANDUAN.md)."
 [ -f "$ENV_FILE" ] || die "Env tidak ditemukan: $ENV_FILE"
@@ -85,10 +95,11 @@ SWITCHED=1
 log "Restart layanan (root)"
 systemctl restart hwest-florist
 
-log "Cek kesehatan ($HEALTH_URL)"
+command -v psql >/dev/null 2>&1 || die "psql tidak ditemukan; pasang postgresql-client (setup memasang postgresql)."
+log "Cek kesehatan: layanan aktif + database (SELECT 1)"
 HEALTH_OK=0
 for _ in $(seq 1 30); do
-    if curl -fsS --max-time 3 "$HEALTH_URL" >/dev/null 2>&1; then
+    if systemctl is-active --quiet hwest-florist && db_health; then
         HEALTH_OK=1
         break
     fi
