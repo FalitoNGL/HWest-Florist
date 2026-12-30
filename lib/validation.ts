@@ -22,8 +22,11 @@ export const orderInputSchema = z.object({
     category: z.string().trim().max(50).optional().default(""),
     customerName: z.string().trim().min(1, "Nama pemesan wajib diisi").max(100, "Nama terlalu panjang"),
     customerPhone: phoneSchema,
-    recipientName: z.string().trim().min(1, "Nama penerima wajib diisi").max(100, "Nama terlalu panjang"),
-    recipientPhone: phoneSchema,
+    // Penerima boleh kosong: "Saya sendiri yang menerima" atau ambil di toko
+    // memakai data pemesan. Server mengisi dari customer bila kosong.
+    recipientName: z.string().trim().max(100, "Nama terlalu panjang").optional().default(""),
+    recipientPhone: phoneSchema.optional().default(""),
+    recipientSelf: z.string().trim().max(5).optional().default("0"),
     // Alamat wajib hanya untuk pesanan diantar; diperiksa di lib/orders setelah cara penerimaan diketahui.
     deliveryAddress: z.string().trim().max(500, "Alamat terlalu panjang").optional().default(""),
     fulfillment: optionalText(20),

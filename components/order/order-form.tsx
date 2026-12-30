@@ -14,6 +14,7 @@ import { PRODUCT_TYPES, PRODUCT_TYPE_LABELS, BOARD_TYPES, BOARD_PICKUP_NOTE, DP_
 import { downPaymentAmount, PAYMENT_METHOD_LABELS, PAYMENT_METHOD_VALUES, PAYMENT_OPTION_LABELS, PAYMENT_OPTION_VALUES } from "@/lib/payment";
 import { formatDate, formatRupiah } from "@/lib/format";
 import { computeUnitPrice, getPriceOptions, productOptionLabel } from "@/lib/price-options";
+import { MAP_EMBED_URL, MAP_LINK_URL } from "@/lib/constants";
 import { OptionButtons } from "@/components/shop/option-buttons";
 import { freeGandengFor, GANDENG_PROMO_LABEL, isGandengPromoItem } from "@/lib/promo";
 import { DeliveryNote } from "@/components/ui/delivery-note";
@@ -123,6 +124,9 @@ export function OrderForm({
     const [fulfillment, setFulfillment] = useState<"DELIVERY" | "PICKUP">("DELIVERY");
     const [mapPoint, setMapPoint] = useState<MapPoint | null>(null);
     const [mapError, setMapError] = useState("");
+    // Penerima: default "saya sendiri yang menerima". Papan bunga dan
+    // ambil di toko tidak meminta nama/nomor penerima (server mengisi).
+    const [recipientSelf, setRecipientSelf] = useState(true);
     const [paymentMethod, setPaymentMethod] = useState<string>("TRANSFER_BANK");
     const [paymentOption, setPaymentOption] = useState<string>("FULL");
     // Simpan isian form:
@@ -400,13 +404,43 @@ export function OrderForm({
                     )}
                 </fieldset>
 
-                {/* 2. Jadwal & jumlah */}
+                {/* 2. Cara terima & jadwal: pilih cara terima dulu, lalu tanggal/jam, lalu alamat/peta atau kartu toko */}
                 <fieldset className="surface-card p-5 md:p-6">
-                    <legend className="sr-only">Jadwal kirim</legend>
-                    <h2 className="text-xl font-bold">2. Jadwal kirim</h2>
+                    <legend className="sr-only">Cara terima dan jadwal</legend>
+                    <h2 className="text-xl font-bold">2. Cara terima & jadwal</h2>
+
+                    <div className="mt-4">
+                        <p className="text-sm font-semibold text-ink">Cara menerima</p>
+                        <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Cara menerima pesanan">
+                            {(["DELIVERY", "PICKUP"] as const).map((mode) => {
+                                const disabled = mode === "PICKUP" && isBoard;
+                                return (
+                                    <button
+                                        key={mode}
+                                        type="button"
+                                        aria-pressed={effectiveFulfillment === mode}
+                                        disabled={disabled}
+                                        onClick={() => {
+                                            setFulfillment(mode);
+                                            setDeliveryErrors({});
+                                            setMapError("");
+                                        }}
+                                        className={cn("chip", effectiveFulfillment === mode && "chip-active", disabled && "cursor-not-allowed opacity-45")}
+                                    >
+                                        {FULFILLMENT_LABELS[mode]}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                        <input type="hidden" name="fulfillment" value={effectiveFulfillment} />
+                        {isBoard && <p className="field-hint">{PICKUP_BOARD_BLOCKED}</p>}
+                        {effectiveFulfillment === "PICKUP" && <p className="field-hint">{PICKUP_NOTE}</p>}
+                        <FieldError message={errors.fulfillment} />
+                    </div>
+
                     <div className="mt-4 grid gap-4 sm:grid-cols-3">
                         <div>
-                            <Label htmlFor="deliveryDate">Tanggal kirim</Label>
+                            <Label htmlFor="deliveryDate">{effectiveFulfillment === "PICKUP" ? "Tanggal ambil" : "Tanggal antar"}</Label>
                             <Input
                                 id="deliveryDate"
                                 name="deliveryDate"
@@ -420,7 +454,7 @@ export function OrderForm({
                             <FieldError message={errors.deliveryDate} />
                         </div>
                         <div>
-                            <Label htmlFor="deliveryTime">Jam kirim (WIB)</Label>
+                            <Label htmlFor="deliveryTime">{effectiveFulfillment === "PICKUP" ? "Jam ambil (WIB)" : "Jam antar (WIB)"}</Label>
                             <Input
                                 id="deliveryTime"
                                 name="deliveryTime"
@@ -477,6 +511,122 @@ export function OrderForm({
                             <WhatsAppIcon className="size-4" /> Chat sekarang
                         </a>
                     </p>
+
+                    {effectiveFulfillment === "DELIVERY" && (
+                        <>
+                            <div className="mt-4">
+                                <Label htmlFor="deliveryAddress">Alamat lengkap pengiriman</Label>
+                                <Textarea
+                                    id="deliveryAddress"
+                                    name="deliveryAddress"
+                                    required
+                                    placeholder="Nama jalan, nomor rumah, patokan, kelurahan, kota"
+                                    minLength={10}
+                                    value={values.deliveryAddress}
+                                    onChange={setValue("deliveryAddress")}
+                                />
+                                <FieldError message={errors.deliveryAddress ?? deliveryErrors.deliveryAddress} />
+                            </div>
+                            <MapPicker
+                                point={mapPoint}
+                                onChange={(next) => {
+                                    setMapPoint(next);
+                                    setMapError("");
+                                }}
+                                error={mapError}
+                                waPhone={waPhone}
+                                productName={selectedProduct?.name ?? ""}
+                            />
+                            {isBoard ? (
+                                <p className="mt-3 text-sm text-subtle">
+                                    Penerima diisi otomatis dari data pemesan. Dihubungi kurir saat pengantaran.
+                                </p>
+                            ) : (
+                                <fieldset className="mt-4 border-0 p-0 m-0">
+                                    <legend className="text-sm font-semibold text-ink">Penerima</legend>
+                                    <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Penerima pesanan">
+                                        <button
+                                            type="button"
+                                            aria-pressed={recipientSelf}
+                                            onClick={() => setRecipientSelf(true)}
+                                            className={cn("chip", recipientSelf && "chip-active")}
+                                        >
+                                            Saya sendiri yang menerima
+                                        </button>
+                                        <button
+                                            type="button"
+                                            aria-pressed={!recipientSelf}
+                                            onClick={() => setRecipientSelf(false)}
+                                            className={cn("chip", !recipientSelf && "chip-active")}
+                                        >
+                                            Lainnya
+                                        </button>
+                                    </div>
+                                    <input type="hidden" name="recipientSelf" value={recipientSelf ? "1" : "0"} />
+                                    {!recipientSelf && (
+                                        <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                                            <div>
+                                                <Label htmlFor="recipientName">Nama penerima</Label>
+                                                <Input
+                                                    id="recipientName"
+                                                    name="recipientName"
+                                                    value={values.recipientName}
+                                                    onChange={setValue("recipientName")}
+                                                    required={!recipientSelf}
+                                                />
+                                                <FieldError message={errors.recipientName} />
+                                            </div>
+                                            <div>
+                                                <Label htmlFor="recipientPhone">WhatsApp penerima</Label>
+                                                <Input
+                                                    id="recipientPhone"
+                                                    name="recipientPhone"
+                                                    type="tel"
+                                                    inputMode="tel"
+                                                    placeholder="08xx xxxx xxxx"
+                                                    value={values.recipientPhone}
+                                                    onChange={setValue("recipientPhone")}
+                                                    required={!recipientSelf}
+                                                />
+                                                <FieldError message={errors.recipientPhone} />
+                                            </div>
+                                        </div>
+                                    )}
+                                    {recipientSelf && (
+                                        <p className="mt-2 text-sm text-subtle">
+                                            Penerima diisi otomatis dari data pemesan. Dihubungi kurir saat pengantaran.
+                                        </p>
+                                    )}
+                                </fieldset>
+                            )}
+                        </>
+                    )}
+                    {effectiveFulfillment === "PICKUP" && (
+                        <div className="mt-4 rounded-card border border-line bg-ivory p-4 sm:p-5">
+                            <p className="font-semibold text-ink">Ambil di {storeName}</p>
+                            <p className="mt-1 text-sm text-subtle">{storeAddress}</p>
+                            <div className="mt-3 overflow-hidden rounded-btn border border-line">
+                                <iframe
+                                    src={MAP_EMBED_URL}
+                                    title={`Lokasi ${storeName}`}
+                                    loading="lazy"
+                                    referrerPolicy="no-referrer-when-downgrade"
+                                    className="h-56 w-full"
+                                />
+                            </div>
+                            <div className="mt-3 flex flex-wrap gap-2">
+                                <a
+                                    href={MAP_LINK_URL}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex min-h-[44px] items-center gap-2 rounded-btn border border-line px-4 text-sm font-semibold text-ink hover:bg-surface"
+                                >
+                                    Buka di Google Maps
+                                </a>
+                            </div>
+                            <p className="mt-2 text-xs text-subtle">Jam buka: {storeHours}</p>
+                        </div>
+                    )}
                 </fieldset>
 
                 {/* 3. Ucapan / permintaan khusus (hanya untuk jenis produk tertentu) */}
@@ -737,10 +887,10 @@ export function OrderForm({
                     </fieldset>
                 )}
 
-                {/* Data pemesan & penerima (nomor menyesuaikan: 3 bila bagian ucapan tidak tampil) */}
+                {/* Data pemesan (penerima sudah di bagian cara terima) */}
                 <fieldset className="surface-card p-5 md:p-6">
-                    <legend className="sr-only">Data pemesan dan penerima</legend>
-                    <h2 className="text-xl font-bold">{showBagianUcapan ? 4 : 3}. Data pemesan & penerima</h2>
+                    <legend className="sr-only">Data pemesan</legend>
+                    <h2 className="text-xl font-bold">{showBagianUcapan ? 4 : 3}. Data pemesan</h2>
 
                     <div className="mt-4 grid gap-4 sm:grid-cols-2">
                         <div>
@@ -770,99 +920,13 @@ export function OrderForm({
                             />
                             <FieldError message={errors.customerPhone} />
                         </div>
-                        <div>
-                            <Label htmlFor="recipientName">Nama penerima</Label>
-                            <Input
-                                id="recipientName"
-                                name="recipientName"
-                                required
-                                value={values.recipientName}
-                                onChange={setValue("recipientName")}
-                            />
-                            <FieldError message={errors.recipientName} />
-                        </div>
-                        <div>
-                            <Label htmlFor="recipientPhone">WhatsApp penerima</Label>
-                            <Input
-                                id="recipientPhone"
-                                name="recipientPhone"
-                                type="tel"
-                                required
-                                inputMode="tel"
-                                placeholder="08xx xxxx xxxx"
-                                value={values.recipientPhone}
-                                onChange={setValue("recipientPhone")}
-                            />
-                            <FieldError message={errors.recipientPhone} />
-                        </div>
-                        <div className="sm:col-span-2">
-                            <Label>Cara menerima pesanan</Label>
-                            <div className="mt-1.5 flex flex-wrap gap-2" role="group" aria-label="Cara menerima pesanan">
-                                {(["DELIVERY", "PICKUP"] as const).map((mode) => {
-                                    const disabled = mode === "PICKUP" && isBoard;
-                                    return (
-                                        <button
-                                            key={mode}
-                                            type="button"
-                                            aria-pressed={effectiveFulfillment === mode}
-                                            disabled={disabled}
-                                            onClick={() => {
-                                                setFulfillment(mode);
-                                                setDeliveryErrors({});
-                                                setMapError("");
-                                            }}
-                                            className={cn("chip", effectiveFulfillment === mode && "chip-active", disabled && "cursor-not-allowed opacity-45")}
-                                        >
-                                            {FULFILLMENT_LABELS[mode]}
-                                        </button>
-                                    );
-                                })}
-                            </div>
-                            <input type="hidden" name="fulfillment" value={effectiveFulfillment} />
-                            {isBoard && <p className="field-hint">{PICKUP_BOARD_BLOCKED}</p>}
-                            {effectiveFulfillment === "PICKUP" && <p className="field-hint">{PICKUP_NOTE}</p>}
-                            <FieldError message={errors.fulfillment} />
-                        </div>
-
-                        {effectiveFulfillment === "DELIVERY" && (
-                            <>
-                                <div className="sm:col-span-2">
-                                    <Label htmlFor="deliveryAddress">Alamat lengkap pengiriman</Label>
-                                    <Textarea
-                                        id="deliveryAddress"
-                                        name="deliveryAddress"
-                                        required
-                                        placeholder="Nama jalan, nomor rumah, patokan, kelurahan, kota"
-                                        minLength={10}
-                                        value={values.deliveryAddress}
-                                        onChange={setValue("deliveryAddress")}
-                                    />
-                                    <FieldError message={errors.deliveryAddress ?? deliveryErrors.deliveryAddress} />
-                                </div>
-                                <MapPicker
-                                    point={mapPoint}
-                                    onChange={(next) => {
-                                        setMapPoint(next);
-                                        setMapError("");
-                                    }}
-                                    error={mapError}
-                                    waPhone={waPhone}
-                                    productName={selectedProduct?.name ?? ""}
-                                />
-                            </>
-                        )}
-                        {effectiveFulfillment === "PICKUP" && (
-                            <p className="sm:col-span-2 rounded-btn border border-line bg-surface px-4 py-3 text-base text-ink">
-                                Ambil di {storeName} ({storeAddress}).
-                            </p>
-                        )}
                     </div>
                 </fieldset>
             </div>
 
             {/* Ringkasan */}
             <aside className="surface-card p-5 md:sticky md:top-20 md:p-6">
-                <h2 className="text-lg font-bold">Ringkasan</h2>
+                <h2 className="text-lg font-bold">5. Ringkasan & pembayaran</h2>
                 <dl className="mt-4 space-y-3 text-base">
                     <div className="flex justify-between gap-3">
                         <dt className="text-subtle">Produk</dt>

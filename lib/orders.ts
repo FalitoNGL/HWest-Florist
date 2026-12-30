@@ -1,4 +1,5 @@
 import { Prisma } from "@prisma/client";
+import { MAP_LINK_URL, STORE_ADDRESS } from "./constants";
 import { prisma } from "./prisma";
 import { PRODUCT_TYPE_LABELS, PRODUCT_TYPES, type OrderStatusValue, type ProductTypeValue } from "./constants";
 import { formatDateTime, formatRupiah, whatsappLink } from "./format";
@@ -136,6 +137,8 @@ export function buildOrderMessage(order: SerializedOrder): string {
     lines.push("", `Penerimaan: ${fulfillmentLabel}`);
     if (order.fulfillment === "PICKUP") {
         lines.push("Diambil di toko HWest Florist.");
+        lines.push(`Alamat toko: ${STORE_ADDRESS}`);
+        lines.push(`Lokasi: ${MAP_LINK_URL}`);
     } else {
         lines.push("Data penerima:", `Nama: ${order.recipientName}`, `WhatsApp: ${order.recipientPhone}`, `Alamat: ${order.deliveryAddress}`);
         if (order.deliveryLatitude !== null && order.deliveryLongitude !== null) {
@@ -322,6 +325,23 @@ export async function createOrderRecord(
     }
     const point = fulfillment === "DELIVERY" ? fulfillmentCheck.point ?? null : null;
 
+    // Penerima: "Saya sendiri yang menerima", ambil di toko, atau papan bunga
+    // tidak meminta nama/nomor penerima -> server mengisi dari data pemesan.
+    const recipientSelf = data.recipientSelf === "1";
+    const needsRecipientInput = fulfillment === "DELIVERY" && !recipientSelf && !isBoardType(category);
+    if (needsRecipientInput && (!data.recipientName || !data.recipientPhone)) {
+        return {
+            success: false,
+            error: "Nama dan nomor penerima wajib diisi, atau pilih 'Saya sendiri yang menerima'.",
+            fieldErrors: {
+                ...(!data.recipientName ? { recipientName: "Nama penerima wajib diisi" } : {}),
+                ...(!data.recipientPhone ? { recipientPhone: "WhatsApp penerima wajib diisi" } : {}),
+            },
+        };
+    }
+    const recipientName = needsRecipientInput ? data.recipientName : data.customerName;
+    const recipientPhone = needsRecipientInput ? data.recipientPhone : data.customerPhone;
+
     // 2b. Metode bayar & pilihan DP (bawaan: transfer bank, bayar penuh)
     const paymentMethod: PaymentMethodValue = isPaymentMethod(data.paymentMethod) ? data.paymentMethod : "TRANSFER_BANK";
     const paymentOption: PaymentOptionValue = isPaymentOption(data.paymentOption) ? data.paymentOption : "FULL";
@@ -369,8 +389,8 @@ export async function createOrderRecord(
                     budget: data.budget || null,
                     theme: data.theme || null,
                     notes: data.notes || null,
-                    recipientName: data.recipientName,
-                    recipientPhone: data.recipientPhone,
+                    recipientName,
+                    recipientPhone,
                     deliveryAddress,
                     deliveryTime,
                     fulfillment,
