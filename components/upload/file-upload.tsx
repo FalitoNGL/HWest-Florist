@@ -4,6 +4,8 @@ import { UploadDropzone } from "@uploadthing/react";
 import { ImageOff, Trash2, UploadCloud } from "lucide-react";
 import { toast } from "sonner";
 import type { OurFileRouter } from "@/app/api/uploadthing/core";
+import { useRef, useState } from "react";
+import { pickCompressed } from "@/lib/resize-image";
 
 interface FileUploadProps {
     /** URL gambar yang tersimpan. */
@@ -20,12 +22,6 @@ interface FileUploadProps {
 /** Perkecil di browser: sisi terpanjang 1600 px, WebP q0.82. Gagal -> file asli. */
 async function resizeBeforeUpload(file: File): Promise<File> {
     try {
-        if (file.type === "image/webp" && file.size > 0) {
-            const bitmap = await createImageBitmap(file);
-            const tooBig = Math.max(bitmap.width, bitmap.height) > 1600;
-            bitmap.close();
-            if (!tooBig) return file;
-        }
         const bitmap = await createImageBitmap(file);
         const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
         const width = Math.max(1, Math.round(bitmap.width * scale));
@@ -41,10 +37,37 @@ async function resizeBeforeUpload(file: File): Promise<File> {
         ctx.imageSmoothingQuality = "high";
         ctx.drawImage(bitmap, 0, 0, width, height);
         bitmap.close();
-        const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", 0.82));
-        if (!blob) return file;
+
+        const toBlob = (source: CanvasRenderingContext2D, type: string, quality: number) =>
+            new Promise<Blob | null>((resolve) => source.canvas.toBlob(resolve, type, quality));
+
+        const webpBlob = await toBlob(ctx, "image/webp", 0.82);
+        // Safari/iOS bisa mengembalikan PNG berlabel webp; itu dibuang di pickCompressed.
+        let jpegBlob: Blob | null = null;
+        if (!webpBlob || webpBlob.type !== "image/webp" || webpBlob.size >= file.size) {
+            const jpegCanvas = document.createElement("canvas");
+            jpegCanvas.width = width;
+            jpegCanvas.height = height;
+            const jpegCtx = jpegCanvas.getContext("2d");
+            if (jpegCtx) {
+                jpegCtx.fillStyle = "#fff";
+                jpegCtx.fillRect(0, 0, width, height);
+                jpegCtx.drawImage(canvas, 0, 0);
+                jpegBlob = await new Promise<Blob | null>((resolve) => jpegCanvas.toBlob(resolve, "image/jpeg", 0.85));
+            }
+        }
+
+        const choice = pickCompressed(
+            file.size,
+            webpBlob ? { type: webpBlob.type, size: webpBlob.size } : null,
+            jpegBlob ? { type: jpegBlob.type, size: jpegBlob.size } : null
+        );
+        if (choice === "original") return file;
+
+        const blob = choice === "webp" ? webpBlob! : jpegBlob!;
+        const ext = blob.type === "image/jpeg" ? "jpg" : "webp";
         const base = file.name.replace(/\.[^.]+$/, "") || "foto";
-        return new File([blob], `${base}.webp`, { type: "image/webp" });
+        return new File([blob], `${base}.${ext}`, { type: blob.type });
     } catch {
         return file;
     }
