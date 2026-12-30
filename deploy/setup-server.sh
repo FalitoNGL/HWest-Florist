@@ -130,10 +130,11 @@ systemctl enable hwest-florist
 systemctl enable --now hwest-backup.timer
 
 detect_ssh_ports() {
+    # Kegagalan sshd -T / grep (mis. conf.d kosong) tidak boleh menghentikan skrip.
     {
-        sshd -T 2>/dev/null | awk '/^port[[:space:]]/ {print $2}'
-        grep -hE '^[[:space:]]*Port[[:space:]]' /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf 2>/dev/null | awk '{print $2}'
-    } | awk 'NF && $1 !~ /^#/ {print $1}' | sort -u
+        sshd -T 2>/dev/null | awk '/^port[[:space:]]/ {print $2}' || true
+        grep -hE '^[[:space:]]*Port[[:space:]]' /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf 2>/dev/null | awk '{print $2}' || true
+    } | awk 'NF && $1 !~ /^#/ {print $1}' | sort -u || true
 }
 
 SSH_PORTS="$(detect_ssh_ports)"
