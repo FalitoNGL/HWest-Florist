@@ -1,11 +1,12 @@
 import { OrdersView } from "@/components/admin/orders-view";
 import { getAdminOrders } from "@/lib/admin-data";
+import { isUploadConfigured } from "@/lib/uploads";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminOrdersPage() {
     const orders = await getAdminOrders();
-    const uploadEnabled = Boolean(process.env.UPLOADTHING_TOKEN?.trim());
+    const uploadEnabled = isUploadConfigured();
 
     return (
         <div>

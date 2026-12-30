@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Backup harian database HWest Florist: pg_dump custom, 14 hari, jaga disk.
+# Backup harian HWest Florist: pg_dump custom + arsip upload, 14 hari, jaga disk.
 # Bisa dijalankan manual; juga dipicu hwest-backup.timer.
 # Konfigurasi: /etc/hwest-florist/app.env (DATABASE_URL).
 set -euo pipefail
@@ -56,14 +56,31 @@ fi
 chmod 600 "$OUT"
 sha256sum "$OUT" > "$OUT.sha256"
 
-# Hapus lebih dari KEEP_DAYS (termasuk checksum).
-find "$BACKUP_DIR" -maxdepth 1 -type f \( -name 'hwest-*.dump' -o -name 'hwest-*.dump.sha256' \) \
-    -mtime +"$KEEP_DAYS" -delete
-
-# Salinan luar (opsional): rclone copy "$OUT" remote:path/hwest-florist/
-if command -v rclone >/dev/null 2>&1 && [ -n "${RCLONE_REMOTE:-}" ]; then
-    log "Mengirim salinan ke $RCLONE_REMOTE"
-    rclone copy "$OUT" "$RCLONE_REMOTE" --no-traverse
+ARTIFACTS=("$OUT" "$OUT.sha256")
+UPLOADS_TAR=""
+if [ "${BACKUP_UPLOADS:-1}" = "1" ] && [ -n "${UPLOAD_DIR:-}" ] && [ -d "$UPLOAD_DIR" ]; then
+    UPLOADS_TAR="$BACKUP_DIR/hwest-$STAMP.uploads.tar.gz"
+    log "Mengarsipkan upload: $UPLOAD_DIR"
+    tar -czf "$UPLOADS_TAR" -C "$(dirname "$UPLOAD_DIR")" "$(basename "$UPLOAD_DIR")"
+    chmod 600 "$UPLOADS_TAR"
+    sha256sum "$UPLOADS_TAR" > "$UPLOADS_TAR.sha256"
+    ARTIFACTS+=("$UPLOADS_TAR" "$UPLOADS_TAR.sha256")
+else
+    log "PERINGATAN: upload tidak diarsipkan (UPLOAD_DIR kosong atau tidak ada)."
 fi
 
-log "Selesai. Ukuran: $(du -h "$OUT" | cut -f1); sisa disk: ${FREE_GB}GB"
+# Hapus lebih dari KEEP_DAYS (termasuk checksum).
+find "$BACKUP_DIR" -maxdepth 1 -type f \
+    \( -name 'hwest-*.dump' -o -name 'hwest-*.dump.sha256' \
+       -o -name 'hwest-*.uploads.tar.gz' -o -name 'hwest-*.uploads.tar.gz.sha256' \) \
+    -mtime +"$KEEP_DAYS" -delete
+
+# Salinan luar (opsional): rclone copy <file> remote:path/hwest-florist/
+if command -v rclone >/dev/null 2>&1 && [ -n "${RCLONE_REMOTE:-}" ]; then
+    log "Mengirim salinan ke $RCLONE_REMOTE"
+    for artifact in "${ARTIFACTS[@]}"; do
+        rclone copy "$artifact" "$RCLONE_REMOTE" --no-traverse
+    done
+fi
+
+log "Selesai. Ukuran dump: $(du -h "$OUT" | cut -f1); sisa disk: ${FREE_GB}GB"

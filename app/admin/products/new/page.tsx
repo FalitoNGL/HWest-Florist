@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { ProductForm } from "@/components/admin/product-form";
+import { isUploadConfigured } from "@/lib/uploads";
+
+export const dynamic = "force-dynamic";
 
 export default function NewProductPage() {
-    const uploadEnabled = Boolean(process.env.UPLOADTHING_TOKEN?.trim());
+    const uploadEnabled = isUploadConfigured();
 
     return (
         <div>

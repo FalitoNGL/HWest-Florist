@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { ProductForm } from "@/components/admin/product-form";
 import { getProductById } from "@/lib/products";
+import { isUploadConfigured } from "@/lib/uploads";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +11,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
     const { id } = await params;
     const product = await getProductById(id);
     if (!product) notFound();
-    const uploadEnabled = Boolean(process.env.UPLOADTHING_TOKEN?.trim());
+    const uploadEnabled = isUploadConfigured();
 
     return (
         <div>

@@ -1,6 +1,6 @@
 # TSD / SDD
 ## Arsitektur
-Next.js App Router: server action + route handler, Prisma ke PostgreSQL (Supabase), UploadThing, Resend, webhook n8n. Deploy Vercel. Model: User, Product, Order, OrderItem, Delivery, StoreConfig (lihat `prisma/schema.prisma`).
+Next.js App Router: server action + route handler, Prisma ke PostgreSQL (Supabase), Foto lokal (Sharp), Resend, webhook n8n. Deploy Vercel. Model: User, Product, Order, OrderItem, Delivery, StoreConfig (lihat `prisma/schema.prisma`).
 
 Alur pesanan: form, validasi server, simpan, notifikasi, redirect WA.
 Status: PENDING_PAYMENT, PAID, DESIGN_DRAFT, WAITING_APPROVAL, IN_PRODUCTION, READY_TO_SHIP, ON_DELIVERY, COMPLETED, CANCELLED.
@@ -11,7 +11,7 @@ Status: PENDING_PAYMENT, PAID, DESIGN_DRAFT, WAITING_APPROVAL, IN_PRODUCTION, RE
 - Publik hanya: daftar/detail produk, buat pesanan, lacak pesanan, login.
 - Password: hash bcrypt di StoreConfig diutamakan; `ADMIN_PASSWORD` env hanya untuk awal. Tanpa default. Login dibatasi percobaannya.
 - Key sensitif StoreConfig tidak boleh terbaca dari aksi pengaturan (pakai daftar key yang diizinkan).
-- UploadThing middleware wajib cek admin.
+- Upload lokal: `/api/uploads` wajib cek admin; file disimpan WebP di UPLOAD_DIR dan diserved `/files/[slug]`.
 - Lacak pesanan: kembalikan hanya status, jadwal, item, foto bukti. Tanpa telepon dan alamat lengkap.
 
 ## Bug dari pembacaan kode (verifikasi dulu, belum diuji)
@@ -29,5 +29,5 @@ Status: PENDING_PAYMENT, PAID, DESIGN_DRAFT, WAITING_APPROVAL, IN_PRODUCTION, RE
 Hindari perubahan skema. Data custom order yang tidak punya kolom: buat migrasi aditif di database development dan catat di point.md. Jangan jalankan `migrate dev` atau seed pada database produksi.
 
 ## Env
-DATABASE_URL, DIRECT_URL, SESSION_SECRET, ADMIN_PASSWORD, NEXT_PUBLIC_WA_PHONE, RESEND_API_KEY, ADMIN_EMAIL, N8N_WEBHOOK_URL, UPLOADTHING_TOKEN. Buat `.env.example` tanpa nilai asli.
+DATABASE_URL, DIRECT_URL, SESSION_SECRET, ADMIN_PASSWORD, NEXT_PUBLIC_WA_PHONE, RESEND_API_KEY, ADMIN_EMAIL, N8N_WEBHOOK_URL, UPLOAD_DIR. Buat `.env.example` tanpa nilai asli.
 10. WA resmi (keputusan pemilik): 6282169512800, sesuai Google Maps. Ganti nomor cadangan 6281270121705 di `app/actions/order.ts`, cari nomor lain di seluruh kode, dan samakan pengaturan admin serta `.env.example`.

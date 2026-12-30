@@ -9,7 +9,7 @@ Daftar semua yang masih **contoh** atau **butuh keputusan/data HWest Florist** s
 | 12 foto produk (Unsplash, berlabel "Foto contoh") | `public/sementara/bunga-01..12.jpg`, tautan di `SUMBER.md` | Foto asli papan bunga, buket, dekorasi milik HWest. Ukuran sisi terpanjang 1600–2000 px, JPG/WebP < 500 KB. |
 | Foto yang kurang cocok dan belum ada pengganti di repo | `bunga-04` (mawar pelangi) untuk Papan Bunga Rustik, `bunga-05` (kue) untuk Papan Bunga Akrilik, `bunga-10` (sepeda) untuk Bunga Meja, `bunga-11` (florist merangkai) untuk Standing Flower | Foto contoh lain yang lebih cocok, atau tunggu foto asli. |
 | Galeri karya masih kosong | `public/karya/` (hanya ada README) | Foto karya asli + daftar di `lib/karya.ts` (file, kategori, keterangan). Cara menambah: `public/karya/README.md`. |
-| Foto bukti kirim / unggah foto | butuh `UPLOADTHING_TOKEN` | Token UploadThing agar admin bisa mengunggah foto produk dan bukti kirim. Tanpa token, admin memakai URL manual. |
+| Unggah foto lokal | `UPLOAD_DIR` belum diatur di lingkungan dev; upload route/tes sudah ada | Isi `UPLOAD_DIR`, pasang storage, uji unggah/resize/backup di VPS asli. Tanpa UPLOAD_DIR, admin memakai URL manual. |
 
 ## 2. Harga dan pilihan
 

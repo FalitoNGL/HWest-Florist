@@ -1,23 +1,22 @@
 "use client";
 
-import { UploadDropzone } from "@uploadthing/react";
+import { useRef, useState } from "react";
 import { ImageOff, Trash2, UploadCloud } from "lucide-react";
 import { toast } from "sonner";
-import type { OurFileRouter } from "@/app/api/uploadthing/core";
-import { useRef, useState } from "react";
 import { pickCompressed } from "@/lib/resize-image";
 
 interface FileUploadProps {
     /** URL gambar yang tersimpan. */
     value: string;
     onChange: (url?: string) => void;
-    /** Apakah UPLOADTHING_TOKEN tersedia di server. Bila false, unggah dimatikan dengan pesan jelas. */
+    /** Apakah UPLOAD_DIR tersedia di server. Bila false, unggah dimatikan dengan pesan jelas. */
     uploadEnabled: boolean;
 }
 
 /**
- * Unggah satu foto lewat UploadThing (endpoint `imageUploader`, wajib sesi admin).
- * Bila token UploadThing belum diisi, tampilkan pesan; input URL manual tetap bisa dipakai.
+ * Unggah satu foto lewat /api/uploads (wajib sesi admin). Server memvalidasi,
+ * memperskali, dan mengonversi ke WebP. Bila UPLOAD_DIR belum diisi, unggah
+ * dimatikan; input URL manual tetap bisa dipakai.
  */
 /** Perkecil di browser: sisi terpanjang 1600 px, WebP q0.82. Gagal -> file asli. */
 async function resizeBeforeUpload(file: File): Promise<File> {
@@ -73,7 +72,47 @@ async function resizeBeforeUpload(file: File): Promise<File> {
     }
 }
 
+async function uploadToServer(file: File): Promise<string> {
+    const body = new FormData();
+    body.append("file", file);
+
+    const response = await fetch("/api/uploads", { method: "POST", body });
+    if (!response.ok) {
+        let message = "Unggah gagal.";
+        try {
+            const data = (await response.json()) as { error?: string };
+            if (data.error) message = data.error;
+        } catch {
+            // Jawaban bukan JSON; pakai pesan umum.
+        }
+        throw new Error(message);
+    }
+
+    const data = (await response.json()) as { url?: string };
+    if (!data.url) throw new Error("Respons upload tidak valid.");
+    return data.url;
+}
+
 export function FileUpload({ value, onChange, uploadEnabled }: FileUploadProps) {
+    const inputRef = useRef<HTMLInputElement>(null);
+    const [uploading, setUploading] = useState(false);
+
+    async function handleFile(file: File) {
+        if (uploading) return;
+        setUploading(true);
+        try {
+            const compressed = await resizeBeforeUpload(file);
+            const url = await uploadToServer(compressed);
+            onChange(url);
+            toast.success("Foto terunggah");
+        } catch (error) {
+            toast.error(error instanceof Error ? error.message : "Unggah gagal.");
+        } finally {
+            setUploading(false);
+            if (inputRef.current) inputRef.current.value = "";
+        }
+    }
+
     if (value) {
         return (
             <div className="relative overflow-hidden rounded-card border border-line bg-surface" data-upload-status="has-file">
@@ -98,43 +137,37 @@ export function FileUpload({ value, onChange, uploadEnabled }: FileUploadProps) 
             >
                 <ImageOff className="mt-0.5 size-5 shrink-0 text-subtle" />
                 <p>
-                    <span className="font-semibold text-ink">Unggah foto belum aktif.</span> Server belum memiliki
-                    token UploadThing (<code className="text-sm">UPLOADTHING_TOKEN</code>). Untuk sementara tempel URL
-                    foto di kolom URL di bawah, atau minta pengelola mengisi token lalu jalankan ulang server.
+                    <span className="font-semibold text-ink">Unggah foto belum aktif.</span> Server belum diatur
+                    (<code className="text-sm">UPLOAD_DIR</code>). Untuk sementara tempel URL foto di kolom URL di
+                    bawah, atau minta pengelola mengisi UPLOAD_DIR lalu jalankan ulang server.
                 </p>
             </div>
         );
     }
 
     return (
-        <div data-upload-status="ready">
-            <UploadDropzone<OurFileRouter, "imageUploader">
-                endpoint="imageUploader"
-                onBeforeUploadBegin={(files) => Promise.all(files.map(resizeBeforeUpload))}
-                onClientUploadComplete={(res) => {
-                    const url = res?.[0]?.url;
-                    if (url) {
-                        onChange(url);
-                        toast.success("Foto terunggah");
-                    }
-                }}
-                onUploadError={(error: Error) => {
-                    toast.error(`Unggah gagal: ${error.message}`);
-                }}
-                onUploadBegin={() => {
-                    toast.loading("Mengunggah foto…", { id: "upload-foto" });
-                }}
-                className="ut-label:text-sm ut-allowed-content:text-sm ut-button:bg-brand ut-button:text-white ut-button:after:bg-brand-dark ut-label:text-ink ut-allowed-content:text-subtle ut-readying:bg-brand/50 rounded-card border border-dashed border-line bg-surface px-4 py-6"
-                content={{
-                    label: "Seret foto ke sini atau klik untuk memilih",
-                    "allowedContent": "JPG/PNG maksimal 4 MB",
-                    button: ({ isUploading }) => (isUploading ? "Mengunggah…" : "Pilih foto"),
+        <div data-upload-status={uploading ? "uploading" : "ready"}>
+            <input
+                ref={inputRef}
+                id="foto-upload"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="sr-only"
+                onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    if (file) void handleFile(file);
                 }}
             />
-            <p className="mt-1.5 flex items-center gap-1.5 text-sm text-subtle">
-                <UploadCloud className="size-4" /> Foto tersimpan di UploadThing; URL-nya otomatis mengisi kolom di
-                bawah.
-            </p>
+            <button
+                type="button"
+                onClick={() => inputRef.current?.click()}
+                disabled={uploading}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-btn border border-line bg-surface px-4 text-sm font-semibold text-ink hover:bg-subtle/10 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+                <UploadCloud className="size-4" />
+                {uploading ? "Mengunggah…" : "Pilih foto"}
+            </button>
+            <p className="mt-2 text-sm text-subtle">JPG/PNG/WebP maksimal 4 MB; foto diproses otomatis.</p>
         </div>
     );
 }

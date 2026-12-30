@@ -9,7 +9,7 @@ Aplikasi ini adalah **Platform Manajemen Enterprise (ERP Mini)** yang dirancang 
 - **Database**: PostgreSQL + Prisma ORM
 - **UI**: Tailwind CSS + Radix UI
 - **Auth**: Custom Middleware (Cookie-based for Admin)
-- **Integrations**: WhatsApp (Order Finalization), Resend (Email Notifications), UploadThing (Images)
+- **Integrations**: WhatsApp (Order Finalization), Resend (Email Notifications), Foto lokal (UPLOAD_DIR, /api/uploads)
 
 ## Core Features (Fitur Utama)
 

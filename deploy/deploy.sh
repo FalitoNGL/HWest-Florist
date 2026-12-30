@@ -43,7 +43,7 @@ db_health() {
 [ -f /etc/systemd/system/hwest-florist.service ] || die "Unit layanan belum terpasang; jalankan setup-server.sh dulu."
 install -d -o "$APP_USER" -g "$APP_USER" "$RELEASES"
 # Repo/rilis yang pernah dibuat root membuat git/npm menolak; pindahkan kepemilikan.
-chown -R "$APP_USER:$APP_USER" "$BASE"
+chown -R "$APP_USER:$APP_USER" "$REPO" "$RELEASES"
 
 STAMP="$(date +%Y%m%d-%H%M%S)"
 REL="$RELEASES/$STAMP"

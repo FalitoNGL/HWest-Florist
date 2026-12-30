@@ -42,6 +42,7 @@ if ! id -u "$APP_USER" >/dev/null 2>&1; then
     useradd --create-home --shell /bin/bash "$APP_USER"
 fi
 install -d -o "$APP_USER" -g "$APP_USER" "$APP_DIR" "$APP_DIR/releases" "$BACKUP_DIR" "$ETC_DIR"
+install -d -o "$APP_USER" -g "$APP_USER" -m 0750 "$APP_DIR/storage/uploads"
 # Agar repo yang di-clone root tidak membuat git/npm menolak root-owned.
 chown -R "$APP_USER:$APP_USER" "$APP_DIR"
 
@@ -97,7 +98,7 @@ if [ ! -f "$ETC_DIR/app.env" ]; then
         printf 'RESEND_API_KEY=""\n'
         printf 'ADMIN_EMAIL=""\n'
         printf 'N8N_WEBHOOK_URL=""\n'
-        printf 'UPLOADTHING_TOKEN=""\n'
+        printf 'UPLOAD_DIR="%s/storage/uploads"\n' "$APP_DIR"
         printf 'VAPID_PUBLIC_KEY=""\n'
         printf 'VAPID_PRIVATE_KEY=""\n'
         printf 'VAPID_SUBJECT="mailto:admin@hwest.web.id"\n'
@@ -107,6 +108,12 @@ if [ ! -f "$ETC_DIR/app.env" ]; then
     log "app.env dibuat. Baca password awal: sudo cat $ETC_DIR/app.env (lalu ganti setelah login)."
 else
     log "app.env sudah ada, diabaikan."
+    if ! grep -q '^UPLOAD_DIR=' "$ETC_DIR/app.env"; then
+        printf 'UPLOAD_DIR="%s/storage/uploads"\n' "$APP_DIR" >> "$ETC_DIR/app.env"
+        chown root:"$APP_USER" "$ETC_DIR/app.env"
+        chmod 640 "$ETC_DIR/app.env"
+        log "UPLOAD_DIR ditambahkan ke app.env."
+    fi
 fi
 
 if command -v caddy >/dev/null 2>&1 || [ -f /etc/caddy/Caddyfile ]; then

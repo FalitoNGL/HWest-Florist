@@ -50,6 +50,7 @@ Skrip ini:
 - memasang `sudo curl git ufw unattended-upgrades` (Debian bisa belum punya);
 - membuat swap 2 GB bila kurang;
 - membuat user non-root `hwest`, direktori `/srv/hwest-florist`, `/var/backups/hwest-florist`;
+  direktori foto `/srv/hwest-florist/storage/uploads` (0750, milik hwest);
   memakai ulang kepemilikan `hwest` pada repo/rilis yang ada (agar git/npm tidak menolak root-owned);
 - memasang Node.js 22 LTS dari NodeSource;
 - memasang PostgreSQL dan membatasi ke `localhost` (tidak terbuka internet);
@@ -65,7 +66,8 @@ Catatan:
   berhasil dari dua percobaan/sekali reboot, matikan password SSH **secara manual**:
   set `PasswordAuthentication no` di `/etc/ssh/sshd_config` (atau file drop-in),
   lalu `systemctl reload ssh`. Simpan sesi SSH terbuka saat menguji.
-- Skrip aman diulang: swap, user, database, dan `app.env` tidak ditimpa ulang.
+- Skrip aman diulang: swap, user, database, dan `app.env` tidak ditimpa ulang; bila
+  `UPLOAD_DIR` belum ada di `app.env`, skrip menambahkan path foto di dalamnya.
 - `app.env` berisi rahasia. Jangan commit, jangan kirim ke chat. Bisa dibaca:
   `sudo cat /etc/hwest-florist/app.env`. Ganti `ADMIN_PASSWORD` setelah login pertama.
 
@@ -204,7 +206,9 @@ sudo /usr/local/bin/hwest-backup.sh
 ```
 
 Timer harian aktif setelah instalasi unit (lihat bawah). File disimpan 14 hari.
-Backup hanya database; foto/statis ada di URL UploadThing/cdn dan kode repo.
+Backup mencakup database dan arsip upload (`hwest-YYYYMMDD-HHMMSS.uploads.tar.gz`);
+foto/statis lain di kode repo tidak ikut. Folder upload: `/srv/hwest-florist/storage/uploads`.
+Setiap backup menghasilkan `.dump` + `.sha256` dan `.uploads.tar.gz` + `.sha256`.
 
 Salin ke luar server (pilih salah satu):
 
@@ -224,6 +228,14 @@ sudo /srv/hwest-florist/repo/deploy/restore.sh /var/backups/hwest-florist/hwest-
 
 Skrip membuat database `hwest_restore_<timestamp>`, memulihkan, lalu mencetak jumlah
 tabel/Order/Payment/Expense. Periksa angkanya; dump kosong akan menandai peringatan.
+Foto tidak dipulihkan otomatis. Untuk hasil restore sebagai produksi, setelah DB dipulihkan:
+
+```bash
+sudo systemctl stop hwest-florist
+sudo tar -xzf /var/backups/hwest-florist/hwest-YYYYMMDD-HHMMSS.uploads.tar.gz -C /srv/hwest-florist/storage
+sudo chown -R hwest:hwest /srv/hwest-florist/storage
+sudo systemctl start hwest-florist
+```
 
 Untuk memakai hasil restore sebagai produksi (berhati-hati):
 1. `sudo systemctl stop hwest-florist`
