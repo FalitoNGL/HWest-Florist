@@ -96,10 +96,13 @@ log "Restart layanan (root)"
 systemctl restart hwest-florist
 
 command -v psql >/dev/null 2>&1 || die "psql tidak ditemukan; pasang postgresql-client (setup memasang postgresql)."
-log "Cek kesehatan: layanan aktif + database (SELECT 1)"
+log "Cek kesehatan: HTTP /shop + database SELECT 1 (maks ~60 detik)"
 HEALTH_OK=0
-for _ in $(seq 1 30); do
-    if systemctl is-active --quiet hwest-florist && db_health; then
+DEADLINE=$((SECONDS + 60))
+while [ "$SECONDS" -lt "$DEADLINE" ]; do
+    if systemctl is-active --quiet hwest-florist \
+        && curl -fsS --max-time 10 http://127.0.0.1:3000/shop >/dev/null 2>&1 \
+        && db_health; then
         HEALTH_OK=1
         break
     fi

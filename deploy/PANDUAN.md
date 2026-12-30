@@ -91,8 +91,8 @@ sudo bash -c 'SEED=1 bash /srv/hwest-florist/repo/deploy/deploy.sh rebuild'
 3. `prisma migrate deploy`;
 4. build;
 5. hanya jika sukses, tukar `current` dan restart layanan;
-6. cek layanan aktif dan database menjawab `SELECT 1` (deploy memakai `psql`;
-   `/login` tidak membuktikan database jalan).
+6. cek HTTP `http://127.0.0.1:3000/shop` (membaca data) DAN database `SELECT 1`,
+   dicoba sampai sekitar 60 detik; gagal keduanya → deploy memrollback ke rilis lama.
 
 Bila build/migrasi/health gagal, rilis lama tidak ditukar (atau ditukar kembali),
 sehingga versi lama tetap berjalan. Skrip **tidak** menjalankan `db:update-catalog`.
@@ -233,8 +233,8 @@ memiliki `revalidate = 300`, jadi Next mem-pra-render saat build dan butuh datab
 bisa diakses pada saat build. Urutan yang benar: **migrasi (dan seed pertama) →
 build → restart/health**. Karena itu `deploy.sh` menjalankan `prisma migrate deploy`
 sebelum build; bila database matikan/gagal, build gagal dan layanan lama tetap jalan.
-Health check deploy memakai `systemctl is-active` + `psql ... -tAc 'SELECT 1'`,
-bukan `/login`.
+Health check deploy memakai `curl -fsS http://127.0.0.1:3000/shop` + `psql ... -tAc 'SELECT 1'`
+(sampai ~60 detik), bukan `/login`; gagal → rollback.
 `/order` dan API dinamis tidak bergantung pada pra-render; server tetap memvalidasi
 data terbaru. Setelah pertama kali, perubahan admin tampil melalui `revalidatePath`
 atau maksimal 300 detik.
