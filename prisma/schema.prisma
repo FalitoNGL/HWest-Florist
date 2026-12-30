@@ -113,6 +113,10 @@ model Order {
   recipientPhone  String
   deliveryAddress String
   deliveryTime    DateTime    // Critical for flower delivery
+  @@index([createdAt])
+  @@index([status])
+  @@index([deliveryTime])
+  @@index([orderCode])
   /// Diantar ke alamat (DELIVERY) atau diambil di toko (PICKUP)
   fulfillment     Fulfillment @default(DELIVERY)
   /// Titik peta alamat antar (wajib untuk DELIVERY)
