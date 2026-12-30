@@ -320,7 +320,7 @@ export function OrderForm({
                 {/* 1. Produk / kategori */}
                 <fieldset className="surface-card p-5 md:p-6">
                     <legend className="sr-only">Produk</legend>
-                    <h2 className="text-xl font-bold">1. Pilih produk</h2>
+                    <h2 className="text-xl font-bold">1. Produk &amp; ukuran</h2>
                     <p className="mt-1 text-base text-subtle">Pilih dari katalog, atau ajukan permintaan custom.</p>
 
                     <div className="mt-4">
@@ -440,7 +440,7 @@ export function OrderForm({
 
                     <div className="mt-4 grid gap-4 sm:grid-cols-3">
                         <div>
-                            <Label htmlFor="deliveryDate">{effectiveFulfillment === "PICKUP" ? "Tanggal ambil" : "Tanggal antar"}</Label>
+                            <Label htmlFor="deliveryDate">{effectiveFulfillment === "PICKUP" ? "Jadwal ambil" : "Jadwal antar"}</Label>
                             <Input
                                 id="deliveryDate"
                                 name="deliveryDate"
