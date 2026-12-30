@@ -5,17 +5,24 @@ import { SESSION_COOKIE, verifySessionToken } from "@/lib/session-token";
  * Lapisan tambahan (bukan satu-satunya). Setiap server action, route handler,
  * dan halaman admin tetap memanggil requireAdmin().
  */
+function publicUrl(path: string, request: NextRequest): URL {
+    const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+    const protocol = forwardedProto || request.nextUrl.protocol.replace(/:$/, "");
+    const host = request.headers.get("host")?.trim();
+    const base = host ? `${protocol}://${host}` : request.url;
+    return new URL(path, base);
+}
+
 export default async function proxy(request: NextRequest) {
     const { pathname } = request.nextUrl;
     const valid = await verifySessionToken(request.cookies.get(SESSION_COOKIE)?.value);
 
     if (pathname.startsWith("/admin") && !valid) {
-        const url = new URL("/login", request.url);
-        return NextResponse.redirect(url);
+        return NextResponse.redirect(publicUrl("/login", request));
     }
 
     if (pathname === "/login" && valid) {
-        return NextResponse.redirect(new URL("/admin/dashboard", request.url));
+        return NextResponse.redirect(publicUrl("/admin/dashboard", request));
     }
 
     return NextResponse.next();
