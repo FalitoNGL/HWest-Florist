@@ -1,0 +1,14 @@
+# Contoh blok Caddy untuk florist.hwest.web.id.
+# Jangan menimpa /etc/caddy/Caddyfile: tambahkan/pakai blok ini pada subdomain
+# yang sesuai (Caddy sudah dikonfigurasi untuk dua subdomain), lalu:
+#   sudo caddy validate --config /etc/caddy/Caddyfile
+#   sudo systemctl reload caddy
+#
+# Caddy membeli/mengelola sertifikat; tidak perlu certbot.
+
+florist.hwest.web.id {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:3000 {
+        header_up X-Forwarded-For {remote_host}
+    }
+}

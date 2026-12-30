@@ -58,7 +58,7 @@ cleanup_new_release() {
 trap cleanup_new_release EXIT
 
 log "Mengambil branch $BRANCH sebagai $APP_USER"
-runuser -u "$APP_USER" -- git -C "$REPO" fetch --no-tags origin "$BRANCH"
+runuser -u "$APP_USER" -- git -C "$REPO" fetch --depth 1 --no-tags origin "$BRANCH"
 runuser -u "$APP_USER" -- git -C "$REPO" worktree add --detach "$REL" FETCH_HEAD
 
 # Semua perintah aplikasi berjalan sebagai hwest dengan app.env terisi.
@@ -123,4 +123,4 @@ log "Menghapus rilis lama (kepala $KEEP_RELEASES)"
 ls -1dt "$RELEASES"/*/ 2>/dev/null | tail -n +$((KEEP_RELEASES + 1)) | xargs -r rm -rf
 
 log "Deploy selesai: $REL (branch $BRANCH)"
-printf 'Cek: https://<domain>/ (sesuai domain Nginx)\n'
+printf 'Cek: https://<domain>/ (sesuai domain Caddy)\n'

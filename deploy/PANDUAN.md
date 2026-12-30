@@ -1,13 +1,14 @@
 # Panduan deploy HWest Florist di VPS Debian 13 (trixie)
 
 Panduan untuk pemula. VPS: 2 vCPU, 2 GB RAM, disk 30 GB, Next.js + PostgreSQL di
-sama. Aplikasi Rust nanti berjalan terpisah; Nginx di sini hanya untuk domain ini,
-dan port 80/443 tidak dipakai langsung oleh Next.js.
+sama. Aplikasi Rust nanti berjalan terpisah; Caddy di sini hanya untuk domain ini,
+dan port 80/443 dikelola Caddy, tidak dipakai langsung oleh Next.js.
 
 Isi folder `deploy/`:
 - `setup-server.sh`: instalasi sistem (satu kali, aman diulang).
 - `hwest-florist.service`: layanan systemd di `127.0.0.1:3000`.
-- `nginx/hwest-florist.conf.template`: konfigurasi situs per domain.
+- `caddy/florist.caddy.example`: contoh blok Caddy untuk domain situs.
+- `nginx/hwest-florist.conf.template`: fallback bila Caddy tidak dipakai.
 - `deploy.sh`: deploy rilis baru dengan jaminan versi lama tetap jalan bila gagal.
 - `backup.sh`, `restore.sh`, `hwest-backup.service/.timer`: backup harian 14 hari.
 - `PANDUAN.md`: file ini.
@@ -16,7 +17,7 @@ Isi folder `deploy/`:
 
 ## 1. Kebutuhan dan sebelum mulai
 
-- VPS Debian 13 (trixie), root/SSH kunci, domain `hwest.web.id` (atau domain lain).
+- VPS Debian 13 (trixie), root/SSH kunci, domain `florist.hwest.web.id` (atau subdomain lain).
 - Catat IP VPS dari panel penyedia. **Jangan tulis IP ini di repo**; isi saat setting DNS.
 - Pastikan kamu punya akun DNS untuk menambah record A.
 
@@ -24,11 +25,11 @@ Isi folder `deploy/`:
 
 Di panel domain, buat record:
 - Tipe: `A`
-- Nama/host: `hwest` (atau `@` jika memakai domain root)
+- Nama/host: `florist` (atau `@` jika memakai domain root)
 - Nilai: IP VPS
 - TTL: 300 detik (bisa diunggah dulu)
 
-Konfirmasi dari komputer lain: `dig +short hwest.web.id` harus menampilkan IP VPS.
+Konfirmasi dari komputer lain: `dig +short florist.hwest.web.id` harus menampilkan IP VPS.
 Tunggu sampai ada (bisa beberapa menit). Jangan buat sertifikat sebelum DNS benar.
 
 ## 3. Masuk dan jalankan setup-server.sh
@@ -41,7 +42,7 @@ di repo:
 sudo apt update
 sudo apt install -y git
 sudo mkdir -p /srv/hwest-florist
-sudo git clone <URL-REPO> /srv/hwest-florist/repo
+sudo git clone --depth 1 -b rebuild <URL-REPO> /srv/hwest-florist/repo
 sudo DEPLOY_DIR=/srv/hwest-florist/repo/deploy bash /srv/hwest-florist/repo/deploy/setup-server.sh
 ```
 
@@ -53,13 +54,13 @@ Skrip ini:
 - memasang Node.js 22 LTS dari NodeSource;
 - memasang PostgreSQL dan membatasi ke `localhost` (tidak terbuka internet);
 - membuat database `hwest` dan user `hwest`; password DB dan `app.env` (640 root:hwest) hanya dibuat/berubah saat `app.env` belum ada (run ulang tidak menimpa);
-- memasang Nginx dan certbot;
+- memeriksa Caddy: bila Caddy terpasang, Nginx/certbot tidak dipasang/dinyalakan dan `/etc/caddy/Caddyfile` tidak ditimpa; bila tidak, memasang Nginx/certbot;
 - memasang unit `hwest-florist.service`, timer `hwest-backup.timer`, dan `/usr/local/bin/hwest-backup.sh` dari `$DEPLOY_DIR`;
-- membuka ufw untuk SSH, 80, 443 dan mengaktifkannya;
+- mendeteksi port SSH aktif (`sshd -T`, bisa lebih dari satu) dan mengizinkan semuanya sebelum `ufw enable`; bila tidak terdeteksi, ufw tidak diaktifkan dan peringatan muncul;
 - mengaktifkan pembaruan keamanan otomatis.
 
 Catatan:
-- Kalau SSH-mu di port lain, jalankan dengan `SSH_PORT=2222 bash setup-server.sh` (sesuaikan).
+- Port SSH tidak di-hardcode: setup membaca `sshd -T`/konfigurasi dan mengizinkan semua port aktif sebelum `ufw enable`. Kalau tidak ada yang terdeteksi, ufw tidak diaktifkan; aktifkan manual setelah memastikan port SSH.
 - Skrip **tidak** mematikan login password SSH. Setelah kamu membuktikan login kunci SSH
   berhasil dari dua percobaan/sekali reboot, matikan password SSH **secara manual**:
   set `PasswordAuthentication no` di `/etc/ssh/sshd_config` (atau file drop-in),
@@ -98,29 +99,36 @@ Bila build/migrasi/health gagal, rilis lama tidak ditukar (atau ditukar kembali)
 sehingga versi lama tetap berjalan. Skrip **tidak** menjalankan `db:update-catalog`.
 
 Unit layanan sudah dipasang dan di-enable oleh `setup-server.sh`; jangan menyalin
-lagi. Pasang Nginx dari template di repo (HTTP dulu, tanpa path sertifikat):
+lagi. Caddy sudah memegang 80/443 dan mengurus TLS; jangan pasang Nginx/certbot
+bila Caddy terpasang.
+
+Untuk `florist.hwest.web.id`, jika blok belum ada di `/etc/caddy/Caddyfile`,
+tambahkan isi `deploy/caddy/florist.caddy.example` (backup dulu, jangan timpa
+seluruh file; Caddy sudah untuk dua subdomain):
 
 ```bash
-sudo sed "s/__DOMAIN__/hwest.web.id/g" /srv/hwest-florist/repo/deploy/nginx/hwest-florist.conf.template \
-  | sudo tee /etc/nginx/sites-available/hwest-florist >/dev/null
-sudo ln -sf /etc/nginx/sites-available/hwest-florist /etc/nginx/sites-enabled/hwest-florist
-sudo nginx -t && sudo systemctl reload nginx
+sudo cp /etc/caddy/Caddyfile /etc/caddy/Caddyfile.bak.$(date +%F)
+# tambahkan blok dari deploy/caddy/florist.caddy.example, lalu:
+sudo caddy validate --config /etc/caddy/Caddyfile
+sudo systemctl reload caddy
 ```
 
-Pastikan `default` site tidak menangkap domain ini (nonaktifkan jika perlu,
-tanpa mengubah konfigurasi Nginx global lain).
+Jika blok sudah ada, cukup pastikan mengarah ke `127.0.0.1:3000`; tidak perlu
+mengulang instalasi.
 
-## 5. Sertifikat HTTPS
+## 5. HTTPS (Caddy)
 
-Setelah DNS benar dan Nginx aktif:
+Caddy sudah memegang 80/443 dan mendapatkan/mengelola sertifikat. Setelah blok
+domain diperiksa/tambahan, uji:
 
 ```bash
-sudo certbot --nginx -d hwest.web.id
+curl -I https://florist.hwest.web.id
+curl -I http://florist.hwest.web.id
 ```
 
-Certbot menambahkan potongan TLS dan redirect HTTP→HTTPS. Uji:
-`curl -I https://hwest.web.id` harus 200/301 sesuai halaman, dan `http://` redirect ke `https://`.
-Auto-renew certbot sudah aktif via timer sistem; cek `systemctl list-timers | grep certbot`.
+`https` harus 200/301 sesuai halaman dan `http` seharusnya redirect ke `https`.
+Caddy memutar ulang sertifikat otomatis; cek `systemctl status caddy` dan log
+Caddy bila ada masalah. Jangan memakai certbot di jalur Caddy.
 
 ## 6. Kunci Web Push (notifikasi HP) — opsional
 
@@ -139,7 +147,7 @@ Salin `Public Key` dan `Private Key` ke `/etc/hwest-florist/app.env`
 sudo systemctl restart hwest-florist
 ```
 
-`VAPID_SUBJECT` bisa `mailto:admin@hwest.web.id` (sesuaikan email admin).
+`VAPID_SUBJECT` bisa `mailto:admin@florist.hwest.web.id` (sesuaikan email admin).
 
 ## 7. Seed dan data awal
 
@@ -156,7 +164,7 @@ bagian deploy/update; itu skrip khusus pembaruan katalog, bukan langkah rutin.
 
 ## 8. Cek setelah online (urutan)
 
-1. Buka `https://hwest.web.id` — halaman utama dan katalog tampil, HTTPS kunci hijau.
+1. Buka `https://florist.hwest.web.id` — halaman utama dan katalog tampil, HTTPS kunci hijau.
 2. Login admin (`/login`) dengan `ADMIN_PASSWORD` awal, lalu **ganti password** di pengaturan.
 3. Kirim pesanan uji: satu "Diantar" (buket) dan satu "Ambil di toko"; cek muncul di admin.
 4. Unggah foto produk (uji resize; hasil WebP/JPEG valid, bukan PNG berlabel webp).
@@ -244,7 +252,7 @@ atau maksimal 300 detik.
 - `app.env` rahasia: `chmod 640 root:hwest`, jangan dipasang ke repo, jangan di-commit.
 - Jangan simpan password/token/kunci di `PANDUAN.md` atau file repo. Generate di server.
 - SSH: pakai kunci, matikan password SSH setelah terverifikasi (manual, bab 3).
-- ufw hanya izinkan SSH (sesuaikan `SSH_PORT`), 80, 443.
+- ufw: setup mengizinkan semua port SSH aktif (dari `sshd -T`) plus 80/443 sebelum enable; bila tidak terdeteksi, ufw tidak diaktifkan.
 - Disk 30 GB: backup 14 hari + rilis Next bisa memakan ruang; pantau `df -h` dan
   `du -sh /srv/hwest-florist/releases`. Hapus rilis lama (deploy.sh menyimpan ~5).
   Atur journal: `sudo journalctl --vacuum-time=7d`.

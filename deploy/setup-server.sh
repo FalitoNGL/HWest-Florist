@@ -10,12 +10,10 @@ if [ "$(id -u)" -ne 0 ]; then
 fi
 
 export DEBIAN_FRONTEND=noninteractive
-SSH_PORT="${SSH_PORT:-22}"
 APP_USER="hwest"
 APP_DIR="/srv/hwest-florist"
 ETC_DIR="/etc/hwest-florist"
 BACKUP_DIR="/var/backups/hwest-florist"
-DOMAIN="${DOMAIN:-}"
 DEPLOY_DIR="${DEPLOY_DIR:-/srv/hwest-florist/repo/deploy}"
 
 log() { printf '\n==> %s\n' "$*"; }
@@ -111,9 +109,13 @@ else
     log "app.env sudah ada, diabaikan."
 fi
 
-log "Nginx dan certbot"
-apt-get install -y nginx certbot python3-certbot-nginx
-systemctl enable --now nginx
+if command -v caddy >/dev/null 2>&1 || [ -f /etc/caddy/Caddyfile ]; then
+    log "Caddy terdeteksi: lewati Nginx/certbot dan jangan mengubah /etc/caddy/Caddyfile."
+else
+    log "Nginx dan certbot"
+    apt-get install -y nginx certbot python3-certbot-nginx
+    systemctl enable --now nginx
+fi
 
 log "Memasang unit layanan, timer backup, dan /usr/local/bin/hwest-backup.sh"
 for f in hwest-florist.service hwest-backup.service hwest-backup.timer backup.sh; do
@@ -127,11 +129,26 @@ systemctl daemon-reload
 systemctl enable hwest-florist
 systemctl enable --now hwest-backup.timer
 
-log "Firewall ufw (SSH $SSH_PORT, 80, 443)"
-ufw allow "$SSH_PORT"/tcp >/dev/null
-ufw allow 80/tcp >/dev/null
-ufw allow 443/tcp >/dev/null
-ufw --force enable >/dev/null
+detect_ssh_ports() {
+    {
+        sshd -T 2>/dev/null | awk '/^port[[:space:]]/ {print $2}'
+        grep -hE '^[[:space:]]*Port[[:space:]]' /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf 2>/dev/null | awk '{print $2}'
+    } | awk 'NF && $1 !~ /^#/ {print $1}' | sort -u
+}
+
+SSH_PORTS="$(detect_ssh_ports)"
+if [ -z "$SSH_PORTS" ]; then
+    log "PERINGATAN: port SSH tidak terdeteksi (sshd -T/konfigurasi). ufw TIDAK diaktifkan."
+    log "Aktifkan ufw manual setelah memastikan port SSH, lalu izinkan semua port tersebut."
+else
+    log "Firewall ufw: izinkan port SSH aktif dan 80/443"
+    while IFS= read -r port; do
+        [ -n "$port" ] && ufw allow "$port"/tcp >/dev/null
+    done <<< "$SSH_PORTS"
+    ufw allow 80/tcp >/dev/null
+    ufw allow 443/tcp >/dev/null
+    ufw --force enable >/dev/null
+fi
 
 log "Pembaruan keamanan otomatis"
 if [ -f /etc/apt/apt.conf.d/20auto-upgrades ]; then
@@ -145,9 +162,10 @@ cat <<EOF
 1. Pastikan login dengan kunci SSH berhasil dari mesin lain DUA kali.
 2. Baru kemudian matikan login password: edit /etc/ssh/sshd_config (atau file drop-in),
    set PasswordAuthentication no, lalu: systemctl reload ssh.
-3. Jika domain sudah menunjuk ke VPS, minta sertifikat:
-   sudo certbot --nginx -d ${DOMAIN:-DOMAIN_ANDA}
+3. Server memakai Caddy: jangan timpa /etc/caddy/Caddyfile. Gunakan blok
+   deploy/caddy/florist.caddy.example (validasi + reload caddy).
+   Bila Caddy tidak terpasang dan Nginx dipakai: certbot --nginx -d <domain>.
 EOF
 
 log "Selesai. Lanjut: PANDUAN.md (clone repo, env, deploy)."
-log "Port app: 127.0.0.1:3000 (Nginx yang mempublikasikan)."
+log "Port app: 127.0.0.1:3000 (Caddy/Nginx yang mempublikasikan)."
