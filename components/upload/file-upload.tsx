@@ -17,6 +17,39 @@ interface FileUploadProps {
  * Unggah satu foto lewat UploadThing (endpoint `imageUploader`, wajib sesi admin).
  * Bila token UploadThing belum diisi, tampilkan pesan; input URL manual tetap bisa dipakai.
  */
+/** Perkecil di browser: sisi terpanjang 1600 px, WebP q0.82. Gagal -> file asli. */
+async function resizeBeforeUpload(file: File): Promise<File> {
+    try {
+        if (file.type === "image/webp" && file.size > 0) {
+            const bitmap = await createImageBitmap(file);
+            const tooBig = Math.max(bitmap.width, bitmap.height) > 1600;
+            bitmap.close();
+            if (!tooBig) return file;
+        }
+        const bitmap = await createImageBitmap(file);
+        const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+        const width = Math.max(1, Math.round(bitmap.width * scale));
+        const height = Math.max(1, Math.round(bitmap.height * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+            bitmap.close();
+            return file;
+        }
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(bitmap, 0, 0, width, height);
+        bitmap.close();
+        const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", 0.82));
+        if (!blob) return file;
+        const base = file.name.replace(/\.[^.]+$/, "") || "foto";
+        return new File([blob], `${base}.webp`, { type: "image/webp" });
+    } catch {
+        return file;
+    }
+}
+
 export function FileUpload({ value, onChange, uploadEnabled }: FileUploadProps) {
     if (value) {
         return (
@@ -54,6 +87,7 @@ export function FileUpload({ value, onChange, uploadEnabled }: FileUploadProps) 
         <div data-upload-status="ready">
             <UploadDropzone<OurFileRouter, "imageUploader">
                 endpoint="imageUploader"
+                onBeforeUploadBegin={(files) => Promise.all(files.map(resizeBeforeUpload))}
                 onClientUploadComplete={(res) => {
                     const url = res?.[0]?.url;
                     if (url) {
