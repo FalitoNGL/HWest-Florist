@@ -228,7 +228,8 @@ async function main() {
             });
             console.log(`Diperbarui: ${product.name}`);
         } else {
-            await prisma.product.create({ data: { ...product, isSample: true } });
+            const { aliases: _aliases, ...createData } = product;
+            await prisma.product.create({ data: { ...createData, isSample: true } });
             console.log(`Dibuat: ${product.name}`);
         }
     }
