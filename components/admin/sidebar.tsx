@@ -4,13 +4,14 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ExternalLink, LayoutDashboard, LogOut, Package, Settings, ShoppingBag } from "lucide-react";
+import { ExternalLink, LayoutDashboard, LogOut, Package, Settings, ShoppingBag, Wallet } from "lucide-react";
 import { logoutAdmin } from "@/app/actions/auth";
 import { cn } from "@/lib/utils";
 
 const NAV = [
     { href: "/admin/dashboard", label: "Dasbor", icon: LayoutDashboard },
     { href: "/admin/orders", label: "Pesanan", icon: Package, badgeKey: "orders" as const },
+    { href: "/admin/keuangan", label: "Keuangan", icon: Wallet },
     { href: "/admin/products", label: "Produk", icon: ShoppingBag },
     { href: "/admin/settings", label: "Pengaturan", icon: Settings },
 ];
