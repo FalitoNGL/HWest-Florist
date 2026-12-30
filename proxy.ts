@@ -18,7 +18,8 @@ export default async function proxy(request: NextRequest) {
     const valid = await verifySessionToken(request.cookies.get(SESSION_COOKIE)?.value);
 
     if (pathname.startsWith("/admin") && !valid) {
-        return NextResponse.redirect(publicUrl("/login", request));
+        const returnTo = `${pathname}${request.nextUrl.search}`;
+        return NextResponse.redirect(publicUrl(`/login?next=${encodeURIComponent(returnTo)}`, request));
     }
 
     if (pathname === "/login" && valid) {

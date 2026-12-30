@@ -1,11 +1,13 @@
 import { sendNotification, setVapidDetails } from "web-push";
 import { prisma } from "./prisma";
-import { formatDateTime } from "./format";
-import type { SerializedOrder } from "./types";
+import { safeAdminPath } from "./safe-redirect";
+import { formatRupiah, formatShortDateTime } from "./format";
+import type { SerializedOrder, SerializedOrderItem } from "./types";
 
 /**
  * Notifikasi admin lewat Web Push (PWA).
- * Isi notifikasi hanya kode pesanan dan jadwal. Kegagalan kirim tidak pernah
+ * Isi notifikasi: nominal, item pertama, jadwal/fulfillment, kode, dan link detail.
+ * Tanpa data pribadi pelanggan. Kegagalan kirim tidak pernah
  * menggagalkan pesanan: semua error ditangkap di sini.
  * Bila VAPID belum diisi di .env, tidak ada yang dikirim.
  */
@@ -27,21 +29,37 @@ function configure(): boolean {
     return true;
 }
 
-/** Isi notifikasi: hanya kode pesanan dan jadwal. */
-export function pushPayload(order: Pick<SerializedOrder, "orderCode" | "id" | "deliveryTime">): string {
+export type PushOrder = Pick<
+    SerializedOrder,
+    "id" | "orderCode" | "totalAmount" | "deliveryTime" | "fulfillment"
+> & {
+    items: Pick<SerializedOrderItem, "itemName">[];
+};
+
+/** Isi notifikasi: tanpa nama/nomor/alamat/catatan pelanggan. */
+export function pushPayload(order: PushOrder): string {
     const code = order.orderCode ?? order.id.slice(0, 8).toUpperCase();
+    const first = order.items[0]?.itemName?.trim() || "Item";
+    const itemSummary = order.items.length > 1 ? `${first} +${order.items.length - 1} item` : first;
+    const mode = order.fulfillment === "PICKUP" ? "Ambil" : "Antar";
+    const schedule = formatShortDateTime(order.deliveryTime);
+    const amount = formatRupiah(order.totalAmount).replace("Rp ", "Rp");
+    const url =
+        safeAdminPath(`/admin/orders?order=${encodeURIComponent(order.id)}`) ?? "/admin/orders";
+
     return JSON.stringify({
-        title: "Pesanan baru",
-        body: `${code} · ${formatDateTime(order.deliveryTime)}`,
+        title: `Pesanan baru · ${amount}`,
+        body: `${itemSummary}\n${mode}: ${schedule} · ${code}`,
         orderCode: code,
-        url: "/admin/orders",
+        url,
+        tag: order.id,
     });
 }
 
 export type PushResult = { sent: number; failed: number; skipped: boolean };
 
 /** Kirim notifikasi ke semua perangkat admin yang terdaftar. */
-export async function sendAdminPush(order: Pick<SerializedOrder, "orderCode" | "id" | "deliveryTime">): Promise<PushResult> {
+export async function sendAdminPush(order: PushOrder): Promise<PushResult> {
     if (!configure()) return { sent: 0, failed: 0, skipped: true };
 
     let subscriptions: { endpoint: string; p256dh: string; auth: string }[] = [];

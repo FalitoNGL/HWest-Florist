@@ -1,15 +1,19 @@
 "use client";
 
 import { useActionState } from "react";
+import { useSearchParams } from "next/navigation";
 import Image from "next/image";
 import { Loader2, LockKeyhole } from "lucide-react";
 import { loginAdmin, type LoginState } from "@/app/actions/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { safeAdminPath } from "@/lib/safe-redirect";
 
 export default function LoginPage() {
     const [state, formAction, pending] = useActionState<LoginState, FormData>(loginAdmin, null);
+    const searchParams = useSearchParams();
+    const next = safeAdminPath(searchParams.get("next")) ?? "/admin/dashboard";
 
     return (
         <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-10">
@@ -43,6 +47,7 @@ export default function LoginPage() {
                             {state.error}
                         </p>
                     )}
+                    <input type="hidden" name="next" value={next} />
                     <Button type="submit" className="mt-4 w-full" size="lg" disabled={pending}>
                         {pending ? <Loader2 className="size-5 animate-spin" /> : <LockKeyhole className="size-5" />}
                         {pending ? "Memeriksa…" : "Masuk"}

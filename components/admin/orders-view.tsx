@@ -102,10 +102,22 @@ function OrderCard({
     );
 }
 
-export function OrdersView({ orders, uploadEnabled = false }: { orders: SerializedOrder[]; uploadEnabled?: boolean }) {
+export function OrdersView({
+    orders,
+    uploadEnabled = false,
+    initialOrderId = null,
+    initialOrder = null,
+    missingOrderId = null,
+}: {
+    orders: SerializedOrder[];
+    uploadEnabled?: boolean;
+    initialOrderId?: string | null;
+    initialOrder?: SerializedOrder | null;
+    missingOrderId?: string | null;
+}) {
     const router = useRouter();
     const [query, setQuery] = useState("");
-    const [activeId, setActiveId] = useState<string | null>(null);
+    const [activeId, setActiveId] = useState<string | null>(initialOrderId);
     const [busyId, setBusyId] = useState<string | null>(null);
     const [draggingId, setDraggingId] = useState<string | null>(null);
     const [dragOverKey, setDragOverKey] = useState<string | null>(null);
@@ -130,8 +142,20 @@ export function OrdersView({ orders, uploadEnabled = false }: { orders: Serializ
         });
     }, [orders, query]);
 
-    const activeOrder = orders.find((order) => order.id === activeId) ?? null;
+    const activeOrder =
+        (activeId ? orders.find((order) => order.id === activeId) ?? null : null) ??
+        (activeId === initialOrder?.id ? initialOrder : null);
     const cancelled = filtered.filter((order) => order.status === "CANCELLED");
+
+    const openOrder = (id: string) => {
+        setActiveId(id);
+        void router.push(`/admin/orders?order=${encodeURIComponent(id)}`);
+    };
+
+    const closeOrder = () => {
+        setActiveId(null);
+        void router.replace("/admin/orders");
+    };
 
     const changeStatus = (order: SerializedOrder, status: OrderStatusValue) => {
         if (order.status === status) return;
@@ -187,6 +211,15 @@ export function OrdersView({ orders, uploadEnabled = false }: { orders: Serializ
 
     return (
         <div>
+            {missingOrderId && (
+                <div
+                    role="status"
+                    className="mb-4 rounded-card border border-brand/30 bg-brand/5 p-3 text-sm text-ink"
+                >
+                    Pesanan <code className="font-mono">{missingOrderId}</code> tidak ditemukan. Buka daftar
+                    pesanan atau periksa tautan notifikasi.
+                </div>
+            )}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="relative w-full sm:max-w-sm">
                     <Search className="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-subtle" />
@@ -267,7 +300,7 @@ export function OrdersView({ orders, uploadEnabled = false }: { orders: Serializ
                                                     key={order.id}
                                                     order={order}
                                                     busy={busyId === order.id}
-                                                    onOpen={() => setActiveId(order.id)}
+                                                    onOpen={() => openOrder(order.id)}
                                                     onStatusChange={(status) => changeStatus(order, status)}
                                                     onDragStart={(event) => {
                                                         setDraggingId(order.id);
@@ -292,7 +325,7 @@ export function OrdersView({ orders, uploadEnabled = false }: { orders: Serializ
                                         key={order.id}
                                         order={order}
                                         busy={busyId === order.id}
-                                        onOpen={() => setActiveId(order.id)}
+                                        onOpen={() => openOrder(order.id)}
                                         onStatusChange={(status) => changeStatus(order, status)}
                                         onDragStart={() => undefined}
                                     />
@@ -309,7 +342,7 @@ export function OrdersView({ orders, uploadEnabled = false }: { orders: Serializ
                     uploadEnabled={uploadEnabled}
                     open={Boolean(activeId)}
                     onOpenChange={(open) => {
-                        if (!open) setActiveId(null);
+                        if (!open) closeOrder();
                     }}
                 />
             )}

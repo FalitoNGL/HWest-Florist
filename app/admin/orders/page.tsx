@@ -1,11 +1,22 @@
 import { OrdersView } from "@/components/admin/orders-view";
-import { getAdminOrders } from "@/lib/admin-data";
+import { getAdminOrder, getAdminOrders } from "@/lib/admin-data";
 import { isUploadConfigured } from "@/lib/uploads";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminOrdersPage() {
+type AdminOrdersSearchParams = { order?: string | string[] };
+
+export default async function AdminOrdersPage({
+    searchParams,
+}: {
+    searchParams: Promise<AdminOrdersSearchParams>;
+}) {
+    const params = await searchParams;
+    const requested = Array.isArray(params.order) ? params.order[0] : params.order;
     const orders = await getAdminOrders();
+    const initialOrder = requested
+        ? orders.find((order) => order.id === requested) ?? (await getAdminOrder(requested))
+        : null;
     const uploadEnabled = isUploadConfigured();
 
     return (
@@ -17,7 +28,13 @@ export default async function AdminOrdersPage() {
                 </p>
             </header>
             <div className="mt-6">
-                <OrdersView orders={orders} uploadEnabled={uploadEnabled} />
+                <OrdersView
+                    orders={orders}
+                    uploadEnabled={uploadEnabled}
+                    initialOrderId={initialOrder?.id ?? null}
+                    initialOrder={initialOrder}
+                    missingOrderId={requested && !initialOrder ? requested : null}
+                />
             </div>
         </div>
     );

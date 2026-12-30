@@ -25,7 +25,9 @@ describe("proxy: redirect di belakang reverse proxy", () => {
 
         const response = await proxy(request);
 
-        expect(response.headers.get("location")).toBe("https://florist.hwest.web.id/login");
+        expect(response.headers.get("location")).toBe(
+            "https://florist.hwest.web.id/login?next=%2Fadmin",
+        );
     });
 
     it("/login dengan sesi mengarah ke /admin/dashboard pada domain Host", async () => {
@@ -42,6 +44,22 @@ describe("proxy: redirect di belakang reverse proxy", () => {
         expect(response.headers.get("location")).toBe("https://florist.hwest.web.id/admin/dashboard");
     });
 
+    it("sesi habis di /admin/orders?order=... mengarahkan ke login dengan next internal", async () => {
+        vi.mocked(verifySessionToken).mockResolvedValue(false);
+        const request = new NextRequest("http://localhost:3000/admin/orders?order=abcdef12", {
+            headers: {
+                host: "florist.hwest.web.id",
+                "x-forwarded-proto": "https",
+            },
+        });
+
+        const response = await proxy(request);
+
+        expect(response.headers.get("location")).toBe(
+            "https://florist.hwest.web.id/login?next=%2Fadmin%2Forders%3Forder%3Dabcdef12",
+        );
+    });
+
     it("fallback protokol request bila X-Forwarded-Proto kosong", async () => {
         vi.mocked(verifySessionToken).mockResolvedValue(false);
         const request = new NextRequest("http://localhost:3000/admin", {
@@ -50,6 +68,8 @@ describe("proxy: redirect di belakang reverse proxy", () => {
 
         const response = await proxy(request);
 
-        expect(response.headers.get("location")).toBe("http://florist.hwest.web.id/login");
+        expect(response.headers.get("location")).toBe(
+            "http://florist.hwest.web.id/login?next=%2Fadmin",
+        );
     });
 });

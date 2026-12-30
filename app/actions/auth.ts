@@ -6,6 +6,7 @@ import { changeAdminPassword, verifyAdminPassword } from "@/lib/auth";
 import { checkLoginLimit, clearLoginFailures, recordLoginFailure } from "@/lib/rate-limit";
 import { endAdminSession, requireAdmin, startAdminSession } from "@/lib/session";
 import { loginSchema } from "@/lib/validation";
+import { safeAdminPath } from "@/lib/safe-redirect";
 
 export type LoginState = { error?: string } | null;
 export type ChangePasswordState = { success?: boolean; error?: string } | null;
@@ -39,9 +40,12 @@ export async function loginAdmin(_prevState: LoginState, formData: FormData): Pr
         return { error: "Password salah." };
     }
 
+    const nextValue = formData.get("next");
+    const next = safeAdminPath(typeof nextValue === "string" ? nextValue : null) ?? "/admin/dashboard";
+
     await clearLoginFailures(key);
     await startAdminSession();
-    redirect("/admin/dashboard");
+    redirect(next);
 }
 
 export async function logoutAdmin(): Promise<void> {
