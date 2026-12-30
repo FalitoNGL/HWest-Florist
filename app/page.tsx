@@ -13,7 +13,7 @@ import { MAP_EMBED_URL, MAP_LINK_URL } from "@/lib/constants";
 import { DeliveryNote } from "@/components/ui/delivery-note";
 import { ACARA, HERO_PHOTO, PANELS } from "@/lib/home-content";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 const LANGKAH = [
     {

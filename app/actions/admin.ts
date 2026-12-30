@@ -46,14 +46,17 @@ export async function saveProduct(
 
     try {
         const id = formData.get("id");
-        if (typeof id === "string" && id) {
-            await prisma.product.update({ where: { id }, data: payload });
+        let productId = typeof id === "string" ? id : null;
+        if (productId) {
+            await prisma.product.update({ where: { id: productId }, data: payload });
         } else {
-            await prisma.product.create({ data: payload });
+            const created = await prisma.product.create({ data: payload, select: { id: true } });
+            productId = created.id;
         }
         revalidatePath("/admin/products");
         revalidatePath("/shop");
         revalidatePath("/galeri");
+        if (productId) revalidatePath(`/product/${productId}`);
         revalidatePath("/", "layout");
         return { ok: true };
     } catch (error) {

@@ -11,7 +11,7 @@ import { SAMPLE_FALLBACK_IMAGE } from "@/components/shop/product-card";
 import { BOARD_TYPES, BOARD_PICKUP_NOTE } from "@/lib/constants";
 import { DeliveryNote } from "@/components/ui/delivery-note";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 type Params = {
     params: Promise<{ id: string }>;

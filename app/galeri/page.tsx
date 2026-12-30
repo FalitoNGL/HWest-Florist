@@ -6,7 +6,7 @@ import { getPublicProducts } from "@/lib/products";
 import { getKarya, KARYA_KATEGORI } from "@/lib/karya";
 import { CATEGORY_ORDER, PRODUCT_TYPE_LABELS } from "@/lib/constants";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export const metadata: Metadata = {
     title: "Galeri",

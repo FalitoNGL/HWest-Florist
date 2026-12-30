@@ -3,7 +3,7 @@ import { ShopClient } from "@/components/shop/shop-client";
 import { getPublicProducts } from "@/lib/products";
 import { PRODUCT_TYPE_LABELS, PRODUCT_TYPES } from "@/lib/constants";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export const metadata: Metadata = {
     title: "Katalog Bunga",
