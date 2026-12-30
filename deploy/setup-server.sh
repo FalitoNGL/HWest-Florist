@@ -1,0 +1,137 @@
+#!/usr/bin/env bash
+# Satu kali instalasi VPS Debian 13 (trixie) untuk HWest Florist.
+# Aman diulang: tiap langkah hanya melakukan kerja bila belum ada.
+# Awal masuk sebagai root. Password SSH TIDAK diganti oleh skrip ini.
+set -euo pipefail
+
+if [ "$(id -u)" -ne 0 ]; then
+    echo "Jalankan sebagai root (sudo ./setup-server.sh)." >&2
+    exit 1
+fi
+
+export DEBIAN_FRONTEND=noninteractive
+SSH_PORT="${SSH_PORT:-22}"
+APP_USER="hwest"
+APP_DIR="/srv/hwest-florist"
+ETC_DIR="/etc/hwest-florist"
+BACKUP_DIR="/var/backups/hwest-florist"
+DOMAIN="${DOMAIN:-}"
+
+log() { printf '\n==> %s\n' "$*"; }
+
+log "Paket dasar"
+apt-get update -y
+apt-get install -y sudo curl git ca-certificates gnupg ufw unattended-upgrades
+
+log "Swap 2 GB (jika belum)"
+swap_total_kb=$(awk '/^SwapTotal:/ {print $2}' /proc/meminfo)
+if [ "${swap_total_kb:-0}" -lt $((2 * 1024 * 1024)) ]; then
+    if [ ! -f /swapfile ]; then
+        fallocate -l 2G /swapfile
+        chmod 600 /swapfile
+        mkswap /swapfile >/dev/null
+    fi
+    swapon /swapfile 2>/dev/null || true
+    if ! grep -q '^/swapfile' /etc/fstab; then
+        echo '/swapfile none swap sw 0 0' >> /etc/fstab
+    fi
+fi
+log "Swap aktif: $(swapon --show --noheadings | awk '{print $3" "$4" "$5}' | head -1)"
+
+log "User aplikasi non-root"
+if ! id -u "$APP_USER" >/dev/null 2>&1; then
+    useradd --create-home --shell /bin/bash "$APP_USER"
+fi
+install -d -o "$APP_USER" -g "$APP_USER" "$APP_DIR" "$APP_DIR/releases" "$BACKUP_DIR" "$ETC_DIR"
+
+log "Node.js 22 LTS (NodeSource)"
+if ! command -v node >/dev/null 2>&1 || [ "$(node -v | cut -d. -f1 | tr -d v)" != "22" ]; then
+    install -d -m 0755 /etc/apt/keyrings
+    curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key -o /etc/apt/keyrings/nodesource.gpg
+    echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_22.x nodistro main" > /etc/apt/sources.list.d/nodesource.list
+    apt-get update -y
+    apt-get install -y nodejs
+fi
+node -v
+npm -v
+
+log "PostgreSQL hanya di localhost"
+apt-get install -y postgresql postgresql-contrib
+systemctl enable --now postgresql
+PG_VERSION=$(ls /etc/postgresql | sort -V | tail -1)
+PG_CONF="/etc/postgresql/${PG_VERSION}/main/postgresql.conf"
+if grep -qE '^[#[:space:]]*listen_addresses' "$PG_CONF"; then
+    sed -i -E 's/^[#[:space:]]*listen_addresses.*/listen_addresses = '\''localhost'\''/' "$PG_CONF"
+else
+    printf "\nlisten_addresses = 'localhost'\n" >> "$PG_CONF"
+fi
+pg_ctlcluster "$PG_VERSION" main reload
+
+DB_NAME="${DB_NAME:-hwest}"
+DB_USER="$APP_USER"
+if ! sudo -u postgres psql -tAc "SELECT 1 FROM pg_roles WHERE rolname='$DB_USER'" | grep -q 1; then
+    sudo -u postgres createuser --createdb "$DB_USER"
+fi
+DB_PASSWORD=$(openssl rand -base64 36 | tr -dc 'A-Za-z0-9' | cut -c1-40)
+sudo -u postgres psql -v ON_ERROR_STOP=1 -c "ALTER USER "$DB_USER" WITH PASSWORD '${DB_PASSWORD}';"
+if ! sudo -u postgres psql -tAc "SELECT 1 FROM pg_database WHERE datname='$DB_NAME'" | grep -q 1; then
+    sudo -u postgres createdb -O "$DB_USER" "$DB_NAME"
+fi
+
+log "File env aplikasi (rahasia, 640 root:${APP_USER})"
+umask 0077
+if [ ! -f "$ETC_DIR/app.env" ]; then
+    SESSION_SECRET=$(openssl rand -base64 48 | tr -dc 'A-Za-z0-9/+=' | head -c 64)
+    ADMIN_PASSWORD=$(openssl rand -base64 24 | tr -dc 'A-Za-z0-9' | cut -c1-20)
+    {
+        printf 'DATABASE_URL="postgresql://%s:%s@127.0.0.1:5432/%s?schema=public"\n' "$DB_USER" "$DB_PASSWORD" "$DB_NAME"
+        printf 'DIRECT_URL="postgresql://%s:%s@127.0.0.1:5432/%s?schema=public"\n' "$DB_USER" "$DB_PASSWORD" "$DB_NAME"
+        printf 'SESSION_SECRET="%s"\n' "$SESSION_SECRET"
+        printf 'ADMIN_PASSWORD="%s"\n' "$ADMIN_PASSWORD"
+        printf 'NEXT_PUBLIC_WA_PHONE=""\n'
+        printf 'RESEND_API_KEY=""\n'
+        printf 'ADMIN_EMAIL=""\n'
+        printf 'N8N_WEBHOOK_URL=""\n'
+        printf 'UPLOADTHING_TOKEN=""\n'
+        printf 'VAPID_PUBLIC_KEY=""\n'
+        printf 'VAPID_PRIVATE_KEY=""\n'
+        printf 'VAPID_SUBJECT="mailto:admin@hwest.web.id"\n'
+    } > "$ETC_DIR/app.env"
+    chmod 640 "$ETC_DIR/app.env"
+    chown root:"$APP_USER" "$ETC_DIR/app.env"
+    log "app.env dibuat. Baca password awal: sudo cat $ETC_DIR/app.env (lalu ganti setelah login)."
+else
+    log "app.env sudah ada, diabaikan."
+fi
+
+log "Nginx dan certbot"
+apt-get install -y nginx certbot python3-certbot-nginx
+systemctl enable --now nginx
+
+log "Firewall ufw (SSH $SSH_PORT, 80, 443)"
+ufw allow "$SSH_PORT"/tcp >/dev/null
+ufw allow 80/tcp >/dev/null
+ufw allow 443/tcp >/dev/null
+ufw allow "$SSH_PORT"/tcp >/dev/null
+ufw allow 80/tcp >/dev/null
+ufw allow 443/tcp >/dev/null
+ufw --force enable >/dev/null
+
+log "Pembaruan keamanan otomatis"
+if [ -f /etc/apt/apt.conf.d/20auto-upgrades ]; then
+    sed -i 's/APT::Periodic::Update-Package-Lists "1"/APT::Periodic::Update-Package-Lists "1"/; s/APT::Periodic::Unattended-Upgrade "0"/APT::Periodic::Unattended-Upgrade "1"/' /etc/apt/apt.conf.d/20auto-upgrades
+fi
+printf 'APT::Periodic::Update-Package-Lists "1";\nAPT::Periodic::Unattended-Upgrade "1";\n' > /etc/apt/apt.conf.d/20auto-upgrades
+systemctl enable --now unattended-upgrades
+
+log "Langkah manual (skrip tidak mengotomatisasi ini)"
+cat <<EOF
+1. Pastikan login dengan kunci SSH berhasil dari mesin lain DUA kali.
+2. Baru kemudian matikan login password: edit /etc/ssh/sshd_config (atau file drop-in),
+   set PasswordAuthentication no, lalu: systemctl reload ssh.
+3. Jika domain sudah menunjuk ke VPS, minta sertifikat:
+   sudo certbot --nginx -d ${DOMAIN:-DOMAIN_ANDA}
+EOF
+
+log "Selesai. Lanjut: PANDUAN.md (clone repo, env, deploy)."
+log "Port app: 127.0.0.1:3000 (Nginx yang mempublikasikan)."

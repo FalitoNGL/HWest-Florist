@@ -1,0 +1,69 @@
+# Contoh konfigurasi Nginx per situs. Ganti __DOMAIN__ dengan domain asli
+# (mis. hwest.web.id) dan pasang lewat PANDUAN.md. Jangan mengubah Nginx global.
+# Simpan sebagai /etc/nginx/sites-available/hwest-florist
+#
+# Untuk memasang:
+#   sed "s/__DOMAIN__/hwest.web.id/g" deploy/nginx/hwest-florist.conf.template \
+#     > /etc/nginx/sites-available/hwest-florist
+#   ln -s /etc/nginx/sites-available/hwest-florist /etc/nginx/sites-enabled/
+#   nginx -t && systemctl reload nginx
+#
+# Aplikasi hanya mendengarkan 127.0.0.1:3000 (lihat hwest-florist.service).
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name __DOMAIN__;
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name __DOMAIN__;
+
+    # Batas unggah wajar: foto produk maksimal 4 MB, plus form.
+    client_max_body_size 25m;
+    client_body_timeout 30s;
+
+    ssl_certificate     /etc/letsencrypt/live/__DOMAIN__/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/__DOMAIN__/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_session_cache shared:SSL:10m;
+    ssl_session_timeout 1d;
+    ssl_stapling on;
+    ssl_stapling_verify on;
+
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+
+    # Aset Next.js yang tidak berubah sering.
+    location /_next/static/ {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_cache_valid 1y;
+        add_header Cache-Control "public, immutable";
+    }
+
+    location /_next/image {
+        proxy_pass http://127.0.0.1:3000;
+        add_header Cache-Control "public, max-age=31536000, immutable";
+    }
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Port $server_port;
+        proxy_read_timeout 60s;
+        proxy_send_timeout 60s;
+    }
+}

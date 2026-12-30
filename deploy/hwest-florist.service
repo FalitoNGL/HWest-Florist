@@ -1,0 +1,29 @@
+[Unit]
+Description=HWest Florist (Next.js)
+Documentation=https://hwest.web.id
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=hwest
+Group=hwest
+WorkingDirectory=/srv/hwest-florist/current
+EnvironmentFile=/etc/hwest-florist/app.env
+Environment=NODE_ENV=production
+Environment=PORT=3000
+ExecStart=/usr/bin/npm start -- --hostname 127.0.0.1 -p 3000
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=30s
+KillSignal=SIGTERM
+
+# Pembatasan dasar. Aplikasi hanya perlu localhost (Nginx) dan PostgreSQL lokal.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/srv/hwest-florist
+
+[Install]
+WantedBy=multi-user.target

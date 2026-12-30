@@ -1,0 +1,10 @@
+[Unit]
+Description=Backup harian database HWest Florist
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/usr/local/bin/hwest-backup.sh
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7

@@ -1,0 +1,255 @@
+# Panduan deploy HWest Florist di VPS Debian 13 (trixie)
+
+Panduan untuk pemula. VPS: 2 vCPU, 2 GB RAM, disk 30 GB, Next.js + PostgreSQL di
+sama. Aplikasi Rust nanti berjalan terpisah; Nginx di sini hanya untuk domain ini,
+dan port 80/443 tidak dipakai langsung oleh Next.js.
+
+Isi folder `deploy/`:
+- `setup-server.sh`: instalasi sistem (satu kali, aman diulang).
+- `hwest-florist.service`: layanan systemd di `127.0.0.1:3000`.
+- `nginx/hwest-florist.conf.template`: konfigurasi situs per domain.
+- `deploy.sh`: deploy rilis baru dengan jaminan versi lama tetap jalan bila gagal.
+- `backup.sh`, `restore.sh`, `hwest-backup.service/.timer`: backup harian 14 hari.
+- `PANDUAN.md`: file ini.
+
+---
+
+## 1. Kebutuhan dan sebelum mulai
+
+- VPS Debian 13 (trixie), root/SSH kunci, domain `hwest.web.id` (atau domain lain).
+- Catat IP VPS dari panel penyedia. **Jangan tulis IP ini di repo**; isi saat setting DNS.
+- Pastikan kamu punya akun DNS untuk menambah record A.
+
+## 2. DNS A record
+
+Di panel domain, buat record:
+- Tipe: `A`
+- Nama/host: `hwest` (atau `@` jika memakai domain root)
+- Nilai: IP VPS
+- TTL: 300 detik (bisa diunggah dulu)
+
+Konfirmasi dari komputer lain: `dig +short hwest.web.id` harus menampilkan IP VPS.
+Tunggu sampai ada (bisa beberapa menit). Jangan buat sertifikat sebelum DNS benar.
+
+## 3. Masuk dan jalankan setup-server.sh
+
+Masuk sebagai root (atau `sudo -i`), lalu:
+
+```bash
+cd /tmp
+# salin folder deploy ke server, mis. dari komputer:
+# scp -r deploy root@IP_VPS:/tmp/
+bash /tmp/deploy/setup-server.sh
+```
+
+Skrip ini:
+- memasang `sudo curl git ufw unattended-upgrades` (Debian bisa belum punya);
+- membuat swap 2 GB bila kurang;
+- membuat user non-root `hwest`, direktori `/srv/hwest-florist`, `/var/backups/hwest-florist`;
+- memasang Node.js 22 LTS dari NodeSource;
+- memasang PostgreSQL dan membatasi ke `localhost` (tidak terbuka internet);
+- membuat database `hwest` dan user `hwest`, menulis `/etc/hwest-florist/app.env` (640 root:hwest) dengan `SESSION_SECRET` dan `ADMIN_PASSWORD` acak;
+- memasang Nginx dan certbot;
+- membuka ufw untuk SSH, 80, 443 dan mengaktifkannya;
+- mengaktifkan pembaruan keamanan otomatis.
+
+Catatan:
+- Kalau SSH-mu di port lain, jalankan dengan `SSH_PORT=2222 bash setup-server.sh` (sesuaikan).
+- Skrip **tidak** mematikan login password SSH. Setelah kamu membuktikan login kunci SSH
+  berhasil dari dua percobaan/sekali reboot, matikan password SSH **secara manual**:
+  set `PasswordAuthentication no` di `/etc/ssh/sshd_config` (atau file drop-in),
+  lalu `systemctl reload ssh`. Simpan sesi SSH terbuka saat menguji.
+- Skrip aman diulang: swap, user, database, dan `app.env` tidak ditimpa ulang.
+- `app.env` berisi rahasia. Jangan commit, jangan kirim ke chat. Bisa dibaca:
+  `sudo cat /etc/hwest-florist/app.env`. Ganti `ADMIN_PASSWORD` setelah login pertama.
+
+## 4. Kode dan deploy pertama
+
+Di server, sebagai user `hwest` (atau root dengan `sudo -u hwest`):
+
+```bash
+mkdir -p /srv/hwest-florist && cd /srv/hwest-florist
+git clone <URL-REPO> repo
+cd repo
+bash /tmp/deploy/deploy.sh rebuild
+```
+
+Untuk deploy pertama, isikan `SEED=1` agar katalog/settings terisi sebelum build
+(halaman `/` dan `/galeri` dipra-render dengan data DB):
+
+```bash
+cd /srv/hwest-florist/repo
+SEED=1 bash /tmp/deploy/deploy.sh rebuild
+```
+
+`deploy.sh`:
+1. mengambil branch yang dipilih (default `rebuild`);
+2. `npm ci`;
+3. `prisma migrate deploy`;
+4. build;
+5. hanya jika sukses, tukar `current` dan restart layanan;
+6. cek `http://127.0.0.1:3000/login`.
+
+Bila build/migrasi/health gagal, rilis lama tidak ditukar (atau ditukar kembali),
+sehingga versi lama tetap berjalan. Skrip **tidak** menjalankan `db:update-catalog`.
+
+Setel blok systemd dan Nginx sekali:
+
+```bash
+sudo cp /tmp/deploy/hwest-florist.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now hwest-florist
+
+sudo sed "s/__DOMAIN__/hwest.web.id/g" /tmp/deploy/nginx/hwest-florist.conf.template \
+  | sudo tee /etc/nginx/sites-available/hwest-florist >/dev/null
+sudo ln -sf /etc/nginx/sites-available/hwest-florist /etc/nginx/sites-enabled/hwest-florist
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+Pastikan `default` site tidak menangkap domain ini (nonaktifkan jika perlu,
+tanpa mengubah konfigurasi Nginx global lain).
+
+## 5. Sertifikat HTTPS
+
+Setelah DNS benar dan Nginx aktif:
+
+```bash
+sudo certbot --nginx -d hwest.web.id
+```
+
+Certbot menambahkan potongan TLS dan redirect HTTP→HTTPS. Uji:
+`curl -I https://hwest.web.id` harus 200/301 sesuai halaman, dan `http://` redirect ke `https://`.
+Auto-renew certbot sudah aktif via timer sistem; cek `systemctl list-timers | grep certbot`.
+
+## 6. Kunci Web Push (notifikasi HP) — opsional
+
+Notifikasi admin butuh VAPID. Jika kosong, aplikasi tetap berjalan tanpa notifikasi:
+lalu setel kunci dan restart. Cara cepat:
+
+```bash
+cd /srv/hwest-florist/current
+npx --yes web-push generate-vapid-keys
+```
+
+Salin `Public Key` dan `Private Key` ke `/etc/hwest-florist/app.env`
+(`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`), lalu:
+
+```bash
+sudo systemctl restart hwest-florist
+```
+
+`VAPID_SUBJECT` bisa `mailto:admin@hwest.web.id` (sesuaikan email admin).
+
+## 7. Seed dan data awal
+
+Kalau deploy pertama tidak memakai `SEED=1`:
+
+```bash
+cd /srv/hwest-florist/current
+set -a; . /etc/hwest-florist/app.env; set +a
+npm run db:seed
+```
+
+Seed menambah katalog/settings default. Jangan menjalankan `db:update-catalog` sebagai
+bagian deploy/update; itu skrip khusus pembaruan katalog, bukan langkah rutin.
+
+## 8. Cek setelah online (urutan)
+
+1. Buka `https://hwest.web.id` — halaman utama dan katalog tampil, HTTPS kunci hijau.
+2. Login admin (`/login`) dengan `ADMIN_PASSWORD` awal, lalu **ganti password** di pengaturan.
+3. Kirim pesanan uji: satu "Diantar" (buket) dan satu "Ambil di toko"; cek muncul di admin.
+4. Unggah foto produk (uji resize; hasil WebP/JPEG valid, bukan PNG berlabel webp).
+5. Aktifkan notifikasi di HP (admin), kirim pesanan uji, pastikan terima.
+6. Pasang PWA di HP (menu "Pasang/Aktifkan"), periksa notifikasi dan ikon.
+7. Cek backup: `sudo systemctl status hwest-backup.timer` dan jalankan
+   `sudo /usr/local/bin/hwest-backup.sh` sekali, pastikan file di `/var/backups/hwest-florist`.
+8. Cek disk: `df -h /` (sisa aman untuk 30 GB dengan retensi 14 hari).
+
+## 9. Update dan kembali ke versi lama
+
+Update:
+
+```bash
+cd /srv/hwest-florist/repo
+bash /tmp/deploy/deploy.sh rebuild
+```
+
+Rollback cepat (bila `deploy.sh` belum mengganti atau perlu versi lama):
+
+```bash
+ls -1dt /srv/hwest-florist/releases/*/ | head
+sudo ln -sfn <RILIS-LAMA> /srv/hwest-florist/current.new
+sudo mv -Tf /srv/hwest-florist/current.new /srv/hwest-florist/current
+sudo systemctl restart hwest-florist
+```
+
+Catatan: migrasi database tidak otomatis dibalik. Bila update memasang migrasi
+yang tidak kompatibel dengan versi lama, hentikan layanan, restore backup, lalu
+masuk ke versi lama. Backup sebelum update sangat disarankan.
+
+## 10. Backup, salin keluar, dan restore
+
+Backup manual:
+
+```bash
+sudo /usr/local/bin/hwest-backup.sh
+```
+
+Timer harian aktif setelah instalasi unit (lihat bawah). File disimpan 14 hari.
+Backup hanya database; foto/statis ada di URL UploadThing/cdn dan kode repo.
+
+Salin ke luar server (pilih salah satu):
+
+```bash
+# rclone: konfigurasi remote sekali di server, mis. gdrive/s3
+sudo -u hwest rclone copy /var/backups/hwest-florist remote:hwest-backups/
+
+# rsync ke mesin lain
+rsync -avz /var/backups/hwest-florist/ user@lain:/backups/hwest/
+```
+
+Restore ke database **percobaan** (aman, tidak menyentuh produksi):
+
+```bash
+sudo /tmp/deploy/restore.sh /var/backups/hwest-florist/hwest-XXXX.dump
+```
+
+Skrip membuat database `hwest_restore_<timestamp>`, memulihkan, lalu mencetak jumlah
+tabel/Order/Payment/Expense. Periksa angkanya; dump kosong akan menandai peringatan.
+
+Untuk memakai hasil restore sebagai produksi (berhati-hati):
+1. `sudo systemctl stop hwest-florist`
+2. `sudo -u postgres dropdb hwest` (setelah backup aman) lalu `createdb -O hwest hwest`
+3. `sudo -u postgres pg_restore --no-owner --no-privileges -d hwest <dump>`
+4. `sudo systemctl start hwest-florist`, cek halaman/admin.
+
+Pasang unit backup (sekali):
+
+```bash
+sudo cp /tmp/deploy/hwest-backup.sh /usr/local/bin/ && sudo chmod 755 /usr/local/bin/hwest-backup.sh
+sudo cp /tmp/deploy/hwest-backup.service /tmp/deploy/hwest-backup.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now hwest-backup.timer
+```
+
+## 11. Build butuh database?
+
+Ya. `/` dan `/galeri` memakai `getPublicProducts()`/`getSettings()` (Prisma) dan
+memiliki `revalidate = 300`, jadi Next mem-pra-render saat build dan butuh database
+bisa diakses pada saat build. Urutan yang benar: **migrasi (dan seed pertama) →
+build → restart/health**. Karena itu `deploy.sh` menjalankan `prisma migrate deploy`
+sebelum build; bila database matikan/gagal, build gagal dan layanan lama tetap jalan.
+`/order` dan API dinamis tidak bergantung pada pra-render; server tetap memvalidasi
+data terbaru. Setelah pertama kali, perubahan admin tampil melalui `revalidatePath`
+atau maksimal 300 detik.
+
+## 12. Keamanan dan disk
+
+- `app.env` rahasia: `chmod 640 root:hwest`, jangan dipasang ke repo, jangan di-commit.
+- Jangan simpan password/token/kunci di `PANDUAN.md` atau file repo. Generate di server.
+- SSH: pakai kunci, matikan password SSH setelah terverifikasi (manual, bab 3).
+- ufw hanya izinkan SSH (sesuaikan `SSH_PORT`), 80, 443.
+- Disk 30 GB: backup 14 hari + rilis Next bisa memakan ruang; pantau `df -h` dan
+  `du -sh /srv/hwest-florist/releases`. Hapus rilis lama (deploy.sh menyimpan ~5).
+  Atur journal: `sudo journalctl --vacuum-time=7d`.
+- Kunci SSH/backup tidak masuk repo; kalau ragu, buang dan generate ulang.
