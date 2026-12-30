@@ -269,6 +269,14 @@ export function computeFinanceWithItems(
         list.push(it);
         itemsByOrder.set(it.orderId, list);
     }
+    // Qty = jumlah barang yang dipesan apa adanya (bukan alokasi pembayaran);
+    // nominal tetap uang yang masuk, jadi pesanan DP menampilkan qty penuh.
+    const paidOrderIds = new Set(payments.filter((p) => p.kind !== "REFUND").map((p) => p.orderId));
+    const orderedQty = new Map<string, number>();
+    for (const it of input.items ?? []) {
+        if (!paidOrderIds.has(it.orderId)) continue;
+        orderedQty.set(it.name, (orderedQty.get(it.name) ?? 0) + it.quantity);
+    }
     // Alokasi pembayaran ke item proporsional harga (termasuk bonus dihitung terpisah).
     const prod = new Map<string, { qty: number; jumlah: number }>();
     for (const p of payments) {
@@ -280,9 +288,13 @@ export function computeFinanceWithItems(
             const share = (p.amount * (i.price * i.quantity)) / total;
             const cur = prod.get(i.name) ?? { qty: 0, jumlah: 0 };
             cur.jumlah += share;
-            if (i.price > 0) cur.qty += (share / i.price) * i.quantity;
             prod.set(i.name, cur);
         }
     }
-    return { ...base, byProduct: [...prod.entries()].map(([name, v]) => ({ name, qty: r2(v.qty), jumlah: r2(v.jumlah) })).sort((a, b) => b.jumlah - a.jumlah) };
+    return {
+        ...base,
+        byProduct: [...prod.entries()]
+            .map(([name, v]) => ({ name, qty: orderedQty.get(name) ?? 0, jumlah: r2(v.jumlah) }))
+            .sort((a, b) => b.jumlah - a.jumlah),
+    };
 }

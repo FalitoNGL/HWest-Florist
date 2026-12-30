@@ -159,7 +159,7 @@ describe("keuangan: sisa nyata dan qty produk", () => {
             payment("p1", "A", 75_000, "DP", "2026-12-28T10:00:00+07:00"),
             payment("p2", "A", 75_000, "PELUNASAN", "2026-12-29T10:00:00+07:00"),
         ];
-        const report = computeFinanceWithItems({ orders, payments, expenses: [], items }, resolveRange("month", "", "", now));
+        const report = computeFinanceWithItems({ orders, payments, expenses: [], items, now }, resolveRange("month", "", "", now));
         const b = report.baris[0];
         expect(b.bayar).toBe(150_000);
         expect(b.sisa).toBe(0);
@@ -170,17 +170,32 @@ describe("keuangan: sisa nyata dan qty produk", () => {
     it("tanpa catatan DP, downPayment tidak dianggap bayar; Lunas penuh tetap LUNAS", () => {
         const orders = [order("B", 150_000, { downPayment: 75_000 })];
         const itemsB = [{ orderId: "B", name: "Buket Bunga Segar", quantity: 2, price: 75_000 }];
-        const sebelum = computeFinanceWithItems({ orders, payments: [], expenses: [], items: itemsB }, resolveRange("month", "", "", now));
+        const sebelum = computeFinanceWithItems({ orders, payments: [], expenses: [], items: itemsB, now }, resolveRange("month", "", "", now));
         expect(sebelum.baris[0]?.bayar).toBe(0);
         expect(sebelum.baris[0]?.sisa).toBe(150_000);
         expect(sebelum.baris[0]?.statusBayar).toBe("BELUM_BAYAR");
 
         const sesudah = computeFinanceWithItems(
-            { orders, payments: [payment("p3", "B", 150_000, "PELUNASAN", "2026-12-29T10:00:00+07:00")], expenses: [], items: itemsB },
+            { orders, payments: [payment("p3", "B", 150_000, "PELUNASAN", "2026-12-29T10:00:00+07:00")], expenses: [], items: itemsB, now },
             resolveRange("month", "", "", now)
         );
         expect(sesudah.baris[0]?.statusBayar).toBe("LUNAS");
         expect(sesudah.baris[0]?.sisa).toBe(0);
+    });
+});
+
+describe("keuangan: qty produk adalah qty pesanan", () => {
+    it("DP saja menampilkan qty penuh dan nominal yang masuk", () => {
+        const orders = [order("C", 150_000, { downPayment: 75_000, paymentOption: "DP" })];
+        const payments = [payment("p4", "C", 75_000, "DP", "2026-12-28T10:00:00+07:00")];
+        const itemsC = [{ orderId: "C", name: "Buket Bunga Segar", quantity: 2, price: 75_000 }];
+        const report = computeFinanceWithItems(
+            { orders, payments, expenses: [], items: itemsC, now },
+            resolveRange("month", "", "", now)
+        );
+        expect(report.byProduct[0]?.qty).toBe(2);
+        expect(report.byProduct[0]?.jumlah).toBe(75_000);
+        expect(report.baris[0]?.statusBayar).toBe("DP");
     });
 });
 
